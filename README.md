@@ -134,7 +134,7 @@ npm test                           # engine suite
 npm run test:contracts             # contract suite, forks X Layer
 npm run test:web:local -- --screenshots  # fresh fork, model, tamper/no-wallet/payment browser runs
 npm run web:test-mirror             # byte-identical mirror and negative checks
-npm run test:e2e                    # signing/registration/issuance fork rehearsal
+npm run test:e2e                    # signing/registration/verifier fork rehearsal
 ```
 
 To browse manually, keep the fixture alive in one terminal and serve the static files in another:
@@ -156,6 +156,7 @@ Verified on 16 November 2026:
 | Web model checks | 9 |
 | Browser: tampered document / no-wallet / full payment journey with screenshots | 10 / 25 / 52 |
 | Mirror equality and negative checks | 3 |
+| End-to-end signing, registration and public verification | 13 |
 
 All listed checks passed with no skipped engine/contract tests and no errors in the full browser journey.
 [Phone and desktop screenshots](docs/screenshots/README.md) cover home, a question, a result, verification in progress, payment and a certificate.
