@@ -8,6 +8,7 @@ assert.equal(translate('Published by Yes: Test Publisher. Not certified by a law
 assert.equal(translate('Published by $& $$ $1. Not certified by a lawyer.', 'zh-CN'), '由 $& $$ $1 发布。未经律师认证。');
 assert.equal(translate('Pay 0.0100023456789 OKB and issue', 'zh-CN'), '支付 0.0100023456789 OKB 并签发');
 assert.equal(translate('9,216 / 65,536 cases checked', 'zh-CN'), '9,216 / 65,536 种情况已核查');
+assert.equal(translate('Showing 20 of 22 rules', 'zh-CN'), '显示 20 / 22 条规则');
 for (const original of ['An unknown future rule: No obligation.', 'https://example.com/Yes?amount=0.01', '0xabcdef', '<img src=x onerror=alert(1)>', '__proto__', 'constructor', 'toString']) {
   assert.equal(translate(original, 'zh-CN'), original, 'unmapped content falls back verbatim');
 }

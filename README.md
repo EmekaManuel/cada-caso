@@ -10,7 +10,7 @@ A professional needs a repeatable answer to a defined question, its stated limit
 
 ## What it does
 
-1. Choose a rule; its jurisdiction, publisher or certifying lawyer, case count and price appear together.
+1. Filter by rule type, then choose a rule; its jurisdiction, publisher or certifying lawyer, case count and price appear together.
 2. Answer one question at a time; the questionnaire stops when both the outcome and reason are settled.
 3. Read the result and its limits, then re-run every input against the rule's on-chain circuit for free.
 4. If needed, pay for a certificate from a lawyer-certified rule, or a **record** from a publisher's rule; anyone can re-check it later.
@@ -184,6 +184,8 @@ It uses throwaway test accounts. It does not spend real funds or sign with a rea
 
 The frontend supports English and Simplified Chinese (简体中文), selectable in the header. English is the default; an explicit choice is saved in this browser when storage is available. Switching preserves answers, results, verification progress and any entered reference. Translations ship with the static app; no translation service receives user data.
 
+The rule index has an **All types** dropdown with category counts. It filters the entire registered catalog, including older rules beyond the first page, and keeps the selection when switching languages or returning from a rule. Current display groups include consumer protection, employment, company formation, data protection and the library demo. New areas keep their own name; missing area metadata is grouped under Other. These display groups do not change signed rule documents.
+
 Chinese rule wording is an unsigned auxiliary translation of the current examples and the 20 new drafts. Verification always uses the original signed English document. Every Chinese rule/record view states this; draft views and printouts retain the exact signed English warning alongside its Chinese translation. Unknown rule content, original source citations and research notes remain in English. Add display translations in `web/src/rules-zh.ts` or the imported draft dictionary; do not edit signed documents to localize them.
 
 `node web/test-i18n.ts` checks current questionnaire coverage and translation boundaries. `node web/test-i18n-ui.mjs --screenshots` exercises language switching, payment arguments, records, printing and phone/desktop layout against the local fixture; Chinese screenshots are saved under `/private/tmp/cada-caso-zh/`. The complete local suite also tests Chinese tamper refusal and the no-wallet path.
@@ -204,7 +206,7 @@ All listed checks passed with no skipped engine/contract tests and no errors in 
 [Phone and desktop screenshots](docs/screenshots/README.md) cover home, a question, a result, verification in progress, payment and a certificate.
 The certificate print stylesheet preserves the test label and fits the fixture on one A4 page.
 
-Current minified JavaScript: **524,686 bytes** (**157,392 bytes gzip**). HTML: 16,694 bytes; CSS: 10,444 bytes.
+Current minified JavaScript: **526,524 bytes** (**158,067 bytes gzip**). HTML: 16,694 bytes; CSS: 10,847 bytes.
 Licence notices, local SVGs, configuration and published rule documents are separate static files. Sizes are reported by `npm run web:build`.
 
 ## Licence

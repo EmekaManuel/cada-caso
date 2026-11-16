@@ -42,6 +42,10 @@ p { margin: .65em 0; }
 .case-motif .chosen { background: var(--green); opacity: 1; }
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
 .section-heading h2, .section-heading p { margin: 0; }
+.rule-filters { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin: 24px 0; }
+.rule-filters label { display: grid; gap: 6px; flex: 0 1 320px; min-width: 0; max-width: 100%; font-size: 14px; }
+.rule-filters select { width: 100%; min-height: 48px; }
+.rule-filters p { margin: 0 0 12px; }
 .card { border: 1px solid var(--line); padding: 24px; margin: 20px 0; }
 .rule-card { padding: 28px 30px; }
 .rule-card h2 { font-size: 32px; max-width: 780px; }
@@ -126,6 +130,8 @@ input[type=text] { width: 100%; }
   .lede { font-size: 16px; }
   .section-heading { display: block; }
   .section-heading p { margin-top: 8px; }
+  .rule-filters { display: grid; }
+  .rule-filters p { margin: 0; }
   .card, .rule-card { padding: 22px 20px; }
   .rule-card h2 { font-size: 29px; }
   .rule-meta { flex-wrap: wrap; gap: 6px 16px; }

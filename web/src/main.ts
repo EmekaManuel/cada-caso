@@ -50,11 +50,25 @@ async function route() {
 
 // ---- pages
 const PAGE = 20;
+let selectedRuleType = '';
+// Display groupings only; the signed area and rule document stay unchanged. New areas keep their own name.
+const ruleTypeAliases = new Map([
+  ['Employment — narrow statutory duties', 'Employment'],
+  ['Privacy and data protection', 'Data protection'],
+  ['Data protection, registration of data controllers and processors of major importance', 'Data protection'],
+  ['Library lending policy (invented)', 'Library policy (demo)'],
+  ['Residential tenancy, notices to quit', 'Tenancy'],
+]);
+function ruleType(area: unknown): string {
+  const name = typeof area === 'string' ? area.trim() : '';
+  return ruleTypeAliases.get(name) ?? (name || 'Other');
+}
 async function homePage() {
   const total = await chain.ruleCount();
   const list = h('div', { class: 'rule-list' }), more = h('p');
-  let next = total; // newest first
-  const loadPage = async () => {
+  const entries: { type: string; card: HTMLElement }[] = [];
+  // Read catalog metadata in bounded batches, so filters include rules beyond the visible page.
+  for (let next = total; next > 0;) {
     const idxs: number[] = []; for (let i = next - 1; i >= 0 && idxs.length < PAGE; i--) idxs.push(i);
     next -= idxs.length;
     const ids = await Promise.all(idxs.map((i) => chain.ruleIdAtIndex(i)));
@@ -62,24 +76,45 @@ async function homePage() {
     const docs = await Promise.all(rules.map(async (r) => { if (!r) return null; const t = await chain.fetchDoc(r.ruleHash); try { return t ? JSON.parse(t) : null; } catch { return null; } }));
     rules.forEach((r, i) => {
       if (!r) return; const d = docs[i];
-      list.append(h('article', { class: 'card rule-card' },
+      const type = ruleType(d?.area);
+      entries.push({ type, card: h('article', { class: 'card rule-card', 'data-rule-type': type },
         h('p', { class: 'eyebrow' }, d?.jurisdiction ?? 'Jurisdiction unavailable'),
         h('h2', { style: 'margin-top:0' }, h('a', { href: `#/rule/${r.ruleId}` }, d?.title ?? `Rule ${short(r.ruleId)}`)),
         draftBanner(r),
         d?.description ? h('p', {}, d.description) : null,
         h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.signerKind, r.signerName, r.signerEnrolment))),
-        h('p', { class: 'rule-meta' }, `${d?.table?.cases?.toLocaleString('en-GB') ?? 'Unknown'} cases`, h('span', {}, statusLabel(r)))));
+        h('p', { class: 'rule-meta' }, `${d?.table?.cases?.toLocaleString('en-GB') ?? 'Unknown'} cases`, h('span', {}, statusLabel(r)))) });
     });
-    more.replaceChildren(next > 0 ? h('button', { onclick: async () => { more.replaceChildren('Loading…'); await loadPage(); } }, `Show more (${next} left)`) : '');
+  }
+  const counts = new Map<string, number>();
+  for (const entry of entries) counts.set(entry.type, (counts.get(entry.type) ?? 0) + 1);
+  if (!counts.has(selectedRuleType)) selectedRuleType = '';
+  const selector = h('select', { id: 'rule-type', 'aria-label': 'Rule type' },
+    h('option', { value: '', selected: !selectedRuleType }, 'All types', ` (${entries.length})`),
+    ...[...counts].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([type, count]) => h('option', { value: type, selected: selectedRuleType === type }, type, ` (${count})`))) as HTMLSelectElement;
+  const countLine = h('p', { class: 'mute', role: 'status', 'aria-live': 'polite' });
+  const empty = h('p', { class: 'mute', hidden: true }, 'No rules match this type.');
+  let visible = PAGE;
+  const render = () => {
+    const matching = entries.filter((entry) => !selectedRuleType || entry.type === selectedRuleType);
+    list.replaceChildren(...matching.slice(0, visible).map((entry) => entry.card));
+    localize(list); // Cards detached during a language switch still display the current language.
+    countLine.replaceChildren(`Showing ${Math.min(visible, matching.length)} of ${matching.length} rules`);
+    localize(countLine);
+    empty.hidden = matching.length > 0 || total === 0;
+    more.replaceChildren(visible < matching.length ? h('button', { onclick: () => { visible += PAGE; render(); } }, `Show more (${matching.length - visible} left)`) : '');
   };
-  await loadPage();
+  selector.addEventListener('change', () => { selectedRuleType = selector.value; visible = PAGE; render(); });
+  render();
   show(
     h('section', { class: 'home-intro' }, h('div', { class: 'case-motif', 'aria-hidden': 'true' }, ...Array.from({ length: 64 }, (_, i) => h('span', { class: i === 37 ? 'chosen' : undefined }))),
       h('p', { class: 'eyebrow' }, 'Cada Caso · Every case'),
       h('h1', {}, 'Legal questions with every case worked out in advance.'),
       h('p', { class: 'lede' }, 'Answer a few questions, see who stands behind the rule, and check every case yourself for free.')),
     h('div', { class: 'section-heading' }, h('h2', {}, 'The rules'), h('p', { class: 'mute' }, 'Free to check. A record or certificate is optional.')),
-    translationNote(), total === 0 ? note('warn', 'No rules are registered yet.') : null, list, more);
+    translationNote(), total === 0 ? note('warn', 'No rules are registered yet.') : null,
+    entries.length ? h('div', { class: 'rule-filters' }, h('label', { for: 'rule-type' }, 'Rule type', selector), countLine) : null,
+    list, empty, more);
 }
 
 function statusLabel(r: LoadedRule['chain']): string {
