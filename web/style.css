@@ -1,0 +1,20 @@
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mute:#666;--line:#d9d6cc;--card:#fff;--ok:#1b6b3a;--warn:#8a5a00;--bad:#a02020;--accent:#1f3a5f;--okbg:#e8f3ec;--warnbg:#fbf0d9;--badbg:#f8e3e3}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mute:#a0a095;--line:#38372f;--card:#1f1f1c;--ok:#6fcf97;--warn:#e0b050;--bad:#ef8a8a;--accent:#8fb4e8;--okbg:#1b2d22;--warnbg:#33291a;--badbg:#341e1e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 Georgia,'Times New Roman',serif}
+header,main,footer{max-width:760px;margin:0 auto;padding:12px 16px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--fg);text-decoration:none}.tag{font-weight:400;font-size:.75em;color:var(--mute)}
+a{color:var(--accent)}nav a{margin-right:14px}footer{color:var(--mute);font-size:.85em;border-top:1px solid var(--line);margin-top:40px}
+h1{font-size:1.55em;line-height:1.25;margin:.6em 0 .2em}h2{font-size:1.2em;margin:1.6em 0 .4em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.mute{color:var(--mute);font-size:.9em}.row{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer;min-height:44px}
+button.primary{background:var(--accent);color:var(--bg)}button:disabled{opacity:.5;cursor:default}
+button.answer{flex:1 1 200px;text-align:left}button.answer:hover{background:var(--okbg)}
+.note{border-radius:6px;padding:10px 12px;margin:10px 0}.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+#banner:not(:empty){background:var(--warnbg);color:var(--warn);text-align:center;padding:6px;font-size:.9em}
+.checks{list-style:none;padding:0}.checks li{padding:4px 0;border-bottom:1px solid var(--line)}.checks .d{display:block;font-size:.8em;color:var(--mute);word-break:break-all}
+code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-all}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}dt{color:var(--mute)}dd{margin:0;word-break:break-word}
+input[type=text]{font:inherit;padding:8px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+progress{width:100%}

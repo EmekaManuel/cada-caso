@@ -18,15 +18,20 @@ const ceilLog2 = (n: number) => { let b = 0; while ((1 << b) < n) b++; return b;
 /** Smallest width w >= 1 such that 2^w >= n + 1, so the all-ones code is free for INVALID-INPUT. */
 const fieldBits = (n: number) => Math.max(1, ceilLog2(n + 1));
 
-export function layoutOf(rule: Rule): Layout {
+/** The layout from sizes alone, so the web app can rebuild it from a published certified document. */
+export function layoutFromSizes(factIds: string[], valueCounts: number[], nOutcomes: number, nReasons: number): Layout {
   let offset = 0;
-  const facts: FactLayout[] = rule.facts.map((f) => {
-    const bits = ceilLog2(f.values.length);
-    const l = { id: f.id, offset, bits, n: f.values.length };
+  const facts: FactLayout[] = valueCounts.map((n, i) => {
+    const bits = ceilLog2(n);
+    const l = { id: factIds[i]!, offset, bits, n };
     offset += bits; return l;
   });
-  const outcomeBits = fieldBits(rule.outcomes.length), reasonBits = fieldBits(rule.reasons.length);
+  const outcomeBits = fieldBits(nOutcomes), reasonBits = fieldBits(nReasons);
   return { facts, nIn: offset, outcomeBits, reasonBits, nOut: outcomeBits + reasonBits, invalidOutcome: (1 << outcomeBits) - 1, invalidReason: (1 << reasonBits) - 1 };
+}
+
+export function layoutOf(rule: Rule): Layout {
+  return layoutFromSizes(rule.facts.map((f) => f.id), rule.facts.map((f) => f.values.length), rule.outcomes.length, rule.reasons.length);
 }
 
 export type RowStats = { id: string; matches: number; decided: number; overriddenBy: Record<string, number> };

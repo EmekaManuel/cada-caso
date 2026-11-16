@@ -1,0 +1,63 @@
+// Browser test against the local fork (scripts/web-fixture.sh must be running). Drives the real built site in headless Chrome.
+// The wallet is a TEST provider that forwards to the fork's impersonated throwaway account. No real wallet or key.
+//   node web/test-ui.mjs
+import puppeteer from 'puppeteer-core';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync } from 'node:fs';
+import { extname, join } from 'node:path';
+const DIST = new URL('./dist/', import.meta.url).pathname;
+const OWNER = process.env.OWNER ?? '0x' + ''; // circuit owner on the fork, set by the runner
+const PAYER = process.env.PAYER ?? '0x52ff6f9a9e2daeb1c36b37bc7e064a7240771b94';
+const RPC = JSON.parse(readFileSync(DIST + 'config.json', 'utf8')).rpcs[0];
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const srv = createServer((q, s) => { const p = join(DIST, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[extname(p)] ?? 'text/plain' }); let body = readFileSync(p); if (process.argv.includes('--tamper') && p.includes('/docs/')) body = Buffer.from(body.toString().replace('Adult member', 'Adult memberr')); s.end(body); }).listen(0);
+const base = `http://127.0.0.1:${srv.address().port}/`;
+let bad = 0; const ok = (n, c, d = '') => { console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${d ? '  ' + d : ''}`); if (!c) bad++; };
+
+const browser = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await browser.newPage(); await page.setViewport({ width: 390, height: 800 });
+const errors = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+const withWallet = process.argv.includes('--no-wallet') ? '' : `window.ethereum={request:async({method,params})=>{if(method==='eth_requestAccounts'||method==='eth_accounts')return[window.__acct||'${PAYER}'];if(method==='eth_chainId')return'0xc4';if(method==='wallet_switchEthereumChain')return null;const r=await fetch('${RPC}',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw Object.assign(new Error(j.error.message),{code:j.error.code});return j.result}};`;
+await page.evaluateOnNewDocument(withWallet);
+const text = () => page.evaluate(() => document.getElementById('app').innerText);
+const waitText = (t, ms = 60000) => page.waitForFunction((t) => document.getElementById('app').innerText.includes(t), { timeout: ms }, t);
+const clickBtn = async (label) => { const h = await page.evaluateHandle((l) => [...document.querySelectorAll('button')].find((b) => b.innerText.includes(l)), label); if (!h.asElement()) throw new Error('no button: ' + label); await h.asElement().click(); };
+
+await page.goto(base); await waitText('May this library late fee be charged?');
+ok('home lists the rule with its price', (await text()).includes('0.02 OKB'));
+if (process.argv.includes('--tamper')) {
+  await page.click('.card h2 a'); await waitText('failed the public check');
+  const tt = await text();
+  ok('a tampered document is refused and nothing can be bought', tt.includes('Do not rely on it') && !tt.includes('Get a certificate') && !tt.includes('Question 1'));
+  await browser.close(); srv.close(); console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);
+}
+await page.click('.card h2 a'); await waitText('Who is asking?'); await clickBtn('Library staff'); await waitText('Question 1');
+ok('rule page: questions shown, not a wall of fields', (await text()).includes('Question 1'));
+// answer the first listed answer until a result shows
+for (let i = 0; i < 20; i++) { const t = await text(); if (t.includes('Get a certificate')) break; await page.click('button.answer'); await new Promise((r) => setTimeout(r, 50)); }
+await waitText('Confirmed by the circuit on X Layer');
+ok('result confirmed by the chain with no wallet', true);
+const t1 = await text(); ok('fee total shown before paying, with the split', t1.includes('0.02 OKB, all in') && t1.includes('0.018 OKB') && t1.includes('0.002 OKB'));
+await clickBtn('Verify this rule'); await waitText('Passed.');
+ok('verify button passes', true);
+if (withWallet) {
+  await page.type('#ref', 'matter 123');
+  await clickBtn('Pay 0.02 OKB'); await waitText('Certificate issued', 90000);
+  ok('payment works and a certificate is issued', true);
+  ok('the salt is shown to the issuer', (await text()).includes('Keep this salt'));
+  await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.innerText.startsWith('Open certificate')).click());
+  await waitText('Re-checked just now');
+  const ct = await text();
+  ok('certificate page re-checks itself', ct.includes('✔ Re-checked just now'));
+  ok('asked and not-asked answers shown separately', ct.includes('Answered:') && ct.includes('Not asked'));
+  ok('lawyer still approved today', ct.includes('is still on the approved list today'));
+  // earnings: connect as the circuit's OWNER (not the payer) and take the money
+  await page.evaluate((o) => { window.__acct = o; }, OWNER);
+  await page.goto(base + '#/mine'); await page.evaluate((o) => { window.__acct = o; }, OWNER);
+  await clickBtn('Connect wallet'); await waitText('earned and not yet withdrawn');
+  ok('owner sees the 90% share waiting', (await text()).includes('earned and not yet withdrawn: 0.018 OKB'));
+  await clickBtn('Withdraw to this wallet'); await waitText('not yet withdrawn: 0 OKB');
+  ok('withdrawal empties the balance', true);
+}
+ok('no browser errors', errors.length === 0, errors.join(' | '));
+await browser.close(); srv.close(); console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

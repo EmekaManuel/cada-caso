@@ -1,0 +1,248 @@
+import { keccak256, toHex, type Hex } from 'viem';
+import { Chain, describeFee, formatOkb, type Config, type LoadedRule } from './model.ts';
+import { deskAbi } from './abi.ts';
+import * as wallet from './wallet.ts';
+
+const app = document.getElementById('app')!;
+let cfg: Config, chain: Chain;
+let account: `0x${string}` | undefined;
+
+// ---- tiny DOM helpers. Text always goes in as text, never as HTML.
+type Kid = Node | string | null | undefined | false;
+function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLElement {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'onclick') e.onclick = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : String(v)); }
+  for (const k of kids) if (k) e.append(k);
+  return e;
+}
+const note = (cls: string, ...k: Kid[]) => h('div', { class: `note ${cls}`, role: cls === 'bad' ? 'alert' : undefined }, ...k);
+const mono = (t: string) => h('span', { class: 'mono' }, t);
+const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-6)}`;
+const when = (s: bigint | number) => new Date(Number(s) * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+const tx = (hash: string) => cfg.explorer ? h('a', { href: `${cfg.explorer}/tx/${hash}`, target: '_blank', rel: 'noopener' }, short(hash)) : mono(short(hash));
+const show = (...k: Kid[]) => { app.replaceChildren(...(k.filter(Boolean) as Node[])); window.scrollTo(0, 0); };
+const errText = (e: unknown) => (e as any)?.shortMessage ?? (e as any)?.message ?? String(e);
+
+// ---- routing
+const routes: [RegExp, (m: RegExpMatchArray) => Promise<void>][] = [
+  [/^#\/rule\/(0x[0-9a-fA-F]{64})$/, (m) => rulePage(m[1] as Hex)],
+  [/^#\/cert\/(\d+)$/, (m) => certPage(BigInt(m[1]!))],
+  [/^#\/mine$/, () => minePage()],
+  [/^#?\/?$/, () => homePage()],
+];
+async function route() {
+  const hash = location.hash || '#/';
+  show(h('p', {}, 'Loading…'));
+  try { for (const [re, f] of routes) { const m = hash.match(re); if (m) return await f(m); } show(h('h1', {}, 'Page not found'), h('a', { href: '#/' }, 'Back to the rules')); }
+  catch (e) { show(h('h1', {}, 'Something went wrong'), note('bad', errText(e)), h('p', {}, 'Checking the chain failed. This is usually the network. ', h('a', { href: location.hash, onclick: () => route() }, 'Try again.'))); }
+}
+
+// ---- pages
+async function homePage() {
+  const ids = await chain.ruleIds();
+  const rules = await Promise.all(ids.map(async (id) => { try { return await chain.ruleOnChain(id); } catch { return null; } }));
+  const docs = await Promise.all(rules.map(async (r) => { if (!r) return null; const t = await chain.fetchDoc(r.ruleHash); try { return t ? JSON.parse(t) : null; } catch { return null; } }));
+  show(
+    h('h1', {}, 'Is this allowed? Answer a few questions and get a straight answer.'),
+    h('p', {}, 'Each rule below was written by a lawyer, built into a circuit on X Layer, and signed off by an approved lawyer. Checking costs nothing and needs no wallet. If you need a record you can show others, you can buy a certificate.'),
+    ids.length === 0 ? note('warn', 'No rules are registered yet.') : null,
+    ...rules.map((r, i) => {
+      if (!r) return null; const d = docs[i];
+      return h('div', { class: 'card' },
+        h('h2', { style: 'margin-top:0' }, h('a', { href: `#/rule/${r.ruleId}` }, d?.title ?? `Rule ${short(r.ruleId)}`)),
+        d?.description ? h('p', {}, d.description) : null,
+        h('p', { class: 'mute' }, `${d?.jurisdiction ?? ''} · signed off by ${r.signerName} · `, statusLabel(r)),
+      );
+    }));
+}
+
+function statusLabel(r: LoadedRule['chain']): string {
+  if (r.saleStatus === 'Sellable') return r.price > 0n ? `certificate ${formatOkb(r.price)} OKB` : 'certificates not on sale';
+  return ({ Paused: 'paused', Superseded: 'replaced by a newer rule', SignerNotApproved: 'signer no longer approved', UnknownRule: 'unknown' } as Record<string, string>)[r.saleStatus] ?? r.saleStatus;
+}
+
+async function rulePage(ruleId: Hex) {
+  const r = await chain.loadRule(ruleId);
+  const c = r.chain;
+  const head: Kid[] = [h('p', {}, h('a', { href: '#/' }, '← All rules'))];
+  if (!r.doc || !r.q || !r.layout) {
+    show(...head, h('h1', {}, `Rule ${short(ruleId)}`), note('bad', r.problem ?? 'This rule could not be loaded.'), r.verify ? checksList(r) : null);
+    return;
+  }
+  const doc = r.doc;
+  head.push(h('h1', {}, doc.title), h('p', { class: 'mute' }, `${doc.jurisdiction} · rule in force from ${when(c.effectiveDate)}`));
+  if (c.supersededEffective > 0n) head.push(note('warn', `This rule was replaced from ${when(c.supersededEffective)}. `, c.successor !== `0x${'0'.repeat(64)}` ? h('a', { href: `#/rule/${c.successor}` }, 'See the newer rule.') : null));
+  if (c.paused) head.push(note('warn', `Certificates for this rule are paused: ${c.pauseReason}`));
+  if (!c.signerApproved) head.push(note('warn', `The lawyer who signed this off (${c.signerName}) is no longer on the approved list. The checker still works; certificates are not on sale.`));
+  head.push(h('p', {}, `Signed off by ${c.signerName} (${c.signerEnrolment}). `, 'The rule is built into a circuit on X Layer: ', mono(short(c.processor)), ` #${c.circuitId}.`));
+
+  // wording picker
+  const wordings = [...doc.wordings].sort((a, b) => a.id.localeCompare(b.id));
+  const body = h('div');
+  const pick = h('div', { class: 'row' });
+  const start = (wi: number) => runQuestionnaire(r, wi, body);
+  if (wordings.length > 1) {
+    head.push(h('h2', {}, 'Who is asking?'), pick);
+    wordings.forEach((w, i) => pick.append(h('button', { onclick: () => start(i) }, w.audience)));
+  } else start(0);
+  head.push(body);
+  head.push(h('h2', {}, 'Check this rule yourself'), verifyBox(r), h('p', { class: 'mute' }, 'Sources the lawyer used: ', doc.sources.join(' · ')));
+  show(...head);
+}
+
+function checksList(r: LoadedRule): HTMLElement {
+  return h('ul', { class: 'checks' }, ...(r.verify?.checks ?? []).map((k) => h('li', {}, `${k.ok ? '✔' : '✘'} ${k.name}`, h('span', { class: 'd' }, k.detail))));
+}
+function verifyBox(r: LoadedRule): HTMLElement {
+  const out = h('div');
+  const b = h('button', { onclick: async () => {
+    b.setAttribute('disabled', ''); out.replaceChildren(h('p', {}, 'Reading the circuit from the chain and running every possible input…'));
+    const again = await chain.loadRule(r.chain.ruleId);
+    out.replaceChildren(note(again.verify?.ok ? 'ok' : 'bad', again.verify?.ok ? 'Passed. The circuit on the chain gives the same answer as the signed rule for every possible input.' : 'FAILED. Do not rely on this rule.'), checksList(again));
+    b.removeAttribute('disabled');
+  } }, 'Verify this rule');
+  return h('div', { class: 'card' }, h('p', {}, 'This reads the circuit from the chain, runs every possible set of answers through it, and compares the result with the document the lawyer signed. It does not trust this website.'), b, out);
+}
+
+function runQuestionnaire(r: LoadedRule, wi: number, host: HTMLElement) {
+  const doc = r.doc!, q = r.q!, c = r.chain;
+  const wordings = [...doc.wordings].sort((a, b) => a.id.localeCompare(b.id));
+  const w = wordings[wi]!;
+  const order = w.questions.map((x) => doc.facts.findIndex((f) => f.id === x.fact));
+  const answers: (number | undefined)[] = doc.facts.map(() => undefined);
+  const history: number[] = [];
+
+  const render = () => {
+    const f = q.next(answers, order);
+    const done = history.length, total = doc.facts.length;
+    const kids: Kid[] = [h('h2', {}, 'Your questions'), w.intro ? h('p', { class: 'mute' }, w.intro) : null];
+    if (f === null) { kids.push(...resultView(r, wi, answers)); }
+    else {
+      const qu = w.questions.find((x) => doc.facts.findIndex((ff) => ff.id === x.fact) === f)!;
+      const fact = doc.facts[f]!;
+      kids.push(
+        h('p', { class: 'mute' }, `Question ${done + 1}. There are at most ${total}; it stops as soon as your answer is settled.`),
+        h('div', { class: 'card' }, h('p', { style: 'margin-top:0' }, qu.text), qu.help ? h('p', { class: 'mute' }, qu.help) : null,
+          h('div', { class: 'row' }, ...qu.answers.map((a) => h('button', { class: 'answer', onclick: () => { answers[f] = fact.values.findIndex((v) => v.id === a.value); history.push(f); render(); } }, a.text)))));
+    }
+    if (history.length) kids.push(h('button', { onclick: () => { answers[history.pop()!] = undefined; render(); } }, '← Back one question'));
+    host.replaceChildren(...(kids.filter(Boolean) as Node[]));
+  };
+  render();
+}
+
+function resultView(r: LoadedRule, wi: number, answers: (number | undefined)[]): Kid[] {
+  const doc = r.doc!, q = r.q!, c = r.chain, L = r.layout!;
+  const fin = q.finish(answers);
+  const oc = fin.word & ((1 << L.outcomeBits) - 1), rs = fin.word >>> L.outcomeBits;
+  const outcome = doc.outcomes[oc], reason = doc.reasons[rs];
+  const chainLine = h('p', { class: 'mute' }, 'Confirming with the chain…');
+  (async () => {
+    try {
+      const cw = await chain.evalOnChain(c.processor, c.circuitId, c.nIn, fin.input);
+      chainLine.replaceChildren(cw === fin.word ? '✔ Confirmed by the circuit on X Layer (a free read, no wallet used).' : '✘ The chain disagrees with the rule document. Do not rely on this result.');
+    } catch (e) { chainLine.replaceChildren('Could not reach the chain to confirm: ' + errText(e)); }
+  })();
+  const kids: Kid[] = [
+    h('div', { class: 'card' }, h('h2', { style: 'margin-top:0' }, outcome?.label ?? 'Result'), outcome?.summary ? h('p', {}, outcome.summary) : null,
+      h('p', {}, h('strong', {}, 'Why: '), reason?.label ?? ''), reason?.explanation ? h('p', { class: 'mute' }, reason.explanation) : null, chainLine,
+      h('p', { class: 'mute' }, 'This is based only on the answers you gave. It is not legal advice on your situation.')),
+    certBox(r, wi, fin),
+  ];
+  return kids;
+}
+
+function certBox(r: LoadedRule, wi: number, fin: { input: number; askedMask: number; word: number }): HTMLElement {
+  const c = r.chain, box = h('div', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Get a certificate'));
+  if (c.saleStatus !== 'Sellable' || c.price === 0n) { box.append(h('p', {}, 'Certificates are not on sale for this rule right now: ', statusLabel(c), '.')); return box; }
+  const fee = describeFee(c.price, c.platformShare);
+  const refIn = h('input', { type: 'text', id: 'ref', autocomplete: 'off', placeholder: 'Optional: your own reference, e.g. a matter number' });
+  const msg = h('div');
+  const pay = h('button', { class: 'primary', onclick: async () => {
+    pay.setAttribute('disabled', ''); msg.replaceChildren(h('p', {}, 'Waiting for your wallet…'));
+    try {
+      account = await wallet.connect(cfg);
+      const sr = wallet.saltedReference((refIn as HTMLInputElement).value);
+      const hash = await wallet.issue(cfg, account, { ruleId: c.ruleId, input: fin.input, askedMask: fin.askedMask, wording: wi, issuerRef: sr?.ref ?? (`0x${'0'.repeat(64)}` as Hex), price: fee.total });
+      msg.replaceChildren(h('p', {}, 'Sent. Waiting for it to be confirmed… ', tx(hash)));
+      const rc = await chain.client.waitForTransactionReceipt({ hash });
+      if (rc.status !== 'success') throw new Error('The transaction failed on the chain. You were not charged for a certificate.');
+      const ev = rc.logs.find((l) => l.address.toLowerCase() === cfg.desk.toLowerCase());
+      const id = ev ? BigInt(ev.topics[1]!) : null;
+      msg.replaceChildren(note('ok', 'Certificate issued. ', id !== null ? h('a', { href: `#/cert/${id}` }, `Open certificate #${id}`) : null),
+        sr ? note('warn', 'Keep this salt. Only you can prove your reference later, and nobody can recover the salt for you: ', mono(sr.salt), ` (reference text: "${(refIn as HTMLInputElement).value}")`) : null);
+    } catch (e) { msg.replaceChildren(note('bad', errText(e))); pay.removeAttribute('disabled'); }
+  } }, `Pay ${formatOkb(fee.total)} OKB and issue`);
+  box.append(
+    h('p', {}, 'A certificate is a permanent public record on X Layer that this rule gave this result for these answers. It names the lawyer who signed the rule off and can be re-checked by anyone. It records no names or contact details, only your answers.'),
+    h('dl', {}, h('dt', {}, 'Total to pay'), h('dd', {}, `${formatOkb(fee.total)} OKB, all in`), h('dt', {}, 'Of which the rule’s owner'), h('dd', {}, `${formatOkb(fee.toRule)} OKB`),
+      h('dt', {}, 'Of which the platform'), h('dd', {}, `${formatOkb(fee.platform)} OKB`), h('dt', {}, 'Plus'), h('dd', {}, 'the network’s gas fee, a tiny amount, shown by your wallet')),
+    h('label', { for: 'ref' }, 'Your reference (kept private by a secret salt)'), refIn, h('p', {}), pay, msg);
+  return box;
+}
+
+async function certPage(id: bigint) {
+  const total = await chain.certCount();
+  if (id === 0n || id > total) { show(h('h1', {}, `Certificate #${id}`), note('warn', 'No certificate with this number exists.')); return; }
+  const { c, outcome, reason, ruleSuperseded, signerApproved } = await chain.certificate(id);
+  const r = await chain.loadRule(c.ruleId);
+  const kids: Kid[] = [h('p', {}, h('a', { href: '#/' }, '← All rules')), h('h1', {}, `Certificate #${id}`)];
+  if (!r.doc || !r.q || !r.layout) { show(...kids, note('bad', r.problem ?? 'The rule behind this certificate could not be checked.'), r.verify ? checksList(r) : null); return; }
+  const doc = r.doc, L = r.layout;
+  const chk = r.q.checkCertificateInputs(c.input, c.askedMask);
+  const cw = await chain.evalOnChain(r.chain.processor, r.chain.circuitId, r.chain.nIn, c.input);
+  const consistent = cw === c.result && chk.ok && chk.word === c.result;
+  kids.push(note(consistent ? 'ok' : 'bad', consistent ? '✔ Re-checked just now: the circuit on the chain, run on these answers, gives the recorded result, and the questions that were asked are enough to settle it.' : '✘ This certificate does not re-check. Do not rely on it.'));
+  kids.push(h('div', { class: 'card' }, h('h2', { style: 'margin-top:0' }, doc.outcomes[outcome]?.label ?? ''), h('p', {}, h('strong', {}, 'Why: '), doc.reasons[reason]?.label ?? '')));
+  if (ruleSuperseded) kids.push(note('warn', 'The rule behind this certificate has since been replaced by a newer one. The certificate shows what the rule said when it was issued.'));
+  kids.push(note(signerApproved ? 'ok' : 'warn', signerApproved ? `The lawyer who signed the rule off (${r.chain.signerName}) is still on the approved list today.` : `The lawyer who signed the rule off (${r.chain.signerName}) is no longer on the approved list. The certificate stays; the checker marks it.`));
+  kids.push(h('dl', {}, h('dt', {}, 'Rule'), h('dd', {}, h('a', { href: `#/rule/${c.ruleId}` }, doc.title)), h('dt', {}, 'Issued'), h('dd', {}, when(c.issuedAt)), h('dt', {}, 'Issued by (wallet)'), h('dd', {}, mono(c.issuer)),
+    h('dt', {}, 'Signed off by'), h('dd', {}, `${r.chain.signerName}, ${r.chain.signerEnrolment}`), h('dt', {}, 'Paid'), h('dd', {}, `${formatOkb(c.price)} OKB`),
+    h('dt', {}, 'Reference'), h('dd', {}, c.issuerRef === `0x${'0'.repeat(64)}` ? 'none' : mono(c.issuerRef))));
+  // what was and was not answered
+  const w = [...doc.wordings].sort((a, b) => a.id.localeCompare(b.id))[c.wording];
+  const rows: HTMLElement[] = [];
+  doc.facts.forEach((f, i) => {
+    const fl = L.facts[i]!, asked = ((c.askedMask >>> fl.offset) & ((1 << fl.bits) - 1)) !== 0;
+    const ans = asked ? f.values[(c.input >>> fl.offset) & ((1 << fl.bits) - 1)]?.label : null;
+    const qt = w?.questions.find((x) => x.fact === f.id)?.text ?? f.label;
+    rows.push(h('li', {}, qt, h('span', { class: 'd' }, asked ? `Answered: ${ans}` : 'Not asked, because the earlier answers already settled the result')));
+  });
+  kids.push(h('h2', {}, 'The answers behind it'), h('ul', { class: 'checks' }, ...rows));
+  kids.push(h('p', { class: 'mute' }, 'Another contract can read this certificate with check(certId, ruleId) on the desk contract ', mono(short(cfg.desk)), '.'));
+  show(...kids);
+}
+
+async function minePage() {
+  const kids: Kid[] = [h('h1', {}, 'My certificates and earnings')];
+  const area = h('div');
+  const go = h('button', { class: 'primary', onclick: async () => { try { account = await wallet.connect(cfg); await fill(); } catch (e) { area.replaceChildren(note('bad', errText(e))); } } }, 'Connect wallet');
+  const fill = async () => {
+    area.replaceChildren(h('p', {}, 'Loading…'));
+    const me = account!;
+    const ids = await chain.client.readContract({ address: cfg.desk, abi: deskAbi, functionName: 'certsOfIssuer', args: [me, 0n, 100n] });
+    const owned: Kid[] = [];
+    for (const rid of await chain.ruleIds()) {
+      const owner = await chain.client.readContract({ address: cfg.registry, abi: (await import('./abi.ts')).registryAbi, functionName: 'circuitOwner', args: [rid] });
+      if (owner.toLowerCase() !== me.toLowerCase()) continue;
+      const bal = await chain.client.readContract({ address: cfg.desk, abi: deskAbi, functionName: 'balanceOf', args: [rid] });
+      const on = await chain.ruleOnChain(rid);
+      owned.push(h('div', { class: 'card' }, h('p', { style: 'margin-top:0' }, h('a', { href: `#/rule/${rid}` }, `Rule ${short(rid)}`), ` · price ${formatOkb(on.price)} OKB · earned and not yet withdrawn: ${formatOkb(bal)} OKB`),
+        h('button', { disabled: bal === 0n, onclick: async () => { try { const hs = await wallet.withdraw(cfg, me, rid); await chain.client.waitForTransactionReceipt({ hash: hs }); await fill(); } catch (e) { area.prepend(note('bad', errText(e))); } } }, 'Withdraw to this wallet')));
+    }
+    area.replaceChildren(h('h2', {}, 'Certificates you issued'), ids.length ? h('ul', {}, ...ids.map((i) => h('li', {}, h('a', { href: `#/cert/${i}` }, `Certificate #${i}`)))) : h('p', {}, 'None yet.'),
+      h('h2', {}, 'Rules whose circuit you own'), ...(owned.length ? owned : [h('p', {}, 'None. Earnings go to whoever owns the rule’s circuit.')]));
+  };
+  kids.push(h('p', {}, 'Connect a wallet to see certificates you issued and anything earned by circuits you own. Nothing here is stored on our side.'), go, area);
+  show(...kids);
+}
+
+// ---- start
+(async () => {
+  try {
+    cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
+    if (cfg.working) document.getElementById('banner')!.textContent = cfg.working;
+    chain = new Chain(cfg);
+    addEventListener('hashchange', route); route();
+  } catch (e) { show(note('bad', 'The site is not configured: ' + errText(e))); }
+})();
