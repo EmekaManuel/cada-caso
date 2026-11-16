@@ -56,6 +56,6 @@ Measured on the fork, in that order: the deployer's BEM balance never fell below
 
 Name **Cada Caso**, symbol **CASO**, supply **2,000,000**, mint price **0.005 BEM**, and the story above are approved and live in `scripts/processor-params.env`. Both rehearsal scripts read that file. The full 318-byte story was accepted before any real transaction proposal.
 
-Accepted funding figures are about **0.8 BEM and 0.12 OKB** on the deployer. The measured low point is **0.55 BEM**, not 0.53. Balances and fees must be read again immediately before a real launch.
+Accepted funding figures are about **0.8 BEM and 0.12 OKB** on the deployer. **Update (2026-11-16): the deployer can be funded with OKB only.** The BEM is bought from the terminal with `scripts/swap-bem.sh` (see docs/TAPEOUT.md section 9.3). At the price read that day, 0.0954 OKB buys about 0.84 BEM, so the deployer needs roughly **0.0954 + 0.12 = about 0.22 OKB**; fund **0.25 OKB** for slack, then read the quote again before swapping. The measured low point is **0.55 BEM**, not 0.53. Balances and fees must be read again immediately before a real launch.
 
 The real processor, its circuits, Cada Caso registry, desk, site container and DeWEB publication are **not yet deployed**. **Nothing is transferred to the admin until the owner confirms that address.** Mainnet calls still need the owner's review of the exact call and current cost, and the owner's signature.

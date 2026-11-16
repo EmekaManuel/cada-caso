@@ -67,12 +67,14 @@ These are permission grants for this use, not transfers of ownership. We claim n
 | Brand mark and banners | Supplied by the owner in `brand/`, used under the owner's instruction | Owner-supplied original artwork; provenance/creator agreement beyond that instruction is not independently documented here |
 | System serif/sans/monospace stacks | Fonts already available on the visitor's device | No font binary is distributed or fetched; no redistribution licence needed for CSS family names |
 | Library fixture and legal drafts | Invented test policy and AI-drafted Lagos/NDPC placeholders | Not copied from a purchased legal rule library. Draft legal correctness and source-material provenance require professional review; no lawyer endorsement claimed |
-| Our own code | Engine, verifier, web app, independent tools and contracts | Solidity files carry MIT SPDX declarations; a project-wide licence for the original TypeScript/docs has not been chosen. This audit does not add one or assert public reuse rights |
+| Our own code | Engine, verifier, web app, independent tools and contracts | **MIT** ([LICENSE](../LICENSE)); Solidity files carry MIT SPDX declarations |
+| Our rule files and documentation | `rules/`, `docs/`, README, published certified rule documents | **CC BY 4.0** ([text](../LICENSE-CC-BY-4.0.txt)). Not a statement that any rule is correct or reviewed |
+| Name and brand | "Cada Caso", "CASO", `brand/` | **Not licensed for reuse** ([LICENSING.md](../LICENSING.md), [brand/NOTICE.md](../brand/NOTICE.md)) |
 
 ## Items that remain unclear
 
 1. **Composite YoWASP binary provenance.** Its npm package declares ISC and its own README confirms it, but the installed archive contains WebAssembly binaries and vendor resources without a complete per-component bill of materials or internal source pins. Yosys and ABC's primary licences permit local use; this audit has not independently verified every embedded component or rebuilt the binary. **Do not describe that entire binary as conclusively audited.** It is a downloaded local synthesis tool; no WASM, vendor resources or synthesizer code is included in `web/dist` or committed as our work.
 2. **Submission rights beyond code licences.** The hackathon's exact current terms and the owner's title/agreements for supplied artwork and AI drafts are not stored in this repository. The open-source grants permit the documented use; that is not evidence of exclusive ownership or an independently completed event-terms review.
-3. **Original project licence.** The contracts declare MIT, but no repository-wide licence grants reuse of the remaining original work. That is a separate owner decision, not a defect in third-party permission to use it privately or submit it.
+3. **Original project licence: resolved 2026-11-16.** MIT for code, CC BY 4.0 for rule files and documentation, name and brand not licensed. See [LICENSING.md](../LICENSING.md). The MIT copyright line reads "the Cada Caso authors"; the owner may want a legal name there.
 
 These qualifications do not hide a known incompatible licence in the shipped npm code. All seven emitted package instances have their full notices preserved. Regenerate the inventory after any dependency, compiler or bundle change; review new declarations and emitted inputs before making a new rights claim.

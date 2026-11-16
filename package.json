@@ -1,6 +1,7 @@
 {
   "name": "cada-caso",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Cada Caso: rule engine, contracts and web app",
   "engines": {

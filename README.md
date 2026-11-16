@@ -165,6 +165,14 @@ The certificate print stylesheet preserves the test label and fits the fixture o
 Current minified JavaScript: **286,612 bytes** (**96,735 bytes gzip**). HTML: 16,412 bytes; CSS: 9,719 bytes.
 Licence notices, local SVGs, configuration and published rule documents are separate static files. Sizes are reported by `npm run web:build`.
 
+## Licence
+
+- **Code:** MIT ([LICENSE](LICENSE)).
+- **Rule files and documentation:** CC BY 4.0 ([text](LICENSE-CC-BY-4.0.txt)). That covers `rules/` and `docs/` and the rule documents the site publishes. It does not make a rule correct or reviewed by a lawyer; the AI-drafted rules here are drafts, not reviewed by a lawyer, and not legal advice.
+- **The name "Cada Caso", "CASO" and the brand assets in `brand/`: not licensed for reuse.** If you fork the site, give it your own name and artwork.
+
+What is covered and what is not, in full: [LICENSING.md](LICENSING.md).
+
 ## Built during the event, credits and licences
 
 The event work in this repository includes the rule format and compiler bridge, independent netlist/digest verifier, derived questionnaire, sign-off registry, certificate desk, signing CLI, frontend and print layout, fork rehearsals, DeWEB publishing/read-back tools and mirror checks.

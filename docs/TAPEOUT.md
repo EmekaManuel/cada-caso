@@ -156,7 +156,7 @@ Evidence: the live factory implementation `0x336e…4ae2a` read on chain, and a 
 
 - DexScreener lists no BEM pairs. Found on chain instead: a Uniswap v3-style pool on X Layer, **BEM/WOKB, 1% fee, `0x2CcF8aa17F5DF9Fb5D51C9de12135a913fF29f7A`**, found through factory `0x4b2ab38dbf28d31d467aa8993f6c2585981d6804` with `getPool`. Token0 is BEM, token1 is WOKB (OKB wrapped, `0xe538905cf8410324e03A5A23C1c177a474D59b2b`).
 - It holds about 2,596 BEM and 201.4 WOKB. From `slot0` the **spot price is about 0.1105 OKB per BEM**. Rough average cost of buying 1 BEM, ignoring concentration: about 0.078 to 0.08 WOKB plus the 1% fee; treat 0.11 to 0.12 OKB as the working price.
-- Total BEM supply is 16,129. The pool is the only market I found. I did not check other chains or a router address; I have not sent a swap and will not guess a router.
+- Total BEM supply is 16,129. The pool is the only market I found. I did not check other chains. The router is identified in section 9.3 (added 2026-11-16, after the owner asked for a swap script).
 - So the spike's 0.116 BEM is about 0.013 OKB, and creating a processor (0.1 BEM) is about 0.011 OKB.
 
 ### 9.2 Where the BEM address comes from (provenance)
@@ -175,6 +175,26 @@ cast call 0x1f09DAeFA827f02CBb40967cc91b259763760761 'bem()(address)' --rpc-url 
 - Residual risk: the factory is an upgradeable proxy, so `bem()` can change. `spike/mainnet.sh` now checks `factory.bem()` equals the pinned address before every step and refuses to continue otherwise.
 
 Stage 2 wrote the address in §9 without these commands. This section is the evidence.
+
+### 9.3 The router for the BEM/WOKB pool, and how it was identified (2026-11-16)
+
+**Router: `0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA`** (a Uniswap v3 `SwapRouter02`). Quoter: `0xd1b797D92d87B688193A2B976eFc8D577D204343` (`QuoterV2`). I am confident in the router, for four reasons, each reproducible with `cast`:
+
+1. **The pool's own factory is the one the router is wired to.** The pool's `factory()` is `0x4B2ab38DBF28D31D467aA8993f6c2585981D6804`. The router's `factory()` returns that same address, its `WETH9()` returns WOKB (`0xe538…9b2b`, the pool's token1), and the quoter's `factory()` is the same factory. A router wired to a different factory could not swap in this pool. `bash scripts/swap-bem.sh check` re-derives all of this from the chain on every run and stops if any link is broken.
+2. **Real swaps in this pool come from it.** A Uniswap v3 pool's `Swap` event records `sender`, the contract that called the pool. I read the pool's `Swap` logs for the most recent 3,000 blocks (about 50 minutes; the node caps `eth_getLogs` at 100 blocks per call, and a few windows were rate-limited, so the count is a lower bound). I found 5 swaps; **2 had `sender` = the router above**. One of them, tx `0xc5fc32c1abb2d8a2ad3c72bbe6ffb74cbb04fc4281434f1266faa0364bd4cf9d` (block 76,067,097), is an ordinary wallet (`0x58d3…f26B`) calling the router directly with selector `0xb858183f`, which is `exactInput((bytes,address,uint256,uint256))` of SwapRouter02.
+3. **Its code is SwapRouter02's shape.** It has 24,497 bytes of code, answers `factory()`, `WETH9()` and `positionManager()` (`0x315e413A11AB0df498eF83873012430ca36638Ae`) and accepts `multicall(uint256,bytes[])` and `exactInputSingle`, all of which my fork run below exercised and which behaved exactly as SwapRouter02 should.
+4. **It works.** On a fork, a wallet holding OKB only bought BEM through it, received exactly the quoted amount, and used that BEM to pay the `createCPU` fee (`bash scripts/swap-bem-fork.sh`, results below).
+
+What I did **not** establish: the other three callers in the sample (`0x84bd…d196`, 752 bytes; `0xcc96…95d2`, 3,065 bytes; `0xe9d4…3b40`, 4,446 bytes) are small contracts, probably aggregators or bots; I did not identify them and do not use them. I could not corroborate the addresses against the DEX operator's own published list: the Uniswap docs page for X Layer redirected to a generic overview when fetched. The addresses are consistent with what I remember of that list, which is not evidence. I did not verify source code on the explorer.
+
+**How the script protects the owner** (`scripts/swap-bem.sh`): it pins every address above; `check` re-derives the router, quoter, pool, BEM and WOKB links from the chain before each command; the amount to receive is quoted from the live pool with `QuoterV2`, and the call's `amountOutMinimum` is that quote less `SLIPPAGE_BPS` (default 1%), so the router reverts the whole swap below it; the call is wrapped in `multicall(deadline, ...)` (30 minutes); the BEM goes straight to the signing wallet; OKB is sent as the call's value and wrapped by the router itself, so no separate wrap step is needed; the script refuses to spend more than `MAX_OKB` (default 1), and refuses if the effective price is more than 10% above the pool's spot price. It shows the call, the value, the gas and the expected and minimum BEM, then waits for "yes". The owner signs with their own keystore.
+
+**Fork proof** (`bash scripts/swap-bem-fork.sh`, 2026-11-16, fork of live X Layer; all checks passed):
+- A wallet with 0.5 OKB and no BEM: `need 0.8` said 0.09089 OKB; swapping 0.095438 OKB (5% headroom) delivered **0.83998576 BEM**, exactly the quote shown, to the wallet itself, and the router kept no OKB. Gas used 142,172 (estimate 167,191). The swapped BEM then paid the 0.1 BEM `createCPU` fee.
+- **The minimum-output check bites:** a call was prepared at the then-current quote, a front-runner bought with 20 OKB (the quote for 0.1 OKB fell from 0.8793 to 0.7355 BEM), and sending the stale call reverted with no BEM moved and no OKB spent. A fresh run at the new price quoted the lower figure and succeeded.
+- Guards refused: 5 OKB (over `MAX_OKB`), a wrong pinned factory, and a chain id other than 196.
+
+**Mainnet quote when this was written** (block about 76.07M): 0.0954 OKB buys about **0.8397 BEM** (minimum accepted 0.8313); 0.8 BEM costs about 0.0909 OKB. Spot 0.1124 OKB per BEM; the effective price is about 1.06% above spot (the 1% pool fee plus impact). The pool holds about 2,583 BEM and 201.9 WOKB, so a purchase this size moves the price by well under 1%, but a pool this thin can move fast. Gas at 0.02 gwei is about 0.0000034 OKB.
 
 ## 10. Stage 4 findings
 
