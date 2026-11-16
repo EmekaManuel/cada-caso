@@ -1,4 +1,4 @@
-import { keccak256, toHex, type Hex } from 'viem';
+import { keccak256, toHex, parseEther, type Hex } from 'viem';
 import { Chain, describeFee, formatOkb, everyCaseOf, type Config, type LoadedRule } from './model.ts';
 import { deskAbi } from './abi.ts';
 import * as wallet from './wallet.ts';
@@ -35,26 +35,35 @@ async function route() {
   const hash = location.hash || '#/';
   show(h('p', {}, 'Loading…'));
   try { for (const [re, f] of routes) { const m = hash.match(re); if (m) return await f(m); } show(h('h1', {}, 'Page not found'), h('a', { href: '#/' }, 'Back to the rules')); }
-  catch (e) { show(h('h1', {}, 'Something went wrong'), note('bad', errText(e)), h('p', {}, 'Checking the chain failed. This is usually the network. ', h('a', { href: location.hash, onclick: () => route() }, 'Try again.'))); }
+  catch (e) { const net = /HTTP request failed|fetch failed|Failed to fetch|network/i.test(errText(e)); show(h('h1', {}, 'Something went wrong'), net ? note('bad', `Cannot reach the chain through ${cfg.rpcs.join(' or ')}.`) : note('bad', errText(e)), net && cfg.working ? note('warn', 'This is a test deployment on a local fork. Start it with: npm run web:fixture') : null, h('p', {}, 'Checking the chain failed. This is usually the network. ', h('a', { href: location.hash, onclick: () => route() }, 'Try again.'))); }
 }
 
 // ---- pages
+const PAGE = 20;
 async function homePage() {
-  const ids = await chain.ruleIds();
-  const rules = await Promise.all(ids.map(async (id) => { try { return await chain.ruleOnChain(id); } catch { return null; } }));
-  const docs = await Promise.all(rules.map(async (r) => { if (!r) return null; const t = await chain.fetchDoc(r.ruleHash); try { return t ? JSON.parse(t) : null; } catch { return null; } }));
+  const total = await chain.ruleCount();
+  const list = h('div'), more = h('p');
+  let next = total; // newest first
+  const loadPage = async () => {
+    const idxs: number[] = []; for (let i = next - 1; i >= 0 && idxs.length < PAGE; i--) idxs.push(i);
+    next -= idxs.length;
+    const ids = await Promise.all(idxs.map((i) => chain.ruleIdAtIndex(i)));
+    const rules = await Promise.all(ids.map(async (id) => { try { return await chain.ruleOnChain(id); } catch { return null; } }));
+    const docs = await Promise.all(rules.map(async (r) => { if (!r) return null; const t = await chain.fetchDoc(r.ruleHash); try { return t ? JSON.parse(t) : null; } catch { return null; } }));
+    rules.forEach((r, i) => {
+      if (!r) return; const d = docs[i];
+      list.append(h('div', { class: 'card' },
+        h('h2', { style: 'margin-top:0' }, h('a', { href: `#/rule/${r.ruleId}` }, d?.title ?? `Rule ${short(r.ruleId)}`)),
+        d?.description ? h('p', {}, d.description) : null,
+        h('p', { class: 'mute' }, `${d?.jurisdiction ?? ''} · signed off by ${r.signerName} · `, statusLabel(r))));
+    });
+    more.replaceChildren(next > 0 ? h('button', { onclick: async () => { more.replaceChildren('Loading…'); await loadPage(); } }, `Show more (${next} left)`) : '');
+  };
+  await loadPage();
   show(
     h('h1', {}, 'Is this allowed? Answer a few questions and get a straight answer.'),
     h('p', {}, 'Each rule below was written by a lawyer, built into a circuit on X Layer, and signed off by an approved lawyer. Checking costs nothing and needs no wallet. If you need a record you can show others, you can buy a certificate.'),
-    ids.length === 0 ? note('warn', 'No rules are registered yet.') : null,
-    ...rules.map((r, i) => {
-      if (!r) return null; const d = docs[i];
-      return h('div', { class: 'card' },
-        h('h2', { style: 'margin-top:0' }, h('a', { href: `#/rule/${r.ruleId}` }, d?.title ?? `Rule ${short(r.ruleId)}`)),
-        d?.description ? h('p', {}, d.description) : null,
-        h('p', { class: 'mute' }, `${d?.jurisdiction ?? ''} · signed off by ${r.signerName} · `, statusLabel(r)),
-      );
-    }));
+    total === 0 ? note('warn', 'No rules are registered yet.') : null, list, more);
 }
 
 function statusLabel(r: LoadedRule['chain']): string {
@@ -245,6 +254,23 @@ async function certPage(id: bigint) {
   show(...kids);
 }
 
+function priceForm(rid: Hex, current: bigint, area: HTMLElement, refresh: () => Promise<void>): HTMLElement {
+  const input = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': 'Price in OKB', value: formatOkb(current), style: 'max-width:12em' }) as HTMLInputElement;
+  const msg = h('div');
+  const btn = h('button', { onclick: async () => {
+    try {
+      const min = await chain.minPrice();
+      const wei = parseEther(input.value.trim() || '0');
+      if (wei !== 0n && wei < min) throw new Error(`The lowest price allowed is ${formatOkb(min)} OKB. Use 0 to take the rule off sale.`);
+      btn.setAttribute('disabled', ''); msg.replaceChildren('Waiting for your wallet…');
+      const hs = await wallet.setPrice(cfg, account!, rid, wei);
+      await chain.client.waitForTransactionReceipt({ hash: hs });
+      await refresh();
+    } catch (e) { msg.replaceChildren(note('bad', errText(e))); btn.removeAttribute('disabled'); }
+  } }, 'Set price');
+  return h('div', {}, h('p', { class: 'mute' }, 'Price per certificate, all in, in OKB. The platform keeps its share of this; 0 takes the rule off sale.'), h('div', { class: 'row' }, input, btn), msg, h('p', {}));
+}
+
 async function minePage() {
   const kids: Kid[] = [h('h1', {}, 'My certificates and earnings')];
   const area = h('div');
@@ -260,6 +286,7 @@ async function minePage() {
       const bal = await chain.client.readContract({ address: cfg.desk, abi: deskAbi, functionName: 'balanceOf', args: [rid] });
       const on = await chain.ruleOnChain(rid);
       owned.push(h('div', { class: 'card' }, h('p', { style: 'margin-top:0' }, h('a', { href: `#/rule/${rid}` }, `Rule ${short(rid)}`), ` · price ${formatOkb(on.price)} OKB · earned and not yet withdrawn: ${formatOkb(bal)} OKB`),
+        priceForm(rid, on.price, area, fill),
         h('button', { disabled: bal === 0n, onclick: async () => { try { const hs = await wallet.withdraw(cfg, me, rid); await chain.client.waitForTransactionReceipt({ hash: hs }); await fill(); } catch (e) { area.prepend(note('bad', errText(e))); } } }, 'Withdraw to this wallet')));
     }
     area.replaceChildren(h('h2', {}, 'Certificates you issued'), ids.length ? h('ul', {}, ...ids.map((i) => h('li', {}, h('a', { href: `#/cert/${i}` }, `Certificate #${i}`)))) : h('p', {}, 'None yet.'),

@@ -67,6 +67,15 @@ if (withWallet) {
   ok('owner sees the 90% share waiting', (await text()).includes('earned and not yet withdrawn: 0.018 OKB'));
   await clickBtn('Withdraw to this wallet'); await waitText('not yet withdrawn: 0 OKB');
   ok('withdrawal empties the balance', true);
+  // price setting: below the minimum is refused in words, a valid price shows on the home page
+  await page.$eval('input[aria-label="Price in OKB"]', (e) => { e.value = '0.0001'; });
+  await clickBtn('Set price'); await waitText('The lowest price allowed is 0.001 OKB');
+  ok('a price below the minimum is refused with the minimum stated', true);
+  await page.$eval('input[aria-label="Price in OKB"]', (e) => { e.value = '0.03'; });
+  await clickBtn('Set price'); await waitText('price 0.03 OKB');
+  ok('owner can set a price', true);
+  await page.goto(base + '#/'); await waitText('certificate 0.03 OKB');
+  ok('the new price shows on the rule list', true);
 }
 ok('no browser errors', errors.length === 0, errors.join(' | '));
 await browser.close(); srv.close(); console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

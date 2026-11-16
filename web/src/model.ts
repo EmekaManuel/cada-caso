@@ -65,6 +65,10 @@ export class Chain {
     return out;
   }
 
+  async ruleCount(): Promise<number> { return Number(await this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'ruleCount' })); }
+  async ruleIdAtIndex(i: number): Promise<`0x${string}`> { return this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'ruleIdAt', args: [BigInt(i)] }); }
+  async minPrice(): Promise<bigint> { return this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'minPrice' }); }
+
   async ruleOnChain(ruleId: `0x${string}`): Promise<RuleOnChain> {
     const r = await this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'getRule', args: [ruleId] });
     if (r.registeredAt === 0n) throw new Error('This rule is not in the registry.');

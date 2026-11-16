@@ -19,6 +19,7 @@ export const deskAbi = parseAbi([
   'function quote(bytes32) view returns (uint256 price, uint256 platformShare, uint256 toRule, uint8 status)',
   'function balanceOf(bytes32) view returns (uint256)',
   'function platformBps() view returns (uint16)',
+  'function minPrice() view returns (uint256)',
   'function issue(bytes32 ruleId, uint32 input, uint32 askedMask, uint8 wording, bytes32 issuerRef, uint256 maxPrice) payable returns (uint256)',
   'function withdraw(bytes32 ruleId, address to)',
   'function setPrice(bytes32 ruleId, uint128 price)',
