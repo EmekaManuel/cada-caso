@@ -64,9 +64,9 @@ export async function compileRule(text: string, opts: Options = {}): Promise<Com
   const lay = analysis.layout;
   const manifest = {
     format: 'rule-compiled/1', engine: ENGINE_VERSION,
-    id: rule.id, title: rule.title, area: rule.area, jurisdiction: rule.jurisdiction, status: rule.status, statusNote: rule.statusNote ?? null,
+    id: rule.id, title: rule.title, area: rule.area, jurisdiction: rule.jurisdiction, jurisdictionCode: rule.jurisdictionCode, jurisdictionHash: keccakHex(new TextEncoder().encode(rule.jurisdictionCode)), status: rule.status, statusNote: rule.statusNote ?? null,
     ruleHash: hash, tableDigest: digest, netlistHash, netlist,
-    nIn: lay.nIn, nOut: lay.nOut, outcomeBits: lay.outcomeBits, reasonBits: lay.reasonBits, invalidOutcome: lay.invalidOutcome, invalidReason: lay.invalidReason,
+    nIn: lay.nIn, nOut: lay.nOut, factWidths: '0x' + lay.facts.map((f) => f.bits.toString(16).padStart(2, '0')).join(''), outcomeBits: lay.outcomeBits, reasonBits: lay.reasonBits, invalidOutcome: lay.invalidOutcome, invalidReason: lay.invalidReason,
     facts: rule.facts.map((f, i) => ({ id: f.id, label: f.label, kind: f.kind, offset: lay.facts[i]!.offset, bits: lay.facts[i]!.bits, values: f.values.map((v, k) => ({ id: v.id, label: v.label, code: k })) })),
     outcomes: rule.outcomes.map((o, i) => ({ id: o.id, label: o.label, summary: o.summary ?? null, code: i })),
     reasons: rule.reasons.map((o, i) => ({ id: o.id, label: o.label, explanation: o.explanation ?? null, code: i })),

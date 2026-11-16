@@ -183,3 +183,11 @@ test('a rule with no default row says so instead of printing an empty section', 
   const { rule, a } = load(noDefault); const ec = buildEveryCase(rule, a);
   assert.ok(ec.rows.every((r) => !r.catchAll));
 });
+
+test('jurisdiction code must be canonical, and changing it changes the hash', () => {
+  assert.match(refused(replaceIn(MINI, 'jurisdiction_code: ZZ', 'jurisdiction_code: Lagos')) ?? '', /not a canonical code/);
+  assert.match(refused(replaceIn(MINI, 'jurisdiction_code: ZZ\n', '')) ?? '', /"jurisdiction_code" is required/);
+  assert.equal(refused(replaceIn(MINI, 'jurisdiction_code: ZZ', 'jurisdiction_code: NG-LA')), null);
+  assert.notEqual(hashOf(replaceIn(MINI, 'jurisdiction_code: ZZ', 'jurisdiction_code: NG-LA')), hashOf(MINI));
+  assert.equal(hashOf(replaceIn(MINI, 'jurisdiction: Nowhere', 'jurisdiction: Nowhere at all')) === hashOf(MINI), false, 'display text is certified too');
+});

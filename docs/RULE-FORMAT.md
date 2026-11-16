@@ -8,7 +8,7 @@ Worked example, kept permanently as a test fixture: `rules/fixtures/library-late
 
 | Section | Purpose |
 |---|---|
-| `id`, `title`, `area`, `jurisdiction`, `description`, `sources` | Identity. Shown on pages and in the every-case document. |
+| `id`, `title`, `area`, `jurisdiction`, `jurisdiction_code`, `description`, `sources` | Identity. Shown on pages and in the every-case document. `jurisdiction` is display text. **`jurisdiction_code` is a canonical code, ISO 3166-2 where one exists (`NG-LA` for Lagos State), else ISO 3166-1 (`NG`); `ZZ` for test data.** The sign-off hashes the code, so two rules for the same place always match; the display text comes from the certified document. |
 | `status`, `status_note` | `fixture`, `placeholder`, `draft` or `final`. Workflow state, **not hashed**. Anything but `final` is labelled in the document and is never signable. |
 | `facts` | The inputs, defined once. `yes_no` (1 bit, fixed values no/yes) or `choice` (2 or more values, coded 0, 1, 2 in the order written, in as many bits as needed). |
 | `outcomes`, `reasons` | What the rule can answer, and why. Any number. The engine adds INVALID-INPUT to both. |
@@ -54,7 +54,7 @@ Unused encodings, such as a spare code of a multiple-choice fact, return the out
 
 ## Outputs of a compile (`build/<id>/`)
 
-`compiled.json` (manifest: hashes, netlist, layout, outcomes, reasons, wordings, stats, signable), `every-case.md` (the lawyer's document), `every-case.json` (same data for the web page), `certified-document.json`, `rule.v` (the Verilog handed to TapeSynth).
+`compiled.json` (manifest: hashes, `jurisdictionCode` and `jurisdictionHash`, netlist, layout including `factWidths` and `outcomeBits` (both signed by the lawyer), outcomes, reasons, wordings, stats, signable), `every-case.md` (the lawyer's document), `every-case.json` (same data for the web page), `certified-document.json`, `rule.v` (the Verilog handed to TapeSynth).
 
 ## How the circuit is checked
 

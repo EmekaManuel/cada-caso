@@ -36,7 +36,7 @@ export function tableDigest(a: Analysis): string { return keccakHex(tableBytes(a
 export function certifiedDocument(rule: Rule, a: Analysis) {
   return {
     schema: HASH_SCHEMA,
-    id: rule.id, title: rule.title, area: rule.area, jurisdiction: rule.jurisdiction, description: rule.description, sources: rule.sources,
+    id: rule.id, title: rule.title, area: rule.area, jurisdiction: rule.jurisdiction, jurisdictionCode: rule.jurisdictionCode, description: rule.description, sources: rule.sources,
     facts: rule.facts.map((f) => ({ id: f.id, label: f.label, kind: f.kind, note: f.note, values: f.values.map((v) => ({ id: v.id, label: v.label })) })),
     outcomes: rule.outcomes.map((o) => ({ id: o.id, label: o.label, summary: o.summary })),
     reasons: rule.reasons.map((o) => ({ id: o.id, label: o.label, explanation: o.explanation })),

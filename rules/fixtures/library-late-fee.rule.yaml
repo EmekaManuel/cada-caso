@@ -8,6 +8,7 @@ status_note: Invented test data. Not law. It must never be signed off or present
 title: May this library late fee be charged?
 area: Library lending policy (invented)
 jurisdiction: A fictional municipal library (not a real place)
+jurisdiction_code: ZZ
 description: >-
   Checks whether a late fee on an overdue library item may be charged under an invented lending policy.
 sources:

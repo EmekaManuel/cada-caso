@@ -13,6 +13,7 @@ status_note: test
 title: Mini
 area: Testing
 jurisdiction: Nowhere
+jurisdiction_code: ZZ
 facts:
   - { id: a, label: Fact A, kind: yes_no }
   - { id: b, label: Fact B, kind: yes_no }

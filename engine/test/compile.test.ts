@@ -73,6 +73,7 @@ status_note: test
 title: Wide
 area: Testing
 jurisdiction: Nowhere
+jurisdiction_code: ZZ
 facts:
 ${ids.map((i) => `  - { id: ${i}, label: Fact ${i}, kind: yes_no }`).join('\n')}
 outcomes:
@@ -119,6 +120,7 @@ status_note: test
 title: Wide
 area: Testing
 jurisdiction: Nowhere
+jurisdiction_code: ZZ
 facts:
 ${ids.map((i) => `  - { id: ${i}, label: Fact ${i}, kind: yes_no }`).join('\n')}
 outcomes:

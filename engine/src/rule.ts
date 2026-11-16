@@ -12,7 +12,7 @@ export type Wording = { id: string; title: string; audience: string; intro?: str
 export type OpenPoint = { id: string; text: string; affects: string[] };
 export type Status = 'fixture' | 'placeholder' | 'draft' | 'final';
 export type Rule = {
-  format: 'rule/1'; id: string; status: Status; statusNote?: string; title: string; area: string; jurisdiction: string;
+  format: 'rule/1'; id: string; status: Status; statusNote?: string; title: string; area: string; jurisdiction: string; jurisdictionCode: string;
   description?: string; sources: string[]; facts: Fact[]; outcomes: Outcome[]; reasons: Reason[]; rows: Row[];
   wordings: Wording[]; openPoints: OpenPoint[];
 };
@@ -30,6 +30,8 @@ export const RESERVED_ID = 'invalid_input';
 const ID = /^[a-z][a-z0-9_]*$/;
 const LABEL_ID = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const SLUG = /^[a-z][a-z0-9-]*$/;
+/** Canonical place code, hashed for the sign-off. ISO 3166-2 where one exists (NG-LA), else ISO 3166-1 (NG); ZZ is the user-assigned code for "no place" (test data). */
+export const JURISDICTION_CODE = /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/;
 const STATUSES = ['fixture', 'placeholder', 'draft', 'final'];
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -62,9 +64,11 @@ export function parseRule(text: string): { rule: Rule; issues: Issue[] } {
     for (const k of Object.keys(o)) if (!allowed.includes(k)) err(where, `unknown field "${k}" (allowed: ${allowed.join(', ')})` + (/\s/.test(k) ? '. If this is part of a label, a comma inside unquoted text inside { } splits it into a new field: put the whole text in quotes' : ''));
   };
 
-  known(doc, ['format', 'id', 'status', 'status_note', 'title', 'area', 'jurisdiction', 'description', 'sources', 'facts', 'outcomes', 'reasons', 'rows', 'wordings', 'open_points'], 'file');
+  known(doc, ['format', 'id', 'status', 'status_note', 'title', 'area', 'jurisdiction', 'jurisdiction_code', 'description', 'sources', 'facts', 'outcomes', 'reasons', 'rows', 'wordings', 'open_points'], 'file');
   if (doc.format !== 'rule/1') err('format', 'must be exactly "rule/1"');
   const id = str(doc, 'id', 'id'); if (id && !SLUG.test(id)) err('id', 'must be lowercase letters, digits and hyphens, starting with a letter');
+  const jcode = str(doc, 'jurisdiction_code', 'jurisdiction_code');
+  if (jcode && !JURISDICTION_CODE.test(jcode)) err('jurisdiction_code', `"${jcode}" is not a canonical code: use ISO 3166-2 such as NG-LA, or ISO 3166-1 such as NG (ZZ for test data)`);
   const status = str(doc, 'status', 'status') as Status; if (status && !STATUSES.includes(status)) err('status', `must be one of ${STATUSES.join(', ')}`);
 
   // ---- facts
@@ -203,7 +207,7 @@ export function parseRule(text: string): { rule: Rule; issues: Issue[] } {
 
   const rule: Rule = {
     format: 'rule/1', id, status, ...(doc.status_note ? { statusNote: str(doc, 'status_note', 'status_note', false) } : {}),
-    title: str(doc, 'title', 'title'), area: str(doc, 'area', 'area'), jurisdiction: str(doc, 'jurisdiction', 'jurisdiction'),
+    title: str(doc, 'title', 'title'), area: str(doc, 'area', 'area'), jurisdiction: str(doc, 'jurisdiction', 'jurisdiction'), jurisdictionCode: jcode,
     ...(doc.description ? { description: str(doc, 'description', 'description', false) } : {}),
     sources, facts, outcomes, reasons, rows, wordings, openPoints,
   };
