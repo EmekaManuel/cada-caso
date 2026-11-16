@@ -147,6 +147,12 @@ python3 -m http.server 8080 --directory web/dist
 Open `http://localhost:8080`. The demo says **“Test deployment on a local fork. Nothing here is real.”**
 It uses throwaway test accounts. It does not spend real funds or sign with a real wallet.
 
+The frontend supports English and Simplified Chinese (简体中文), selectable in the header. English is the default; an explicit choice is saved in this browser when storage is available. Switching preserves answers, results, verification progress and any entered reference. Translations ship with the static app; no translation service receives user data.
+
+Chinese rule wording is an unsigned auxiliary translation of the current examples. Verification always uses the original signed English document. Every Chinese rule/record view states this; draft views and printouts retain the exact signed English warning alongside its Chinese translation. Unknown rule content, original source citations and technical details remain in English. Add new display translations in `web/src/rules-zh.ts`; do not edit signed documents to localize them.
+
+`node web/test-i18n.ts` checks current questionnaire coverage and translation boundaries. `node web/test-i18n-ui.mjs --screenshots` exercises language switching, payment arguments, records, printing and phone/desktop layout against the local fixture; Chinese screenshots are saved under `/private/tmp/cada-caso-zh/`. The complete local suite also tests Chinese tamper refusal and the no-wallet path.
+
 Verified on 16 November 2026:
 
 | Check | Passed |
@@ -162,7 +168,7 @@ All listed checks passed with no skipped engine/contract tests and no errors in 
 [Phone and desktop screenshots](docs/screenshots/README.md) cover home, a question, a result, verification in progress, payment and a certificate.
 The certificate print stylesheet preserves the test label and fits the fixture on one A4 page.
 
-Current minified JavaScript: **286,612 bytes** (**96,735 bytes gzip**). HTML: 16,412 bytes; CSS: 9,719 bytes.
+Current minified JavaScript: **348,703 bytes** (**115,005 bytes gzip**). HTML: 16,694 bytes; CSS: 10,444 bytes.
 Licence notices, local SVGs, configuration and published rule documents are separate static files. Sizes are reported by `npm run web:build`.
 
 ## Licence

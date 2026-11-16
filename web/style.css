@@ -18,6 +18,14 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .brand svg { width: 198px; height: 40px; }
 nav { display: flex; align-items: center; gap: 24px; font-size: 13px; }
 nav a { color: var(--ink); text-decoration: none; }
+.language-control select { padding: 8px 26px 8px 10px; min-height: 44px; font-size: 13px; }
+.zh-only { display: none; }
+html[lang="zh-CN"] .zh-only { display: block; }
+.draft-translation { margin-top: 6px; }
+.translation-note { color: var(--muted); font-size: 13px; line-height: 1.7; border-left: 2px solid var(--line); padding-left: 12px; }
+html[lang="zh-CN"] { --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; --serif: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; }
+html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3 { line-height: 1.35; letter-spacing: 0; }
+html[lang="zh-CN"] .eyebrow { letter-spacing: .04em; }
 main { padding-block: 36px; min-height: 55vh; }
 footer { padding: 24px 0 36px; margin-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 a { color: var(--green); text-underline-offset: .2em; }
@@ -109,7 +117,7 @@ input[type=text] { width: 100%; }
   header, main, footer { width: calc(100% - 40px); }
   header { align-items: flex-start; flex-direction: column; gap: 18px; padding-block: 20px; }
   .brand svg { width: 178px; height: 36px; }
-  nav { gap: 20px; }
+  nav { gap: 12px 18px; flex-wrap: wrap; width: 100%; }
   main { padding-block: 24px; }
   .home-intro { padding: 28px 0 38px; }
   .home-intro h1 { font-size: 44px; max-width: 330px; }

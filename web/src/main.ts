@@ -2,6 +2,9 @@ import { keccak256, toHex, parseEther, type Hex } from 'viem';
 import { Chain, describeFee, formatOkb, everyCaseOf, signerStatement, recordNoun, outcomeSummary, type Config, type LoadedRule } from './model.ts';
 import { deskAbi } from './abi.ts';
 import * as wallet from './wallet.ts';
+import { initLanguage, localize, translate } from './i18n.ts';
+
+initLanguage();
 
 const app = document.getElementById('app')!;
 let cfg: Config, chain: Chain;
@@ -13,6 +16,7 @@ function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLEl
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) { if (k === 'onclick') e.onclick = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : String(v)); }
   for (const k of kids) if (k) e.append(k);
+  localize(e);
   return e;
 }
 const note = (cls: string, ...k: Kid[]) => h('div', { class: `note ${cls}`, role: cls === 'bad' ? 'alert' : undefined }, ...k);
@@ -20,9 +24,13 @@ const mono = (t: string) => h('span', { class: 'mono' }, t);
 const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-6)}`;
 const when = (s: bigint | number) => new Date(Number(s) * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 const tx = (hash: string) => cfg.explorer ? h('a', { href: `${cfg.explorer}/tx/${hash}`, target: '_blank', rel: 'noopener' }, short(hash)) : mono(short(hash));
-const show = (...k: Kid[]) => { app.className = ''; app.replaceChildren(...(k.filter(Boolean) as Node[])); window.scrollTo(0, 0); };
+const show = (...k: Kid[]) => { app.className = ''; app.replaceChildren(...(k.filter(Boolean) as Node[])); localize(app); window.scrollTo(0, 0); };
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const draftBanner = (r: { draft: boolean; draftLabel: string }) => r.draft ? note('warn draft-label', r.draftLabel) : null;
+const draftBanner = (r: { draft: boolean; draftLabel: string }) => r.draft ? note('warn draft-label',
+  h('span', { 'data-signed-original': '', lang: 'en' }, r.draftLabel),
+  h('span', { class: 'zh-only draft-translation', 'data-localization-ignore': '', lang: 'zh-CN' }, translate(r.draftLabel, 'zh-CN'))) : null;
+const translationNote = () => h('p', { class: 'zh-only translation-note', 'data-localization-ignore': '', lang: 'zh-CN' },
+  '中文为界面及已收录规则的辅助翻译，未经签署。英文是已签署的原文，核查始终使用原文。未收录的内容及来源引用保留英文。');
 const errText = (e: unknown) => (e as any)?.shortMessage ?? (e as any)?.message ?? String(e);
 
 // ---- routing
@@ -71,7 +79,7 @@ async function homePage() {
       h('h1', {}, 'Legal questions with every case worked out in advance.'),
       h('p', { class: 'lede' }, 'Answer a few questions, see who stands behind the rule, and check every case yourself for free.')),
     h('div', { class: 'section-heading' }, h('h2', {}, 'The rules'), h('p', { class: 'mute' }, 'Free to check. A record or certificate is optional.')),
-    total === 0 ? note('warn', 'No rules are registered yet.') : null, list, more);
+    translationNote(), total === 0 ? note('warn', 'No rules are registered yet.') : null, list, more);
 }
 
 function statusLabel(r: LoadedRule['chain']): string {
@@ -82,7 +90,7 @@ function statusLabel(r: LoadedRule['chain']): string {
 async function rulePage(ruleId: Hex) {
   const r = await chain.loadRule(ruleId);
   const c = r.chain;
-  const head: Kid[] = [h('p', {}, h('a', { href: '#/' }, '← All rules')), draftBanner(c)];
+  const head: Kid[] = [h('p', {}, h('a', { href: '#/' }, '← All rules')), draftBanner(c), translationNote()];
   if (!r.doc || !r.q || !r.layout) {
     show(...head, h('h1', {}, `Rule ${short(ruleId)}`), note('bad', r.problem ?? 'This rule could not be loaded.'), r.verify ? checksList(r) : null);
     return;
@@ -109,12 +117,12 @@ async function rulePage(ruleId: Hex) {
   head.push(body);
   const verification = h('details', { id: 'verification', class: 'rule-details' }, h('summary', {}, 'Check this rule yourself'), verifyBox(r),
     h('p', {}, h('a', { href: `#/cases/${c.ruleId}`, target: '_blank', rel: 'noopener' }, 'See every case this rule decides, row by row (opens in a new tab)')));
-  head.push(verification, h('details', { class: 'rule-details' }, h('summary', {}, 'Sources for this rule'), h('p', { class: 'mute' }, doc.sources.join(' · '))));
+  head.push(verification, h('details', { class: 'rule-details' }, h('summary', {}, 'Sources for this rule'), h('p', { class: 'mute', 'data-signed-original': '', lang: 'en' }, doc.sources.join(' · '))));
   show(...head);
 }
 
 function checksList(r: LoadedRule): HTMLElement {
-  return h('ul', { class: 'checks' }, ...(r.verify?.checks ?? []).map((k) => h('li', {}, `${k.ok ? '✔' : '✘'} ${k.name}`, h('span', { class: 'd' }, k.detail))));
+  return h('ul', { class: 'checks' }, ...(r.verify?.checks ?? []).map((k) => h('li', {}, `${k.ok ? '✔' : '✘'} ${k.name}`, h('span', { class: 'd', 'data-signed-original': '', lang: 'en' }, k.detail))));
 }
 function openVerification(r: LoadedRule) {
   const saved = [...app.childNodes];
@@ -220,7 +228,7 @@ function certBox(r: LoadedRule, wi: number, fin: { input: number; askedMask: num
       const ev = rc.logs.find((l) => l.address.toLowerCase() === cfg.desk.toLowerCase());
       const id = ev ? BigInt(ev.topics[1]!) : null;
       msg.replaceChildren(note('ok', `${cap(recordNoun(c.signerKind))} issued. `, id !== null ? h('a', { href: `#/cert/${id}` }, `Open ${recordNoun(c.signerKind)} #${id}`) : null),
-        sr ? note('warn', 'Keep this salt. Only you can prove your reference later, and nobody can recover the salt for you: ', mono(sr.salt), ` (reference text: "${(refIn as HTMLInputElement).value}")`) : null);
+        sr ? note('warn', 'Keep this salt. Only you can prove your reference later, and nobody can recover the salt for you: ', mono(sr.salt), ' (reference text: ', h('span', { 'data-localization-ignore': '' }, `"${(refIn as HTMLInputElement).value}"`), ')') : null);
     } catch (e) { msg.replaceChildren(note('bad', errText(e))); pay.removeAttribute('disabled'); }
   } }, `Pay ${formatOkb(fee.total)} OKB and issue`);
   box.append(
@@ -237,9 +245,9 @@ function certBox(r: LoadedRule, wi: number, fin: { input: number; askedMask: num
 async function casesPage(ruleId: Hex) {
   const r = await chain.loadRule(ruleId);
   const back = h('p', {}, h('a', { href: `#/rule/${ruleId}` }, '← Back to the rule'));
-  if (!r.doc || !r.q) { show(back, draftBanner(r.chain), h('h1', {}, 'Every case'), note('bad', r.problem ?? 'This rule could not be loaded.')); return; }
+  if (!r.doc || !r.q) { show(back, draftBanner(r.chain), translationNote(), h('h1', {}, 'Every case'), note('bad', r.problem ?? 'This rule could not be loaded.')); return; }
   const { ec, agrees, mismatches } = everyCaseOf(r);
-  const kids: Kid[] = [back, draftBanner(r.chain), h('h1', {}, `Every case: ${r.doc.title}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.chain.signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
+  const kids: Kid[] = [back, draftBanner(r.chain), translationNote(), h('h1', {}, `Every case: ${r.doc.title}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.chain.signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
   kids.push(agrees
     ? note('ok', `✔ Rebuilt here from the signed document and compared with the checker on the chain: they agree on all ${ec.totals.encodings.toLocaleString('en-GB')} possible inputs.`)
     : note('bad', `✘ The signed document and the checker disagree on ${mismatches} inputs. Do not rely on this rule.`));
@@ -251,16 +259,16 @@ async function casesPage(ruleId: Hex) {
   kids.push(h('h2', {}, 'The rows, in the order they are applied'));
   for (const row of ec.rows) {
     kids.push(h('div', { class: 'card' },
-      h('p', { style: 'margin-top:0' }, h('strong', {}, `${row.id}. `), row.whenWords),
+      h('p', { style: 'margin-top:0' }, h('strong', {}, `${row.id}. `), h('span', { 'data-generated-text': '' }, row.whenWords)),
       h('p', {}, `→ ${row.outcomeLabel}. Why: ${row.reasonLabel}.`),
       h('p', { class: 'mute' }, `Basis claimed: ${row.basis}`),
       row.note ? h('p', { class: 'mute' }, row.note) : null,
       row.catchAll ? note('warn', 'This row matches every case. It decides whatever the rows above it did not catch. A lawyer should look at what falls here.') : null,
       h('p', { class: 'mute' }, `Matches ${row.matches.toLocaleString('en-GB')} cases; decides ${row.decided.toLocaleString('en-GB')}` + (Object.keys(row.overriddenBy).length ? `; the rest are decided by an earlier row (${Object.entries(row.overriddenBy).map(([k, v]) => `${k}: ${v.toLocaleString('en-GB')}`).join(', ')})` : '') + '.'),
       row.boxes.length ? h('details', {}, h('summary', {}, `Which cases it decides (${row.boxes.length} group${row.boxes.length === 1 ? '' : 's'})`),
-        h('ul', {}, ...row.boxes.slice(0, 60).map((b) => h('li', {}, (b.conditions.length ? b.conditions.map((c) => `${c.label}: ${c.values.join(' or ')}`).join('; ') : 'any answers') + ` (${b.cases.toLocaleString('en-GB')} cases)`)),
+        h('ul', {}, ...row.boxes.slice(0, 60).map((b) => h('li', { 'data-generated-text': '' }, (b.conditions.length ? b.conditions.map((c) => `${c.label}: ${c.values.join(' or ')}`).join('; ') : 'any answers') + ` (${b.cases.toLocaleString('en-GB')} cases)`)),
           row.boxes.length > 60 ? h('li', {}, `…and ${row.boxes.length - 60} more groups`) : null)) : null,
-      row.breakdown ? h('details', {}, h('summary', {}, 'How the cases this row catches split up'), h('ul', {}, ...row.breakdown.map((b) => h('li', {}, `${b.label}: ` + b.values.map((v) => `${v.label} ${v.cases.toLocaleString('en-GB')}`).join(', '))))) : null));
+      row.breakdown ? h('details', {}, h('summary', {}, 'How the cases this row catches split up'), h('ul', {}, ...row.breakdown.map((b) => h('li', { 'data-generated-text': '' }, `${b.label}: ` + b.values.map((v) => `${v.label} ${v.cases.toLocaleString('en-GB')}`).join(', '))))) : null));
   }
   if (ec.invalid.length) kids.push(h('p', { class: 'mute' }, `${ec.totals.invalidEncodings.toLocaleString('en-GB')} further encodings are never produced by this site (unused codes of multiple-choice questions). The checker returns "invalid input" for them and no certificate can be issued.`));
   show(...kids);
@@ -272,7 +280,7 @@ async function certPage(id: bigint) {
   const { c, outcome, reason, ruleSuperseded, signerApproved, signerKind, draft, draftLabel } = await chain.certificate(id);
   const noun = recordNoun(signerKind), Noun = cap(noun);
   const r = await chain.loadRule(c.ruleId);
-  const kids: Kid[] = [draftBanner({ draft, draftLabel }), h('img', { src: 'logo-mark.svg', alt: 'Cada Caso', class: 'letter-mark', width: 48, height: 48 }),
+  const kids: Kid[] = [draftBanner({ draft, draftLabel }), translationNote(), h('img', { src: 'logo-mark.svg', alt: 'Cada Caso', class: 'letter-mark', width: 48, height: 48 }),
     h('p', { class: 'letter-date' }, when(c.issuedAt)), h('h1', {}, `${Noun} #${id}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
   if (!r.doc || !r.q || !r.layout) { show(...kids, note('bad', r.problem ?? `The rule behind this ${noun} could not be checked.`), r.verify ? checksList(r) : null); return; }
   const doc = r.doc, L = r.layout;

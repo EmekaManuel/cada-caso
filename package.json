@@ -16,8 +16,8 @@
     "web:build": "node web/build.mjs",
     "audit:licenses": "node scripts/license-audit.mjs",
     "web:fixture": "bash scripts/web-fixture.sh",
-    "test:web": "node web/test-model.ts && node web/test-ui.mjs",
-    "test:web:local": "bash scripts/web-fixture.sh && node web/test-model.ts && node web/test-ui.mjs --tamper && node web/test-ui.mjs --drop-draft-label && node web/test-ui.mjs --no-wallet && node web/test-ui.mjs",
+    "test:web": "node web/test-model.ts && node web/test-i18n.ts && node --test web/test-server.test.mjs && node web/test-ui.mjs && node web/test-i18n-ui.mjs",
+    "test:web:local": "bash scripts/web-fixture.sh && node web/test-model.ts && node web/test-i18n.ts && node --test web/test-server.test.mjs && node web/test-ui.mjs --tamper && node web/test-ui.mjs --drop-draft-label && node web/test-ui.mjs --no-wallet && node web/test-ui.mjs && node web/test-i18n-ui.mjs --tamper && node web/test-i18n-ui.mjs --drop-draft-label && node web/test-i18n-ui.mjs --no-wallet && node web/test-i18n-ui.mjs",
     "web:deweb-fork": "bash scripts/deweb-fork.sh",
     "web:test-mirror": "node web/test-mirror.mjs",
     "proposal:fork": "bash scripts/processor-fork.sh"

@@ -2,16 +2,14 @@
 // The wallet is a TEST provider that forwards to the fork's impersonated throwaway account. No real wallet or key.
 //   node web/test-ui.mjs
 import puppeteer from 'puppeteer-core';
-import { createServer } from 'node:http';
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { serveBuild } from './test-server.mjs';
 const DIST = new URL('./dist/', import.meta.url).pathname;
 const OWNER = process.env.OWNER ?? '0x72882b26f801f747d38dd763c1065e69c0b3a319'; // deterministic web-taper fixture account
 const PAYER = process.env.PAYER ?? '0x52ff6f9a9e2daeb1c36b37bc7e064a7240771b94';
 const RPC = JSON.parse(readFileSync(DIST + 'config.json', 'utf8')).rpcs[0];
 const DRAFT_LABEL = 'Draft rule, not reviewed by a lawyer. Do not rely on it.';
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const srv = createServer((q, s) => { const p = join(DIST, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[extname(p)] ?? 'text/plain' }); let body = readFileSync(p); if (process.argv.includes('--tamper') && p.includes('/docs/')) body = Buffer.from(body.toString().replace('Adult member', 'Adult memberr')); if (process.argv.includes('--drop-draft-label') && p.includes('/docs/')) { const doc = JSON.parse(body.toString()); if (doc.draft) { delete doc.draftLabel; body = Buffer.from(JSON.stringify(doc)); } } s.end(body); }).listen(0);
+const srv = await serveBuild(DIST, (p, original) => { let body = original; if (process.argv.includes('--tamper') && p.includes('/docs/')) body = Buffer.from(body.toString().replace('Adult member', 'Adult memberr')); if (process.argv.includes('--drop-draft-label') && p.includes('/docs/')) { const doc = JSON.parse(body.toString()); if (doc.draft) { delete doc.draftLabel; body = Buffer.from(JSON.stringify(doc)); } } return body; });
 const base = `http://127.0.0.1:${srv.address().port}/`;
 let bad = 0; const ok = (n, c, d = '') => { console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${d ? '  ' + d : ''}`); if (!c) bad++; };
 

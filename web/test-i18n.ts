@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { translate, translateGenerated } from './src/i18n.ts';
+
+// Exact translation and parameter boundaries: signing identities and financial values must survive verbatim.
+assert.equal(translate('Published by Yes: Test Publisher. Not certified by a lawyer.', 'zh-CN'), '由 Yes: Test Publisher 发布。未经律师认证。');
+assert.equal(translate('Published by $& $$ $1. Not certified by a lawyer.', 'zh-CN'), '由 $& $$ $1 发布。未经律师认证。');
+assert.equal(translate('Pay 0.0100023456789 OKB and issue', 'zh-CN'), '支付 0.0100023456789 OKB 并签发');
+assert.equal(translate('9,216 / 65,536 cases checked', 'zh-CN'), '9,216 / 65,536 种情况已核查');
+for (const original of ['An unknown future rule: No obligation.', 'https://example.com/Yes?amount=0.01', '0xabcdef', '<img src=x onerror=alert(1)>', '__proto__', 'constructor', 'toString']) {
+  assert.equal(translate(original, 'zh-CN'), original, 'unmapped content falls back verbatim');
+}
+const condition = '(Q1. Excluded premises: “No”) AND (Q3. How rent is set: “Monthly” OR “Yearly”)';
+assert.equal(translateGenerated(condition, 'zh-CN'), '(Q1. 不适用的房产: “否”) 且 (Q3. 租金确定周期: “按月” 或 “按年”)');
+assert.equal(translateGenerated('NOT (Membership type: “Adult member”)', 'zh-CN'), '非 (会员类型: “成年会员”)');
+assert.equal(translateGenerated('Number of renewals: “None” (1,234 cases)', 'zh-CN'), '续借次数: “无” (1,234 种情况)');
+assert.equal(translate(condition, 'en'), condition);
+
+// Catch omissions in the actual shipped rule titles, questionnaire wording, answer choices and result/reason labels.
+for (const id of ['library-late-fee', 'ndpc-registration-nigeria', 'notice-to-quit-lagos']) {
+  const doc = JSON.parse(readFileSync(new URL(`../build/${id}/certified-document.json`, import.meta.url), 'utf8'));
+  const copy = [doc.title, doc.description, doc.jurisdiction,
+    ...doc.facts.flatMap((f) => [f.label, ...f.values.map((v) => v.label)]),
+    ...doc.outcomes.map((o) => o.label), ...doc.reasons.map((r) => r.label),
+    ...doc.wordings.flatMap((w) => [w.audience, ...w.questions.flatMap((q) => [q.text, q.help, ...q.answers.map((a) => a.text)])])];
+  for (const source of copy.filter(Boolean)) {
+    if (source === 'DVD') continue;
+    assert.notEqual(translate(source, 'zh-CN'), source, `missing Chinese display translation: ${id}: ${source}`);
+    assert.equal(translate(source, 'en'), source);
+  }
+}
+console.log('PASS Chinese catalog coverage, verbatim fallback, identity/amount boundaries and generated condition semantics');
