@@ -179,6 +179,6 @@ Stage 2 wrote the address in §9 without these commands. This section is the evi
 ## 10. Stage 4 findings
 
 - **EVM support on X Layer (read 2026-11-16, client `reth/v2.3.0 xlayer/v0.0.7`).** Probed with `eth_call` running init code that executes each opcode, with an invalid-opcode control that correctly errors: PUSH0, MCOPY, TSTORE/TLOAD (round trip returned 1) and BLOBBASEFEE all execute. Contracts are therefore compiled for Cancun (solc 0.8.28).
-- **Gas, measured on a fork of live X Layer:** `eval` of the 72-gate fixture rule about 217k (the signing tool's estimate, includes 21k intrinsic); `registerRule` about 463k; `issue` about 512k to 528k including the evaluation (84-gate Lagos draft: 528k); a consumer's `check()` about 24k cold. At 0.02 gwei, `issue` is about 0.00001 OKB.
+- **Gas, measured on a fork of live X Layer:** `eval` of the 72-gate fixture rule about 217k (the signing tool's estimate, includes 21k intrinsic); `registerRule` about 463k (now with 8 gas probes, a little more); `issue` about 512k to 528k including the evaluation (84-gate Lagos draft: 528k); a consumer's `check()` about 24k cold. At 0.02 gwei, `issue` is about 0.00001 OKB.
 - A processor's `eval` returns exactly 96 bytes for outputs of up to 32 bits (an ABI-encoded `bytes` of one word). The desk copies at most 96 bytes and rejects any other shape.
 - Anvil's default dev accounts carry EIP-7702 delegation code on X Layer mainnet. A fork test that uses them as the recipient of ERC-1155 transistors reverts. Tests use label-derived addresses instead.

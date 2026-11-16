@@ -31,9 +31,9 @@ REG=$(forge create src/SignoffRegistry.sol:SignoffRegistry --root contracts --rp
 DESK=$(forge create src/CertificateDesk.sol:CertificateDesk --root contracts --rpc-url $RPC --unlocked --from $TREAS --broadcast --json --constructor-args $REG $TREAS 1000 1000000000000000 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)['deployedTo'])")
 snd $ADMIN $REG "approveSigner(address,string,string,string)" $LAWYER "Test Lawyer (fork only)" "ZZ" "TEST-0001" >/dev/null
 EFF=$(date +%s)
-node engine/signoff-cli.ts sign --compiled $B/compiled.json --doc $B/certified-document.json --circuit $CID --processor $CIRC --registry $REG --rpc $RPC --effective $EFF --test-only -- --private-key $LAWYER_PK > /tmp/web-sign.out
-SIG=$(grep -m1 '^signature' /tmp/web-sign.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/web-sign.out | cut -d' ' -f3-)
-snd $TREAS $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,uint32,bytes),address,bytes)' "$TUPLE" $LAWYER $SIG >/dev/null
+node engine/signoff-cli.ts sign --compiled $B/compiled.json --doc $B/certified-document.json --circuit $CID --processor $CIRC --registry $REG --rpc $RPC --effective $EFF --test-only --yes -- --private-key $LAWYER_PK > /tmp/web-sign.out
+SIG=$(grep -m1 '^signature' /tmp/web-sign.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/web-sign.out | cut -d' ' -f3-); CAP=$(grep -m1 '^registerRule gasCap' /tmp/web-sign.out | cut -d' ' -f3)
+snd $TREAS $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,bytes),address,bytes,uint32)' "$TUPLE" $LAWYER $SIG $CAP >/dev/null
 RULEID=$(v $REG 'ruleIdAt(uint256)(bytes32)' 0)
 snd $TAPER $DESK "setPrice(bytes32,uint128)" $RULEID 20000000000000000 >/dev/null   # 0.02 OKB
 HASH=$(node -e "const {ruleHash}=require('./$B/compiled.json');process.stdout.write(ruleHash)" 2>/dev/null || true)

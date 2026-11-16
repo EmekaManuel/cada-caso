@@ -27,11 +27,21 @@ export async function readCircuitInfo(rpc: Rpc, processor: string, id: number | 
   const w = (i: number) => parseInt(r.slice(64 * i, 64 * i + 64), 16);
   return { nIn: w(0), nOut: w(1), nState: w(2), gateCount: w(3) };
 }
-/** Gas estimate for one evaluation of the circuit, from a dummy caller. */
-export async function estimateEvalGas(rpc: Rpc, processor: string, id: number | bigint, nIn: number): Promise<number> {
+/** Gas estimate for one evaluation of the circuit on one input, from a dummy caller. */
+export async function estimateEvalGas(rpc: Rpc, processor: string, id: number | bigint, nIn: number, input = 0): Promise<number> {
   const bytes = Math.ceil(nIn / 8);
-  const data = SEL.eval + num(id) + num(64) + num(bytes) + '0'.repeat(Math.ceil(bytes / 32) * 64);
+  let packed = ''; for (let i = 0; i < bytes; i++) packed += ((input >>> (8 * i)) & 255).toString(16).padStart(2, '0');
+  const data = SEL.eval + num(id) + num(64) + num(bytes) + packed.padEnd(Math.ceil(bytes / 32) * 64, '0');
   return parseInt(await rpc('eth_estimateGas', [{ to: processor, data }]), 16);
+}
+/** Evaluation cost depends on the input (measured: about 3% between inputs), so measure several and take the highest. */
+export async function measureEvalGas(rpc: Rpc, processor: string, id: number | bigint, nIn: number, probes = 8): Promise<number> {
+  const space = 2 ** nIn; let worst = 0;
+  for (let i = 0; i < probes; i++) {
+    const input = i === 0 ? 0 : i === 1 ? space - 1 : Math.floor(((i * 2654435761) >>> 0) % space);
+    worst = Math.max(worst, await estimateEvalGas(rpc, processor, id, nIn, input));
+  }
+  return worst;
 }
 /** The rule hash the registry holds for a rule: word 4 of the returned Rule struct (processor, circuitId, signer, ruleHash). */
 export async function readSignedRuleHash(rpc: Rpc, registry: string, ruleId: string): Promise<string> {

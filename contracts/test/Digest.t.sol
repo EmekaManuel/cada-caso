@@ -15,8 +15,8 @@ contract DigestTest is Test {
             processor: 0x2222222222222222222222222222222222222222, circuitId: 1,
             ruleHash: bytes32(hex"3333333333333333333333333333333333333333333333333333333333333333"),
             jurisdiction: bytes32(hex"4444444444444444444444444444444444444444444444444444444444444444"),
-            effectiveDate: 1700000000, outcomeBits: 3, gasCap: 600000, factWidths: hex"0202"
+            effectiveDate: 1700000000, outcomeBits: 3, factWidths: hex"0202"
         });
-        assertEq(r.signoffDigest(s), 0xd72c8215027af247d792c403a23aef95a64b20e7922d3b7a478a66619ee47066);
+        assertEq(r.signoffDigest(s), 0x0c94b3183a95fd7bc2e3d2bf5c9fe247e057181621bd2478a832aa6a7f37fa21);
     }
 }

@@ -11,7 +11,7 @@ const built = existsSync(resolve(OUT, 'SignoffRegistry.sol/SignoffRegistry.json'
 const opt = built ? {} : { skip: 'run `forge build` in contracts/ first' };
 
 test('SignoffRegistry: the only state-changing functions are the documented ones', opt, () => {
-  assert.deepEqual(writes('SignoffRegistry'), ['acceptAdmin', 'approveSigner', 'pauseRule', 'proposeAdmin', 'registerRule', 'revokeSigner', 'supersede', 'unpauseRule']);
+  assert.deepEqual(writes('SignoffRegistry'), ['acceptAdmin', 'approveSigner', 'pauseRule', 'proposeAdmin', 'raiseGasCap', 'registerRule', 'revokeSigner', 'supersede', 'unpauseRule']);
 });
 
 test('CertificateDesk: no admin functions at all', opt, () => {
@@ -39,4 +39,23 @@ test('the desk never references the registry admin, and the registry never sends
   const read = (f: string) => readFileSync(resolve(ROOT, 'contracts/src', f), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(read('CertificateDesk.sol'), /\.admin\b|pendingAdmin/);
   assert.doesNotMatch(read('SignoffRegistry.sol'), /\.call\{|\.transfer\(|\.send\(|payable/);
+});
+
+test('raiseGasCap and supersede are for the signer or the circuit owner, never the admin', () => {
+  const code = readFileSync(resolve(ROOT, 'contracts/src/SignoffRegistry.sol'), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const fn of ['raiseGasCap', 'supersede']) {
+    const body = code.slice(code.indexOf(`function ${fn}(`)); const head = body.slice(0, body.indexOf('{'));
+    assert.doesNotMatch(head, /onlyAdmin/, `${fn} must not be admin-gated`);
+    assert.match(body.slice(0, 600), /msg\.sender != r\.signer && msg\.sender != ITapeProcessor\(r\.processor\)\.ownerOf/, `${fn} must be limited to the signer or the circuit's owner`);
+  }
+});
+
+test('the TapeOut factory is touched in exactly one place: the processor check at registration. Issue and withdrawal use only the processor.', () => {
+  const read = (f: string) => readFileSync(resolve(ROOT, 'contracts/src', f), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const reg = read('SignoffRegistry.sol'), desk = read('CertificateDesk.sol'), evalCall = read('EvalCall.sol');
+  assert.deepEqual(reg.match(/factory\.\w+\(/g), ['factory.isCPU('], 'the registry calls the factory only for isCPU');
+  assert.ok(reg.indexOf('factory.isCPU(') > reg.indexOf('function registerRule('), 'and only inside registerRule');
+  assert.doesNotMatch(desk, /factory/i); assert.doesNotMatch(evalCall, /factory/i);
+  // the only calls into a processor are eval (via EvalCall), circuitInfo (registration) and ownerOf
+  assert.deepEqual([...new Set(reg.match(/ITapeProcessor\([^)]*\)\.(\w+)\(/g)!.map((x) => x.replace(/.*\./, '')))].sort(), ['circuitInfo(', 'ownerOf(']);
 });

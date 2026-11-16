@@ -19,7 +19,7 @@ Work in progress. A lawyer writes a small rule for one legal question as a decis
 ## What is immutable, and what is not
 
 - **Immutable:** a rule's circuit once taped out (TapeOut's circuit code has no owner and no setter), and our two contracts, which have no proxy, no upgrade path, no pause of the whole system, and no way for anyone to reach another party's balance.
-- **Not immutable:** the TapeOut **factory** that creates processors is an upgradeable proxy owned by TapeOut, and its processor registry can change. A rule built from one circuit with no REF does not depend on it: evaluating it reads only the circuit and its stored netlist. Each rule is therefore built without REF.
+- **Not immutable:** the TapeOut **factory** that creates processors is an upgradeable proxy owned by TapeOut, and its processor registry can change. A rule built from one circuit with no REF does not depend on it: evaluating it reads only the circuit and its stored netlist. Each rule is therefore built without REF. The only place our contracts ask the factory anything is the processor check (`isCPU`) when a rule is registered. Issuing a certificate calls `eval` on the circuit, and withdrawing and setting a price call `ownerOf` on the circuit; both go to the processor contract, whose code is frozen, and never touch the factory. A test (`engine/test/contracts.test.ts`) fails if that ever stops being true.
 - **Unaudited.** The contracts have not been independently audited. They are not deployed.
 
 ## Run it

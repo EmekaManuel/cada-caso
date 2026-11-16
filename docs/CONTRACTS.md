@@ -20,10 +20,13 @@ Membership of a TapeOut processor proves nothing (anyone holding transistors can
 | `jurisdiction` | keccak256 of the canonical code, e.g. `NG-LA` |
 | `effectiveDate` | when the rule takes effect |
 | `outcomeBits` | width of the outcome field; the rest of the output is the reason code |
-| `gasCap` | gas the desk may spend evaluating it: measured x 3 |
 | `factWidths` | bit width of each question in input order |
 
-Checks: signer approved now (EOA or ERC-1271); processor is registered with the TapeOut factory; circuit exists, is combinational, has at most 24 input bits and 32 output bits; widths add up; the cap is under the 50M ceiling and at least twice the evaluation cost the contract measures; one registration per circuit.
+`registerRule(signoff, signer, signature, gasCap)`. The gas cap is a fourth argument and is **not signed**: it is a technical limit, not part of the law, and a signed cap would stop a rule working if evaluation costs ever rose, until the lawyer signed again. Checks: signer approved now (EOA or ERC-1271); processor is registered with the TapeOut factory; circuit exists, is combinational, has at most 24 input bits and 32 output bits; widths add up; one registration per circuit; the cap is under the 50M ceiling and at least twice the **highest** evaluation cost the contract measures over 8 inputs (the two extremes and six derived). Evaluation cost is NOT constant per input: on the two test rules it varied by about 3% (library rule 197,426 to 203,689 gas; Lagos draft 224,755 to 232,161, over 600 inputs; `test/GasVariance.t.sol`), which is why one probe is not enough.
+
+**`raiseGasCap(ruleId, newCap)`**: the signer or the circuit's owner, never the admin. Raises only, never lowers, under the same ceiling and the same 2x check. Known limit: registration is open to anyone holding a valid signature, so a front-runner could register with the lowest cap the check allows; the signer or owner can then raise it. It cannot change the rule.
+
+**Domain.** The EIP-712 domain is name `RuleRegistry`, version `1`, the chain ID and the registry's address, so a signature cannot be replayed on another chain or against another registry (tested both ways).
 
 **`supersede(ruleId, effectiveDate, successor)`**: the signer or the circuit's owner, never the admin. Irreversible. **Pause** is separate and admin-only. `saleStatus(ruleId)` says why a rule cannot be sold: unknown, signer no longer approved, superseded, or paused.
 

@@ -130,10 +130,10 @@ abstract contract Base is Test {
     }
 
     // ---------------------------------------------------------------- sign-off
-    function _signoff(uint256 id, Vectors memory x, uint32 cap) internal view returns (SignoffRegistry.Signoff memory s) {
+    function _signoff(uint256 id, Vectors memory x) internal view returns (SignoffRegistry.Signoff memory s) {
         s = SignoffRegistry.Signoff({
             processor: address(circuits), circuitId: id, ruleHash: x.ruleHash, jurisdiction: x.jurisdictionHash,
-            effectiveDate: uint64(block.timestamp), outcomeBits: x.outcomeBits, gasCap: cap, factWidths: x.factWidths
+            effectiveDate: uint64(block.timestamp), outcomeBits: x.outcomeBits, factWidths: x.factWidths
         });
     }
     function _sign(SignoffRegistry.Signoff memory s, uint256 pk) internal view returns (bytes memory) {
@@ -141,8 +141,8 @@ abstract contract Base is Test {
         return abi.encodePacked(r, ss, vv);
     }
     function _register(uint256 id, Vectors memory x, uint256 pk, uint32 cap) internal returns (bytes32) {
-        SignoffRegistry.Signoff memory s = _signoff(id, x, cap);
-        return registry.registerRule(s, vm.addr(pk), _sign(s, pk));
+        SignoffRegistry.Signoff memory s = _signoff(id, x);
+        return registry.registerRule(s, vm.addr(pk), _sign(s, pk), cap);
     }
 
     // ---------------------------------------------------------------- helpers

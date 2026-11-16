@@ -47,13 +47,17 @@ expect_refused "refuses a rule that is still a draft with open points (no --test
 expect_refused "refuses --test-only against the real X Layer chain (read-only calls only)" \
   "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --processor 0x839bdD6fa7A66416A609A735e11DE5411B98574e --circuit 1 --registry $REG --rpc https://rpc.xlayer.tech --effective $EFF --out /tmp/x.json --test-only"
 expect_refused "no signature is produced when the check fails (sign on the wrong circuit)" \
-  "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --test-only -- --private-key $LAWYER_PK"
+  "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --test-only --yes -- --private-key $LAWYER_PK"
+expect_refused "sign stops, and signs nothing, unless the lawyer types SIGN (no answer given)" \
+  "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --test-only -- --private-key $LAWYER_PK < /dev/null"
+expect_ok      "the plain-language summary comes first, then asks; typing SIGN signs" \
+  "echo SIGN | node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --test-only -- --private-key $LAWYER_PK && grep -q 'YOU ARE ABOUT TO SIGN OFF THIS RULE' /tmp/e2e.out && grep -q 'Cases covered' /tmp/e2e.out && [ \$(grep -n 'YOU ARE ABOUT' /tmp/e2e.out | cut -d: -f1) -lt \$(grep -n 'technical details' /tmp/e2e.out | cut -d: -f1) ]"
 expect_ok      "sign produces a signature when every check passes" \
-  "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --test-only -- --private-key $LAWYER_PK"
-SIG=$(grep -m1 '^signature' /tmp/e2e.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/e2e.out | cut -d' ' -f3-)
+  "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --test-only --yes -- --private-key $LAWYER_PK"
+SIG=$(grep -m1 '^signature' /tmp/e2e.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/e2e.out | cut -d' ' -f3-); CAP=$(grep -m1 '^registerRule gasCap' /tmp/e2e.out | cut -d' ' -f3)
 echo "== registering the signed rule on the fork, then the PUBLIC check"
 expect_ok      "registerRule accepts the tool's signature (submitted by an unrelated address)" \
-  "snd $ANYONE $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,uint32,bytes),address,bytes)' '$TUPLE' $LAWYER $SIG"
+  "snd $ANYONE $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,bytes),address,bytes,uint32)' '$TUPLE' $LAWYER $SIG $CAP"
 expect_ok      "public verify: chain netlist + registry's signed hash reproduce the certified document" \
   "node engine/signoff-cli.ts verify --doc $C/certified-document.json --circuit $FIX_ID $BASE"
 expect_refused "public verify of an unregistered circuit says so" \

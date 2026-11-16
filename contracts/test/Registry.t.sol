@@ -93,67 +93,65 @@ contract RegistryTest is Base {
     function test_register_rejectsUnapprovedSigner() public {
         uint256 pk = uint256(keccak256("unapproved"));
         uint256 id = _tapeOut(v);
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
         bytes memory sig = _sign(s, pk);
-        vm.expectRevert(SignoffRegistry.SignerNotApproved.selector); registry.registerRule(s, vm.addr(pk), sig);
+        vm.expectRevert(SignoffRegistry.SignerNotApproved.selector); registry.registerRule(s, vm.addr(pk), sig, gasCap);
     }
 
     function test_register_rejectsASignatureFromTheWrongKeyOrForOtherContents() public {
         uint256 id = _tapeOut(v);
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
         bytes memory wrongKey = _sign(s, uint256(keccak256("someone else")));
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(s, lawyer, wrongKey);
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(s, lawyer, wrongKey, gasCap);
         bytes memory good = _sign(s, lawyerPk);
         // every signed field matters: change each one and the signature stops matching
-        SignoffRegistry.Signoff memory t = _signoff(id, v, gasCap); t.ruleHash = bytes32(uint256(1));
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good);
-        t = _signoff(id, v, gasCap); t.jurisdiction = keccak256("NG-LA");
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good);
-        t = _signoff(id, v, gasCap); t.effectiveDate += 1;
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good);
-        t = _signoff(id, v, gasCap); t.gasCap += 1;
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good);
-        t = _signoff(id, v, gasCap); t.outcomeBits += 1;
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good);
-        t = _signoff(id, v, gasCap); t.factWidths = hex"0b";
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good);
-        t = _signoff(id, v, gasCap); t.circuitId = id + 1;
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good);
-        registry.registerRule(s, lawyer, good); // the untouched one works
+        SignoffRegistry.Signoff memory t = _signoff(id, v); t.ruleHash = bytes32(uint256(1));
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good, gasCap);
+        t = _signoff(id, v); t.jurisdiction = keccak256("NG-LA");
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good, gasCap);
+        t = _signoff(id, v); t.effectiveDate += 1;
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good, gasCap);
+        t = _signoff(id, v); t.outcomeBits += 1;
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good, gasCap);
+        t = _signoff(id, v); t.factWidths = hex"0b";
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good, gasCap);
+        t = _signoff(id, v); t.circuitId = id + 1;
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(t, lawyer, good, gasCap);
+        registry.registerRule(s, lawyer, good, gasCap); // the untouched one works
     }
 
     function test_register_signatureIsBoundToThisChainAndThisContract() public {
         uint256 id = _tapeOut(v);
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
         bytes memory sig = _sign(s, lawyerPk);
         vm.chainId(block.chainid + 1);
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(s, lawyer, sig);
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(s, lawyer, sig, gasCap);
         vm.chainId(196);
         // a second registry at another address does not accept it either
         SignoffRegistry other = new SignoffRegistry(admin, ITapeFactory(FACTORY));
         vm.prank(admin); other.approveSigner(lawyer, "L", "Z", "1");
-        vm.expectRevert(SignoffRegistry.BadSignature.selector); other.registerRule(s, lawyer, sig);
+        vm.expectRevert(SignoffRegistry.BadSignature.selector); other.registerRule(s, lawyer, sig, gasCap);
     }
 
     function test_register_signerMustBeApprovedWhenRecorded() public {
         uint256 id = _tapeOut(v);
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
         bytes memory sig = _sign(s, lawyerPk);
         vm.prank(admin); registry.revokeSigner(lawyer);
-        vm.expectRevert(SignoffRegistry.SignerNotApproved.selector); registry.registerRule(s, lawyer, sig);
+        vm.expectRevert(SignoffRegistry.SignerNotApproved.selector); registry.registerRule(s, lawyer, sig, gasCap);
     }
 
     function test_register_oncePerCircuit() public {
-        SignoffRegistry.Signoff memory s = _signoff(circuitId, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(circuitId, v);
         bytes memory sig = _sign(s, lawyerPk);
-        vm.expectRevert(SignoffRegistry.RuleExists.selector); registry.registerRule(s, lawyer, sig);
+        vm.expectRevert(SignoffRegistry.RuleExists.selector); registry.registerRule(s, lawyer, sig, gasCap);
     }
 
     function test_register_circuitMustExistOnARealProcessor() public {
-        SignoffRegistry.Signoff memory s = _signoff(9999, v, gasCap);
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.CircuitMissing.selector); registry.registerRule(s, lawyer, sg); }
-        s = _signoff(circuitId, v, gasCap); s.processor = makeAddr("fake processor");
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.NotAProcessor.selector); registry.registerRule(s, lawyer, sg); }
+        SignoffRegistry.Signoff memory s = _signoff(9999, v);
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.CircuitMissing.selector); registry.registerRule(s, lawyer, sg, gasCap); }
+        s = _signoff(circuitId, v); s.processor = makeAddr("fake processor");
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.NotAProcessor.selector); registry.registerRule(s, lawyer, sg, gasCap); }
     }
 
     function test_register_rejectsACircuitWithState() public {
@@ -164,40 +162,74 @@ contract RegistryTest is Base {
         bytes memory latchNl = hex"01000004" hex"00000003000003";
         uint256 id = circuits.tapeout{value: circuits.TAPEOUT_FEE()}(latchNl, 1, 1);
         vm.stopPrank();
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
         s.factWidths = hex"01";
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.NotCombinational.selector); registry.registerRule(s, lawyer, sg); }
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.NotCombinational.selector); registry.registerRule(s, lawyer, sg, gasCap); }
     }
 
     function test_register_rejectsInconsistentLayout() public {
         uint256 id = _tapeOut(v);
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
         s.factWidths = hex"0202030101010101010100"; // zero width
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg); }
-        s = _signoff(id, v, gasCap); s.factWidths = hex"020203010101010101"; // sums to 14, circuit has 15 inputs
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg); }
-        s = _signoff(id, v, gasCap); s.outcomeBits = 0;
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg); }
-        s = _signoff(id, v, gasCap); s.outcomeBits = uint8(v.nOut); // no bits left for the reason
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg); }
-        s = _signoff(id, v, gasCap); s.factWidths = "";
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg); }
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg, gasCap); }
+        s = _signoff(id, v); s.factWidths = hex"020203010101010101"; // sums to 14, circuit has 15 inputs
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg, gasCap); }
+        s = _signoff(id, v); s.outcomeBits = 0;
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg, gasCap); }
+        s = _signoff(id, v); s.outcomeBits = uint8(v.nOut); // no bits left for the reason
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg, gasCap); }
+        s = _signoff(id, v); s.factWidths = "";
+        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.BadLayout.selector); registry.registerRule(s, lawyer, sg, gasCap); }
     }
 
-    function test_register_gasCapIsMeasuredNotTrusted() public {
+    function test_register_gasCapIsCheckedNotSigned() public {
         uint256 id = _tapeOut(v);
         uint256 measured = gasCap / 3;
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
+        bytes memory sg = _sign(s, lawyerPk);
         // above the global ceiling
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap); s.gasCap = registry.MAX_GAS_CAP() + 1;
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.GasCapAboveCeiling.selector); registry.registerRule(s, lawyer, sg); }
+        uint32 over = registry.MAX_GAS_CAP() + 1;
+        vm.expectRevert(SignoffRegistry.GasCapAboveCeiling.selector); registry.registerRule(s, lawyer, sg, over);
         // too tight: less than twice the real cost
-        s = _signoff(id, v, uint32(measured * 3 / 2));
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectPartialRevert(SignoffRegistry.GasCapTooTight.selector); registry.registerRule(s, lawyer, sg); }
+        vm.expectPartialRevert(SignoffRegistry.GasCapTooTight.selector); registry.registerRule(s, lawyer, sg, uint32(measured * 3 / 2));
         // far too small: the evaluation itself runs out of gas
-        s = _signoff(id, v, 50_000);
-        { bytes memory sg = _sign(s, lawyerPk); vm.expectRevert(SignoffRegistry.EvalFailed.selector); registry.registerRule(s, lawyer, sg); }
-        // the real measured x 3 is accepted, and so is the ceiling
-        s = _signoff(id, v, gasCap); registry.registerRule(s, lawyer, _sign(s, lawyerPk));
+        vm.expectRevert(SignoffRegistry.EvalFailed.selector); registry.registerRule(s, lawyer, sg, 50_000);
+        // the SAME signature is valid whatever cap is chosen (the cap is not signed): the ceiling itself is accepted
+        bytes32 rid = registry.registerRule(s, lawyer, sg, registry.MAX_GAS_CAP());
+        assertEq(registry.getRule(rid).gasCap, registry.MAX_GAS_CAP());
+    }
+
+    function test_gasCap_raiseOnly_bySignerOrCircuitOwner_neverTheAdmin() public {
+        uint32 up = gasCap + 100_000;
+        vm.prank(admin); vm.expectRevert(SignoffRegistry.NotSignerOrCircuitOwner.selector); registry.raiseGasCap(ruleId, up);
+        vm.prank(stranger); vm.expectRevert(SignoffRegistry.NotSignerOrCircuitOwner.selector); registry.raiseGasCap(ruleId, up);
+        vm.prank(lawyer); registry.raiseGasCap(ruleId, up); // the lawyer is the signer and, in this fixture, the circuit's owner
+        assertEq(registry.getRule(ruleId).gasCap, up);
+        // never lowered, never repeated at the same value
+        uint32 over = registry.MAX_GAS_CAP() + 1; // computed first: an external call would swallow the expectRevert
+        vm.startPrank(lawyer);
+        vm.expectRevert(SignoffRegistry.GasCapNotRaised.selector); registry.raiseGasCap(ruleId, gasCap); // lower than the current cap
+        vm.expectRevert(SignoffRegistry.GasCapNotRaised.selector); registry.raiseGasCap(ruleId, up);
+        vm.expectRevert(SignoffRegistry.GasCapAboveCeiling.selector); registry.raiseGasCap(ruleId, over);
+        vm.stopPrank();
+    }
+
+    function test_gasCap_circuitOwnerCanRaiseAfterTheCircuitIsSold() public {
+        address buyer = makeAddr("buyer");
+        vm.prank(lawyer); circuits.transferFrom(lawyer, buyer, circuitId);
+        vm.prank(buyer); registry.raiseGasCap(ruleId, gasCap + 1);
+    }
+
+    function test_gasCap_theDeskUsesTheRaisedCap() public {
+        // a rule registered with the minimum allowed cap sells; after a raise it still sells (the desk reads the current cap)
+        uint256 id = _tapeOut(v);
+        bytes32 rid = _register(id, v, lawyerPk, uint32(gasCap / 3 * 2 + 20_000));
+        vm.prank(tapeOwner); circuits.transferFrom(tapeOwner, lawyer, id);
+        vm.prank(lawyer); desk.setPrice(rid, uint128(PRICE));
+        vm.prank(lawyer); registry.raiseGasCap(rid, gasCap);
+        assertEq(registry.getRule(rid).gasCap, gasCap);
+        uint256 i = _firstOfKind("plain");
+        vm.prank(issuer); desk.issue{value: PRICE}(rid, uint32(v.inputs[i]), uint32(v.masks[i]), 0, bytes32(0), PRICE);
     }
 
     function test_register_acceptsASmartContractSigner_ERC1271() public {
@@ -205,18 +237,18 @@ contract RegistryTest is Base {
         Wallet1271 w = new Wallet1271(vm.addr(ownerPk));
         vm.prank(admin); registry.approveSigner(address(w), "A Firm", "ZZ", "FIRM-1");
         uint256 id = _tapeOut(v);
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
-        { bytes memory sg = _sign(s, uint256(keccak256("not the owner"))); vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(s, address(w), sg); }
-        bytes32 rid = registry.registerRule(s, address(w), _sign(s, ownerPk));
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
+        { bytes memory sg = _sign(s, uint256(keccak256("not the owner"))); vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(s, address(w), sg, gasCap); }
+        bytes32 rid = registry.registerRule(s, address(w), _sign(s, ownerPk), gasCap);
         assertEq(registry.getRule(rid).signer, address(w));
     }
 
     function test_anyoneMaySubmitASignedSignoff() public {
         uint256 id = _tapeOut(v);
-        SignoffRegistry.Signoff memory s = _signoff(id, v, gasCap);
+        SignoffRegistry.Signoff memory s = _signoff(id, v);
         bytes memory sig = _sign(s, lawyerPk);
         vm.prank(stranger);
-        registry.registerRule(s, lawyer, sig);
+        registry.registerRule(s, lawyer, sig, gasCap);
         assertEq(registry.ruleCount(), 2);
     }
 

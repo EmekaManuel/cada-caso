@@ -3,12 +3,12 @@ import { keccak_256 } from '@noble/hashes/sha3';
 import { toHex } from './digest.ts';
 
 export const MAX_GAS_CAP = 50_000_000;
-export const SIGNOFF_TYPE = 'Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,uint32 gasCap,bytes factWidths)';
+export const SIGNOFF_TYPE = 'Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,bytes factWidths)';
 const DOMAIN_TYPE = 'EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)';
 
 export type SignoffMessage = {
   processor: string; circuitId: string | number | bigint; ruleHash: string; jurisdiction: string;
-  effectiveDate: number | string | bigint; outcomeBits: number; gasCap: number; factWidths: string;
+  effectiveDate: number | string | bigint; outcomeBits: number; factWidths: string;
 };
 
 const utf8 = (s: string) => new TextEncoder().encode(s);
@@ -25,7 +25,7 @@ export function buildTypedData(chainId: number, registry: string, m: SignoffMess
       EIP712Domain: [{ name: 'name', type: 'string' }, { name: 'version', type: 'string' }, { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' }],
       Signoff: [
         { name: 'processor', type: 'address' }, { name: 'circuitId', type: 'uint256' }, { name: 'ruleHash', type: 'bytes32' }, { name: 'jurisdiction', type: 'bytes32' },
-        { name: 'effectiveDate', type: 'uint64' }, { name: 'outcomeBits', type: 'uint8' }, { name: 'gasCap', type: 'uint32' }, { name: 'factWidths', type: 'bytes' },
+        { name: 'effectiveDate', type: 'uint64' }, { name: 'outcomeBits', type: 'uint8' }, { name: 'factWidths', type: 'bytes' },
       ],
     },
     primaryType: 'Signoff' as const,
@@ -37,11 +37,15 @@ export function buildTypedData(chainId: number, registry: string, m: SignoffMess
 /** The digest the contract verifies, computed independently here. Must equal `registry.signoffDigest(...)`. */
 export function signoffDigest(chainId: number, registry: string, m: SignoffMessage): string {
   const domainSep = k(cat(k(utf8(DOMAIN_TYPE)), k(utf8('RuleRegistry')), k(utf8('1')), word(BigInt(chainId)), addrWord(registry)));
-  const structHash = k(cat(k(utf8(SIGNOFF_TYPE)), addrWord(m.processor), word(BigInt(m.circuitId)), hexBytes(m.ruleHash), hexBytes(m.jurisdiction), word(BigInt(m.effectiveDate)), word(BigInt(m.outcomeBits)), word(BigInt(m.gasCap)), k(hexBytes(m.factWidths))));
+  const structHash = k(cat(k(utf8(SIGNOFF_TYPE)), addrWord(m.processor), word(BigInt(m.circuitId)), hexBytes(m.ruleHash), hexBytes(m.jurisdiction), word(BigInt(m.effectiveDate)), word(BigInt(m.outcomeBits)), k(hexBytes(m.factWidths))));
   return toHex(k(cat(new Uint8Array([0x19, 0x01]), domainSep, structHash)));
 }
 
-/** Gas cap = measured cost x 3, under the contract's global ceiling. `measured` is a gas estimate of one evaluation. */
+/**
+ * The gas cap is NOT signed (it is checked by the registry at registration and can be raised later by the signer or the circuit's
+ * owner). This suggests one: the highest cost measured over several inputs, times 3, under the global ceiling. The registry demands
+ * at least 2x its own measurement, so 3x leaves room.
+ */
 export function gasCapFrom(measured: number): number {
   const cap = Math.ceil(measured * 3);
   if (cap > MAX_GAS_CAP) throw new Error(`measured cost ${measured} x 3 = ${cap} is above the global ceiling ${MAX_GAS_CAP}`);
@@ -55,4 +59,29 @@ export function signableOrReason(m: Manifest, testOnly: boolean): string | null 
   if (m.signable.ok) return null;
   if (testOnly) return null;
   return `this rule is not ready to sign: ${m.signable.blockers.join(' ')}`;
+}
+
+const dateOf = (t: number | string | bigint) => new Date(Number(t) * 1000).toISOString().slice(0, 10);
+
+/**
+ * What the lawyer is told they are signing, in plain words, shown ABOVE any raw field. Built from the certified document the
+ * public page also shows, never from the raw hex, so what is read is what is signed. Nobody should approve a screen of hex.
+ */
+export function plainSummary(doc: { title: string; jurisdiction: string; jurisdictionCode: string; table: { cases: number }; rows: unknown[]; wordings: unknown[] },
+  m: SignoffMessage, ruleHash: string, chainId: number): string[] {
+  return [
+    'YOU ARE ABOUT TO SIGN OFF THIS RULE',
+    '',
+    `  Rule:            ${doc.title}`,
+    `  Law / place:     ${doc.jurisdiction} (${doc.jurisdictionCode})`,
+    `  In force from:   ${dateOf(m.effectiveDate)}`,
+    `  Cases covered:   ${doc.table.cases.toLocaleString('en-GB')} possible answer combinations, every one checked against the circuit on the chain`,
+    `  Decision rows:   ${doc.rows.length}, in ${doc.wordings.length} wording${doc.wordings.length === 1 ? '' : 's'}`,
+    `  Document hash:   ${ruleHash}`,
+    '',
+    '  By signing you state that this rule correctly applies the law above, as it stands on the date shown, to every answer combination',
+    '  it covers. Your signature is public and permanent. You can replace the rule later; you cannot withdraw the signature.',
+    `  The document hash is a fingerprint of the full rule text. Anyone can check it against the published document.`,
+    `  This signature works only for chain ${chainId} and the one registry named below. It cannot be reused elsewhere.`,
+  ];
 }

@@ -33,7 +33,6 @@ contract SignoffRegistry is EIP712 {
         bytes32 jurisdiction;   // keccak256 of the canonical code, ISO 3166-2 where one exists, e.g. "NG-LA"
         uint64 effectiveDate;   // when the rule takes effect (unix seconds)
         uint8 outcomeBits;      // width of the outcome field in the circuit output; the rest is the reason code
-        uint32 gasCap;          // gas the desk may spend evaluating this rule: measured cost x 3, set per rule
         bytes factWidths;       // bit width of each question, in input order; sums to the circuit's input count
     }
 
@@ -73,11 +72,12 @@ contract SignoffRegistry is EIP712 {
 
     // ---------------------------------------------------------------- constants and storage
     bytes32 public constant SIGNOFF_TYPEHASH = keccak256(
-        "Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,uint32 gasCap,bytes factWidths)"
+        "Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,bytes factWidths)"
     );
     uint32 public constant MAX_INPUT_BITS = 24;     // the engine refuses larger rules
     uint32 public constant MAX_OUTPUT_BITS = 32;
     uint32 public constant MAX_GAS_CAP = 50_000_000; // generous global ceiling; the real cap is per rule
+    uint256 public constant PROBES = 8;             // inputs measured by the gas check
     uint256 public constant MIN_HEADROOM = 2;       // measured cost x 2 must fit under the cap
     uint256 public constant MAX_TEXT = 120;         // identity strings
     uint256 public constant MAX_REASON = 280;       // pause reason
@@ -100,6 +100,7 @@ contract SignoffRegistry is EIP712 {
     event SignerRevoked(address indexed signer);
     event RuleRegistered(bytes32 indexed ruleId, address indexed processor, uint256 indexed circuitId, address signer, bytes32 ruleHash, bytes32 jurisdiction, uint64 effectiveDate, uint32 gasCap);
     event RuleSuperseded(bytes32 indexed ruleId, uint64 effectiveDate, bytes32 successor, address by);
+    event GasCapRaised(bytes32 indexed ruleId, uint32 from, uint32 to, address indexed by);
     event RulePaused(bytes32 indexed ruleId, string reason);
     event RuleUnpaused(bytes32 indexed ruleId);
 
@@ -121,6 +122,7 @@ contract SignoffRegistry is EIP712 {
     error EvalFailed();
     error GasCapTooTight(uint256 measured, uint256 cap);
     error NotSignerOrCircuitOwner();
+    error GasCapNotRaised();
     error AlreadySuperseded();
     error BadEffectiveDate();
     error BadSuccessor();
@@ -191,9 +193,11 @@ contract SignoffRegistry is EIP712 {
 
     // ---------------------------------------------------------------- rules
     /// @notice Record a sign-off. Anyone may submit it; the signature is what counts. The signer must be approved now.
-    /// The circuit must exist on a real TapeOut processor and be combinational, and `gasCap` must leave at least
-    /// MIN_HEADROOM x the cost measured here by evaluating the circuit.
-    function registerRule(Signoff calldata s, address signer, bytes calldata signature) external returns (bytes32 ruleId) {
+    /// The circuit must exist on a real TapeOut processor and be combinational. `gasCap` is NOT signed (the law does not
+    /// depend on it, and a signed cap would stop the rule working if evaluation costs ever rose): it is checked here instead.
+    /// It must leave at least MIN_HEADROOM x the highest cost measured over several inputs, and stay under the global
+    /// ceiling. The signer or the circuit's owner may raise it later with `raiseGasCap`, never lower it.
+    function registerRule(Signoff calldata s, address signer, bytes calldata signature, uint32 gasCap) external returns (bytes32 ruleId) {
         if (!isApproved(signer)) revert SignerNotApproved();
         if (!SignatureChecker.isValidSignatureNow(signer, _digest(s), signature)) revert BadSignature();
 
@@ -201,8 +205,8 @@ contract SignoffRegistry is EIP712 {
         if (_rules[ruleId].registeredAt != 0) revert RuleExists();
         if (!factory.isCPU(s.processor)) revert NotAProcessor();
 
-        (uint32 nIn, uint32 nOut) = _checkCircuit(s);
-        _store(ruleId, s, signer, nIn, nOut);
+        (uint32 nIn, uint32 nOut) = _checkCircuit(s, gasCap);
+        _store(ruleId, s, signer, nIn, nOut, gasCap);
     }
 
     /// @notice The EIP-712 digest a signer signs for `s` on this chain and this contract. Public so signing tools can check it.
@@ -210,11 +214,11 @@ contract SignoffRegistry is EIP712 {
 
     function _digest(Signoff calldata s) private view returns (bytes32) {
         return _hashTypedDataV4(keccak256(abi.encode(
-            SIGNOFF_TYPEHASH, s.processor, s.circuitId, s.ruleHash, s.jurisdiction, s.effectiveDate, s.outcomeBits, s.gasCap, keccak256(s.factWidths)
+            SIGNOFF_TYPEHASH, s.processor, s.circuitId, s.ruleHash, s.jurisdiction, s.effectiveDate, s.outcomeBits, keccak256(s.factWidths)
         )));
     }
 
-    function _store(bytes32 ruleId, Signoff calldata s, address signer, uint32 nIn, uint32 nOut) private {
+    function _store(bytes32 ruleId, Signoff calldata s, address signer, uint32 nIn, uint32 nOut, uint32 gasCap) private {
         Rule storage r = _rules[ruleId];
         r.processor = s.processor;
         r.circuitId = s.circuitId;
@@ -226,17 +230,17 @@ contract SignoffRegistry is EIP712 {
         r.nIn = nIn;
         r.nOut = nOut;
         r.outcomeBits = s.outcomeBits;
-        r.gasCap = s.gasCap;
         r.factWidths = s.factWidths;
+        r.gasCap = gasCap;
         _ruleIds.push(ruleId);
-        _emitRegistered(ruleId, s, signer);
+        _emitRegistered(ruleId, s, signer, gasCap);
     }
 
-    function _emitRegistered(bytes32 ruleId, Signoff calldata s, address signer) private {
-        emit RuleRegistered(ruleId, s.processor, s.circuitId, signer, s.ruleHash, s.jurisdiction, s.effectiveDate, s.gasCap);
+    function _emitRegistered(bytes32 ruleId, Signoff calldata s, address signer, uint32 gasCap) private {
+        emit RuleRegistered(ruleId, s.processor, s.circuitId, signer, s.ruleHash, s.jurisdiction, s.effectiveDate, gasCap);
     }
 
-    function _checkCircuit(Signoff calldata s) private view returns (uint32 nIn, uint32 nOut) {
+    function _checkCircuit(Signoff calldata s, uint32 gasCap) private view returns (uint32 nIn, uint32 nOut) {
         uint32 nState;
         try ITapeProcessor(s.processor).circuitInfo(s.circuitId) returns (uint32 a, uint32 b, uint32 c, uint32) { nIn = a; nOut = b; nState = c; }
         catch { revert CircuitMissing(); }
@@ -252,14 +256,36 @@ contract SignoffRegistry is EIP712 {
             sum += w;
         }
         if (sum != nIn) revert BadLayout();
-        if (s.gasCap > MAX_GAS_CAP) revert GasCapAboveCeiling();
+        _checkGasCap(s.processor, s.circuitId, nIn, nOut, gasCap);
+    }
 
-        // Measure the real cost of one evaluation. Evaluation cost does not depend on the input, so one probe is enough.
-        uint256 g0 = gasleft();
-        (bool ok,) = EvalCall.run(s.processor, s.circuitId, nIn, nOut, 0, s.gasCap);
-        uint256 used = g0 - gasleft();
-        if (!ok) revert EvalFailed();
-        if (used * MIN_HEADROOM > s.gasCap) revert GasCapTooTight(used, s.gasCap);
+    /// @dev The cost of one evaluation DOES depend on the input (measured: about 3% between cheapest and dearest inputs on
+    /// the two test rules), so the check probes eight inputs, the two extremes and six derived ones, and takes the highest.
+    function _checkGasCap(address processor, uint256 circuitId, uint32 nIn, uint32 nOut, uint32 gasCap) private view {
+        if (gasCap > MAX_GAS_CAP) revert GasCapAboveCeiling();
+        uint256 space = uint256(1) << nIn;
+        uint256 worst;
+        for (uint256 i; i < PROBES; i++) {
+            uint32 input = i == 0 ? 0 : i == 1 ? uint32(space - 1) : uint32(uint256(keccak256(abi.encode(processor, circuitId, i))) % space);
+            uint256 g0 = gasleft();
+            (bool ok,) = EvalCall.run(processor, circuitId, nIn, nOut, input, gasCap);
+            uint256 used = g0 - gasleft();
+            if (!ok) revert EvalFailed();
+            if (used > worst) worst = used;
+        }
+        if (worst * MIN_HEADROOM > gasCap) revert GasCapTooTight(worst, gasCap);
+    }
+
+    /// @notice Raise a rule's gas cap, never lower it. For the case where evaluation costs rise. Only the signer who signed
+    /// the rule or the circuit's current owner may do this, never the admin. The new cap is checked the same way.
+    function raiseGasCap(bytes32 ruleId, uint32 newCap) external {
+        Rule storage r = _rules[ruleId];
+        if (r.registeredAt == 0) revert UnknownRule();
+        if (msg.sender != r.signer && msg.sender != ITapeProcessor(r.processor).ownerOf(r.circuitId)) revert NotSignerOrCircuitOwner();
+        if (newCap <= r.gasCap) revert GasCapNotRaised();
+        _checkGasCap(r.processor, r.circuitId, r.nIn, r.nOut, newCap);
+        emit GasCapRaised(ruleId, r.gasCap, newCap, msg.sender);
+        r.gasCap = newCap;
     }
 
     /// @notice Mark a rule superseded from `effectiveDate`, optionally pointing at its successor. Only the signer who signed
