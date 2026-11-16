@@ -3,3 +3,7 @@ build/
 tools/
 .DS_Store
 spike/state.mainnet.env
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.env
