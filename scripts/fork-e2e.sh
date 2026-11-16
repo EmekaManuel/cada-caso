@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# End-to-end rehearsal of the sign-off flow on an anvil FORK of X Layer. Nothing touches mainnet. All keys here are throwaway
+# test keys derived from labels, used only on the fork.
+#   usage: bash scripts/fork-e2e.sh        (needs: anvil, forge, cast, node 24; npm run compile for the fixture)
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
+PORT=8581; RPC=http://127.0.0.1:$PORT
+F=0x1f09DAeFA827f02CBb40967cc91b259763760761; BEM_HOLDER=0x571d447f4f24688eC35Ccf07f1D6993655F6aF15
+fresh(){ echo "0x$(cast keccak "$1" | cut -c27-66)"; }
+ADMIN=$(fresh e2e-admin); TAPER=$(fresh e2e-taper); ANYONE=$(fresh e2e-anyone)
+LAWYER_PK=$(cast keccak "rule-certificates e2e lawyer"); LAWYER=$(cast wallet address --private-key $LAWYER_PK)
+v(){ cast call "$@" --rpc-url $RPC | awk '{print $1}'; }
+snd(){ cast send --unlocked --from "$1" --rpc-url $RPC --json "${@:2}"; }
+pass=0; failn=0
+expect_ok(){ if eval "$2" >/tmp/e2e.out 2>&1; then echo "  PASS  $1"; pass=$((pass+1)); else echo "  FAIL  $1"; sed 's/^/        /' /tmp/e2e.out | tail -8; failn=$((failn+1)); fi; }
+expect_refused(){ if eval "$2" >/tmp/e2e.out 2>&1; then echo "  FAIL  $1  (it should have been refused)"; failn=$((failn+1)); else grep -q "REFUSED" /tmp/e2e.out && echo "  PASS  $1  -> $(grep -m1 REFUSED /tmp/e2e.out | cut -c1-150)" && pass=$((pass+1)) || { echo "  FAIL  $1 (failed, but not a clean refusal)"; tail -4 /tmp/e2e.out; failn=$((failn+1)); }; fi; }
+
+(anvil --fork-url https://rpc.xlayer.tech --chain-id 196 --port $PORT --silent >/tmp/e2e-anvil.log 2>&1 &) ; for i in $(seq 1 30); do cast block-number --rpc-url $RPC >/dev/null 2>&1 && break; sleep 1; done
+trap 'pkill -f "anvil --fork-url https://rpc.xlayer.tech --chain-id 196 --port '$PORT'"' EXIT
+for a in $ADMIN $TAPER $ANYONE $BEM_HOLDER $LAWYER; do cast rpc anvil_setBalance $a 0x56BC75E2D63100000 --rpc-url $RPC >/dev/null; [ $a != $LAWYER ] && cast rpc anvil_impersonateAccount $a --rpc-url $RPC >/dev/null; done
+
+echo "== setup on the fork: processor, transistors, two circuits, registry"
+BEM=$(v $F 'bem()(address)'); FEE=$(v $F 'deployFee()(uint256)')
+snd $BEM_HOLDER $BEM "transfer(address,uint256)" $TAPER $((FEE + 100000000)) >/dev/null
+snd $TAPER $BEM "approve(address,uint256)" $F $FEE >/dev/null
+R=$(snd $TAPER $F "createCPU(string,string,string,uint256,uint256)" "E2E-TEST-DELETE-ME" "E2E" "fork test" 1000000 0)
+read CIRC TRAN <<< "$(echo "$R" | node spike/rcpt.mjs created $F)"
+snd $TAPER $BEM "approve(address,uint256)" $TRAN 100000000 >/dev/null
+snd $TAPER $TRAN "mint(uint256,uint256)" 0 400 >/dev/null
+TOPIC=$(cast keccak "TapedOut(uint256,address,uint32,uint32)"); TFEE=$(v $CIRC 'TAPEOUT_FEE()(uint256)')
+tape(){ NL=$(node -e "const m=require('./build/$1/compiled.json');process.stdout.write(m.netlist)"); NI=$(node -e "process.stdout.write(String(require('./build/$1/compiled.json').nIn))"); NO=$(node -e "process.stdout.write(String(require('./build/$1/compiled.json').nOut))"); snd $TAPER $CIRC "tapeout(bytes,uint32,uint32)" $NL $NI $NO --value $TFEE | node spike/rcpt.mjs tapedout $TOPIC; }
+FIX_ID=$(tape library-late-fee); OTHER_ID=$(tape notice-to-quit-lagos)
+REG=$(forge create src/SignoffRegistry.sol:SignoffRegistry --root contracts --rpc-url $RPC --unlocked --from $ANYONE --broadcast --json --constructor-args $ADMIN $F 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)['deployedTo'])")
+snd $ADMIN $REG "approveSigner(address,string,string,string)" $LAWYER "E2E Test Lawyer" "ZZ" "E2E-1" >/dev/null
+echo "   processor $CIRC; fixture circuit #$FIX_ID; a different circuit (#$OTHER_ID); registry $REG; approved signer $LAWYER"
+
+C=build/library-late-fee; EFF=$(date +%s)
+BASE="--processor $CIRC --registry $REG --rpc $RPC"
+echo "== the lawyer's tool"
+expect_ok      "prepare passes for the right circuit (read back from the chain), measures gas, matches the contract's digest" \
+  "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --out /tmp/e2e-typed.json --test-only"
+TUPLE=$(grep -m1 '^registerRule tuple' /tmp/e2e.out | cut -d' ' -f3-)
+expect_refused "refuses a circuit that does not compute the certified rule (a different circuit, id #$OTHER_ID)" \
+  "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --out /tmp/x.json --test-only"
+expect_refused "refuses a rule that is still a draft with open points (no --test-only)" \
+  "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --out /tmp/x.json"
+expect_refused "refuses --test-only against the real X Layer chain (read-only calls only)" \
+  "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --processor 0x839bdD6fa7A66416A609A735e11DE5411B98574e --circuit 1 --registry $REG --rpc https://rpc.xlayer.tech --effective $EFF --out /tmp/x.json --test-only"
+expect_refused "no signature is produced when the check fails (sign on the wrong circuit)" \
+  "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --test-only -- --private-key $LAWYER_PK"
+expect_ok      "sign produces a signature when every check passes" \
+  "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --test-only -- --private-key $LAWYER_PK"
+SIG=$(grep -m1 '^signature' /tmp/e2e.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/e2e.out | cut -d' ' -f3-)
+echo "== registering the signed rule on the fork, then the PUBLIC check"
+expect_ok      "registerRule accepts the tool's signature (submitted by an unrelated address)" \
+  "snd $ANYONE $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,uint32,bytes),address,bytes)' '$TUPLE' $LAWYER $SIG"
+expect_ok      "public verify: chain netlist + registry's signed hash reproduce the certified document" \
+  "node engine/signoff-cli.ts verify --doc $C/certified-document.json --circuit $FIX_ID $BASE"
+expect_refused "public verify of an unregistered circuit says so" \
+  "node engine/signoff-cli.ts verify --doc $C/certified-document.json --circuit $OTHER_ID $BASE"
+echo; echo "e2e: $pass passed, $failn failed"; [ $failn -eq 0 ]
