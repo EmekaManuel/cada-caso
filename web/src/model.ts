@@ -6,7 +6,10 @@ import { registryAbi, deskAbi, SALE_STATUS } from './abi.ts';
 import { readNetlist, readCircuitInfo, SEL, type Rpc } from '../../engine/src/chain.ts';
 import { verifyRule, type VerifyResult } from '../../engine/src/verify.ts';
 import { compileNetlist, evalAll, type CompiledNetlist } from '../../engine/src/netlist.ts';
-import { layoutFromSizes, type Layout } from '../../engine/src/table.ts';
+import { layoutFromSizes, analyze, type Layout } from '../../engine/src/table.ts';
+import { parseExpr } from '../../engine/src/expr.ts';
+import { buildEveryCase, type EveryCase } from '../../engine/src/doc.ts';
+import type { Rule } from '../../engine/src/rule.ts';
 import { Questionnaire } from '../../engine/src/questionnaire.ts';
 
 export type Config = {
@@ -131,3 +134,22 @@ export const formatOkb = (wei: bigint): string => {
   const whole = wei / 10n ** 18n, frac = (wei % 10n ** 18n).toString().padStart(18, '0').replace(/0+$/, '');
   return frac ? `${whole}.${frac}` : `${whole}`;
 };
+
+/**
+ * The every-case view, rebuilt in the browser from the signed document, then checked against the circuit that was verified from
+ * the chain. Nothing here is taken on trust from our hosting: if the rebuilt table differs from the circuit on any input, `agrees`
+ * is false and the page says so instead of showing the rows.
+ */
+export function everyCaseOf(r: LoadedRule): { ec: EveryCase; agrees: boolean; mismatches: number } {
+  const doc = r.doc!, q = r.q!;
+  const facts = doc.facts.map((f) => ({ id: f.id, label: f.label, kind: f.kind as 'yes_no' | 'choice', values: f.values }));
+  const rule = {
+    format: 'rule/1', id: 'published', status: 'final', title: doc.title, area: doc.area ?? '', jurisdiction: doc.jurisdiction, jurisdictionCode: doc.jurisdictionCode,
+    sources: doc.sources, facts, outcomes: doc.outcomes, reasons: doc.reasons, wordings: [], openPoints: [],
+    rows: doc.rows.map((row) => ({ ...row, ast: parseExpr(row.when, facts) })),
+  } as unknown as Rule;
+  const a = analyze(rule);
+  let mismatches = 0;
+  for (let i = 0; i < a.words.length; i++) if (a.words[i] !== q.words[i]) mismatches++;
+  return { ec: buildEveryCase(rule, a), agrees: mismatches === 0 && a.uncovered === 0, mismatches };
+}

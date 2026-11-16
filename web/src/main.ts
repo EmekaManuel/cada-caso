@@ -1,5 +1,5 @@
 import { keccak256, toHex, type Hex } from 'viem';
-import { Chain, describeFee, formatOkb, type Config, type LoadedRule } from './model.ts';
+import { Chain, describeFee, formatOkb, everyCaseOf, type Config, type LoadedRule } from './model.ts';
 import { deskAbi } from './abi.ts';
 import * as wallet from './wallet.ts';
 
@@ -26,6 +26,7 @@ const errText = (e: unknown) => (e as any)?.shortMessage ?? (e as any)?.message 
 // ---- routing
 const routes: [RegExp, (m: RegExpMatchArray) => Promise<void>][] = [
   [/^#\/rule\/(0x[0-9a-fA-F]{64})$/, (m) => rulePage(m[1] as Hex)],
+  [/^#\/cases\/(0x[0-9a-fA-F]{64})$/, (m) => casesPage(m[1] as Hex)],
   [/^#\/cert\/(\d+)$/, (m) => certPage(BigInt(m[1]!))],
   [/^#\/mine$/, () => minePage()],
   [/^#?\/?$/, () => homePage()],
@@ -86,7 +87,7 @@ async function rulePage(ruleId: Hex) {
     wordings.forEach((w, i) => pick.append(h('button', { onclick: () => start(i) }, w.audience)));
   } else start(0);
   head.push(body);
-  head.push(h('h2', {}, 'Check this rule yourself'), verifyBox(r), h('p', { class: 'mute' }, 'Sources the lawyer used: ', doc.sources.join(' · ')));
+  head.push(h('h2', {}, 'Check this rule yourself'), verifyBox(r), h('p', {}, h('a', { href: `#/cases/${c.ruleId}`, target: '_blank', rel: 'noopener' }, 'See every case this rule decides, row by row (opens in a new tab)')), h('p', { class: 'mute' }, 'Sources the lawyer used: ', doc.sources.join(' · ')));
   show(...head);
 }
 
@@ -179,6 +180,37 @@ function certBox(r: LoadedRule, wi: number, fin: { input: number; askedMask: num
       h('dt', {}, 'Of which the platform'), h('dd', {}, `${formatOkb(fee.platform)} OKB`), h('dt', {}, 'Plus'), h('dd', {}, 'the network’s gas fee, a tiny amount, shown by your wallet')),
     h('label', { for: 'ref' }, 'Your reference (kept private by a secret salt)'), refIn, h('p', {}), pay, msg);
   return box;
+}
+
+async function casesPage(ruleId: Hex) {
+  const r = await chain.loadRule(ruleId);
+  const back = h('p', {}, h('a', { href: `#/rule/${ruleId}` }, '← Back to the rule'));
+  if (!r.doc || !r.q) { show(back, h('h1', {}, 'Every case'), note('bad', r.problem ?? 'This rule could not be loaded.')); return; }
+  const { ec, agrees, mismatches } = everyCaseOf(r);
+  const kids: Kid[] = [back, h('h1', {}, `Every case: ${r.doc.title}`)];
+  kids.push(agrees
+    ? note('ok', `✔ Rebuilt here from the signed document and compared with the circuit on the chain: they agree on all ${ec.totals.encodings.toLocaleString('en-GB')} possible inputs.`)
+    : note('bad', `✘ The signed document and the circuit disagree on ${mismatches} inputs. Do not rely on this rule.`));
+  if (!agrees) { show(...kids); return; }
+  kids.push(h('p', {}, `The rows are read in order. The first row that matches decides. ${ec.totals.validCases.toLocaleString('en-GB')} different sets of answers are possible, and each is decided by exactly one row.`));
+  kids.push(h('h2', {}, 'What the rule says, in totals'));
+  for (const o of ec.byOutcome.filter((x) => x.cases > 0)) kids.push(h('div', { class: 'card' }, h('strong', {}, `${o.label}: ${o.cases.toLocaleString('en-GB')} cases`), h('ul', {}, ...o.byReason.map((b) => h('li', {}, `${b.label}: ${b.cases.toLocaleString('en-GB')}`)))));
+  kids.push(h('h2', {}, 'The rows, in the order they are applied'));
+  for (const row of ec.rows) {
+    kids.push(h('div', { class: 'card' },
+      h('p', { style: 'margin-top:0' }, h('strong', {}, `${row.id}. `), row.whenWords),
+      h('p', {}, `→ ${row.outcomeLabel}. Why: ${row.reasonLabel}.`),
+      h('p', { class: 'mute' }, `Basis claimed: ${row.basis}`),
+      row.note ? h('p', { class: 'mute' }, row.note) : null,
+      row.catchAll ? note('warn', 'This row matches every case. It decides whatever the rows above it did not catch. A lawyer should look at what falls here.') : null,
+      h('p', { class: 'mute' }, `Matches ${row.matches.toLocaleString('en-GB')} cases; decides ${row.decided.toLocaleString('en-GB')}` + (Object.keys(row.overriddenBy).length ? `; the rest are decided by an earlier row (${Object.entries(row.overriddenBy).map(([k, v]) => `${k}: ${v.toLocaleString('en-GB')}`).join(', ')})` : '') + '.'),
+      row.boxes.length ? h('details', {}, h('summary', {}, `Which cases it decides (${row.boxes.length} group${row.boxes.length === 1 ? '' : 's'})`),
+        h('ul', {}, ...row.boxes.slice(0, 60).map((b) => h('li', {}, (b.conditions.length ? b.conditions.map((c) => `${c.label}: ${c.values.join(' or ')}`).join('; ') : 'any answers') + ` (${b.cases.toLocaleString('en-GB')} cases)`)),
+          row.boxes.length > 60 ? h('li', {}, `…and ${row.boxes.length - 60} more groups`) : null)) : null,
+      row.breakdown ? h('details', {}, h('summary', {}, 'How the cases this row catches split up'), h('ul', {}, ...row.breakdown.map((b) => h('li', {}, `${b.label}: ` + b.values.map((v) => `${v.label} ${v.cases.toLocaleString('en-GB')}`).join(', '))))) : null));
+  }
+  if (ec.invalid.length) kids.push(h('p', { class: 'mute' }, `${ec.totals.invalidEncodings.toLocaleString('en-GB')} further encodings are never produced by this site (unused codes of multiple-choice questions). The circuit returns "invalid input" for them and no certificate can be issued.`));
+  show(...kids);
 }
 
 async function certPage(id: bigint) {

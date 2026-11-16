@@ -40,6 +40,15 @@ ok('result confirmed by the chain with no wallet', true);
 const t1 = await text(); ok('fee total shown before paying, with the split', t1.includes('0.02 OKB, all in') && t1.includes('0.018 OKB') && t1.includes('0.002 OKB'));
 await clickBtn('Verify this rule'); await waitText('Passed.');
 ok('verify button passes', true);
+const casesHref = await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.innerText.startsWith('See every case')).href);
+ok('every-case link opens in a new tab so answers are not lost', await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.innerText.startsWith('See every case')).target === '_blank'));
+const p2 = await browser.newPage(); await p2.evaluateOnNewDocument(withWallet); await p2.goto(casesHref);
+await p2.waitForFunction(() => document.getElementById('app').innerText.includes('Rebuilt here from the signed document'), { timeout: 60000 });
+{ const ct = await p2.evaluate(() => document.getElementById('app').innerText);
+  ok('every-case page agrees with the chain on all inputs', ct.includes('they agree on all 32,768 possible inputs'));
+  ok('every row is listed, in order, with its basis', ct.includes('R1.') && ct.includes('Basis claimed:') && ct.includes('The rows are read in order'));
+  ok('totals by outcome shown', ct.includes('What the rule says, in totals') && ct.includes('The fee is waived:')); }
+await p2.close();
 if (withWallet) {
   await page.type('#ref', 'matter 123');
   await clickBtn('Pay 0.02 OKB'); await waitText('Certificate issued', 90000);
