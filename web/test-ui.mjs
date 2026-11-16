@@ -30,6 +30,15 @@ await page.goto(base); await waitText('May this library late fee be charged?');
   ok('a publisher rule reads exactly "Published by <name>. Not certified by a lawyer."', ht.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
   ok('no publisher rule is called certified anywhere on the list', !/Certified by Test Publisher/.test(ht));
   ok('the product is called Every Case', (await page.title()) === 'Every Case' && ht.length > 0); }
+{ // the same bytes serve as the reference (on a gateway host) and as a mirror (anywhere else); only the mirror says so
+  const mirrorText = () => page.$eval('#mirror', (e) => ({ hidden: e.hidden, text: e.innerText }));
+  const m1 = await mirrorText();
+  ok('on ordinary hosting the page says it is a mirror and links to the on-chain copy', !m1.hidden && m1.text.includes('This is a mirror') && m1.text.includes('https://1-2-424.tapekit.org/'));
+  const gw = await browser.newPage(); await gw.goto(base.replace('127.0.0.1', '1-2-424.localhost'));
+  await gw.waitForFunction(() => document.getElementById('app').innerText.includes('May this library late fee be charged?'), { timeout: 60000 });
+  const m2 = await gw.$eval('#mirror', (e) => ({ hidden: e.hidden, text: e.innerText }));
+  ok('on a gateway host (<id>-2-<n>.<gateway>) there is no mirror line: it is the reference', m2.hidden === true && m2.text === '');
+  await gw.close(); }
 if (process.argv.includes('--tamper')) {
   await page.evaluate(() => [...document.querySelectorAll('.card h2 a')].find((a) => a.innerText.includes('library late fee')).click()); await waitText('failed the public check');
   const tt = await text();

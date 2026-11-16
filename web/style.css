@@ -21,3 +21,4 @@ progress{width:100%}
 .signer{font-size:1.05em;margin:.2em 0 .6em}
 select,input[type=date]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 details{margin:.4em 0}summary{cursor:pointer}
+#mirror{background:var(--okbg);color:var(--fg);text-align:center;padding:6px 12px;font-size:.9em;border-bottom:1px solid var(--line)}#mirror[hidden]{display:none}

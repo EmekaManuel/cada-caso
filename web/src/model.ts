@@ -17,6 +17,7 @@ export type Config = {
   registry: `0x${string}`; desk: `0x${string}`;
   docsBase: string;            // where the certified documents are published, relative to the page
   working?: string;            // set on test deployments, shown as a banner
+  onChainUrl?: string;         // where the reference copy (stored on X Layer) is served; a mirror points visitors at it
 };
 
 export type Doc = {

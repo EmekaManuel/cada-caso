@@ -15,7 +15,9 @@
     "web:build": "node web/build.mjs",
     "web:fixture": "bash scripts/web-fixture.sh",
     "test:web": "node web/test-model.ts && node web/test-ui.mjs",
-    "web:deweb-fork": "bash scripts/deweb-fork.sh"
+    "web:deweb-fork": "bash scripts/deweb-fork.sh",
+    "web:test-mirror": "node web/test-mirror.mjs",
+    "proposal:fork": "bash scripts/processor-fork.sh"
   },
   "dependencies": {
     "@noble/hashes": "^1.8.0",

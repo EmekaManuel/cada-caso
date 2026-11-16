@@ -335,6 +335,14 @@ async function minePage() {
   try {
     cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
     if (cfg.working) document.getElementById('banner')!.textContent = cfg.working;
+    // The same files are published on X Layer and on ordinary hosting. On a gateway host (<id>-2-<n>.<gateway>) this is the reference
+    // copy; anywhere else it is a mirror, and says so. The bytes are identical; only the page's own address differs.
+    const onGateway = /^\d+(-\d+){1,2}(-open)?$/.test(location.hostname.split('.')[0] ?? '');
+    if (cfg.onChainUrl && !onGateway) {
+      const b = document.getElementById('mirror')!;
+      b.replaceChildren('This is a mirror. The copy stored on X Layer is the reference: ', h('a', { href: cfg.onChainUrl, rel: 'noopener' }, cfg.onChainUrl), '. The two are byte-for-byte identical, and anyone can check that.');
+      b.removeAttribute('hidden');
+    }
     chain = new Chain(cfg);
     addEventListener('hashchange', route); route();
   } catch (e) { show(note('bad', 'The site is not configured: ' + errText(e))); }
