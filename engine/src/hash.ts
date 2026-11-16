@@ -4,9 +4,10 @@ import type { Rule } from './rule.ts';
 import type { Analysis } from './table.ts';
 import { tableBytes } from './table.ts';
 import { canon } from './expr.ts';
+import { publicationOf } from './publication.ts';
 
 export const ENGINE_VERSION = '0.1.0';
-export const HASH_SCHEMA = 'rule-hash/1';
+export const HASH_SCHEMA = 'rule-hash/2';
 
 export const toHex = (b: Uint8Array) => '0x' + Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 export const keccakHex = (b: Uint8Array) => toHex(keccak_256(b));
@@ -30,12 +31,13 @@ export function tableDigest(a: Analysis): string { return keccakHex(tableBytes(a
 /**
  * What is hashed: identity, facts and their value order (so the bit layout), outcomes, reasons, every row with its
  * basis and its canonical condition, the digest of the complete truth table, and EVERY wording (question text, help,
- * answer text and order). NOT hashed: status, status_note and open_points (workflow state, not content).
+ * answer text and order), status, the review note and the exact draft label. NOT hashed: open_points.
  * Wordings are sorted by id, so listing them in a different order does not change the hash.
  */
 export function certifiedDocument(rule: Rule, a: Analysis) {
   return {
     schema: HASH_SCHEMA,
+    ...publicationOf(rule),
     id: rule.id, title: rule.title, area: rule.area, jurisdiction: rule.jurisdiction, jurisdictionCode: rule.jurisdictionCode, description: rule.description, sources: rule.sources,
     facts: rule.facts.map((f) => ({ id: f.id, label: f.label, kind: f.kind, note: f.note, values: f.values.map((v) => ({ id: v.id, label: v.label })) })),
     outcomes: rule.outcomes.map((o) => ({ id: o.id, label: o.label, summary: o.summary })),

@@ -22,6 +22,7 @@ const when = (s: bigint | number) => new Date(Number(s) * 1000).toISOString().re
 const tx = (hash: string) => cfg.explorer ? h('a', { href: `${cfg.explorer}/tx/${hash}`, target: '_blank', rel: 'noopener' }, short(hash)) : mono(short(hash));
 const show = (...k: Kid[]) => { app.className = ''; app.replaceChildren(...(k.filter(Boolean) as Node[])); window.scrollTo(0, 0); };
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const draftBanner = (r: { draft: boolean; draftLabel: string }) => r.draft ? note('warn draft-label', r.draftLabel) : null;
 const errText = (e: unknown) => (e as any)?.shortMessage ?? (e as any)?.message ?? String(e);
 
 // ---- routing
@@ -56,6 +57,7 @@ async function homePage() {
       list.append(h('article', { class: 'card rule-card' },
         h('p', { class: 'eyebrow' }, d?.jurisdiction ?? 'Jurisdiction unavailable'),
         h('h2', { style: 'margin-top:0' }, h('a', { href: `#/rule/${r.ruleId}` }, d?.title ?? `Rule ${short(r.ruleId)}`)),
+        draftBanner(r),
         d?.description ? h('p', {}, d.description) : null,
         h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.signerKind, r.signerName, r.signerEnrolment))),
         h('p', { class: 'rule-meta' }, `${d?.table?.cases?.toLocaleString('en-GB') ?? 'Unknown'} cases`, h('span', {}, statusLabel(r)))));
@@ -80,7 +82,7 @@ function statusLabel(r: LoadedRule['chain']): string {
 async function rulePage(ruleId: Hex) {
   const r = await chain.loadRule(ruleId);
   const c = r.chain;
-  const head: Kid[] = [h('p', {}, h('a', { href: '#/' }, '← All rules'))];
+  const head: Kid[] = [h('p', {}, h('a', { href: '#/' }, '← All rules')), draftBanner(c)];
   if (!r.doc || !r.q || !r.layout) {
     show(...head, h('h1', {}, `Rule ${short(ruleId)}`), note('bad', r.problem ?? 'This rule could not be loaded.'), r.verify ? checksList(r) : null);
     return;
@@ -189,7 +191,7 @@ function resultView(r: LoadedRule, wi: number, answers: (number | undefined)[]):
   })();
   const payment = certBox(r, wi, fin); payment.hidden = true;
   const kids: Kid[] = [
-    h('section', { class: 'result' }, h('p', { class: 'eyebrow' }, 'Your result'), h('h2', { class: 'outcome', tabindex: '-1' }, outcome?.label ?? 'Result'),
+    h('section', { class: 'result' }, draftBanner(c), h('p', { class: 'eyebrow' }, 'Your result'), h('h2', { class: 'outcome', tabindex: '-1' }, outcome?.label ?? 'Result'),
       h('p', { class: 'result-reason' }, h('strong', {}, 'Why: '), reason?.label ? reason.label.replace(/[.!?]?$/, '.') : ''),
       h('p', { class: 'mute' }, 'Covers only these answers and this rule; it is not legal advice on your situation.'), chainLine,
       c.signerKind === 'publisher' ? h('p', { class: 'mute' }, 'A record of this result is not a certificate.') : null,
@@ -201,7 +203,7 @@ function resultView(r: LoadedRule, wi: number, answers: (number | undefined)[]):
 }
 
 function certBox(r: LoadedRule, wi: number, fin: { input: number; askedMask: number; word: number }): HTMLElement {
-  const c = r.chain, box = h('section', { class: 'card payment' }, h('p', { class: 'eyebrow' }, 'A permanent record'), h('h2', {}, `Get a ${recordNoun(c.signerKind)}`));
+  const c = r.chain, box = h('section', { class: 'card payment' }, draftBanner(c), h('p', { class: 'eyebrow' }, 'A permanent record'), h('h2', {}, `Get a ${recordNoun(c.signerKind)}`));
   if (c.saleStatus !== 'Sellable' || c.price === 0n) { box.append(h('p', {}, `${cap(recordNoun(c.signerKind))}s are not on sale for this rule right now: `, statusLabel(c), '.')); return box; }
   const fee = describeFee(c.price, c.platformShare);
   const refIn = h('input', { type: 'text', id: 'ref', autocomplete: 'off', placeholder: 'Optional: your own reference, e.g. a matter number' });
@@ -235,9 +237,9 @@ function certBox(r: LoadedRule, wi: number, fin: { input: number; askedMask: num
 async function casesPage(ruleId: Hex) {
   const r = await chain.loadRule(ruleId);
   const back = h('p', {}, h('a', { href: `#/rule/${ruleId}` }, '← Back to the rule'));
-  if (!r.doc || !r.q) { show(back, h('h1', {}, 'Every case'), note('bad', r.problem ?? 'This rule could not be loaded.')); return; }
+  if (!r.doc || !r.q) { show(back, draftBanner(r.chain), h('h1', {}, 'Every case'), note('bad', r.problem ?? 'This rule could not be loaded.')); return; }
   const { ec, agrees, mismatches } = everyCaseOf(r);
-  const kids: Kid[] = [back, h('h1', {}, `Every case: ${r.doc.title}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.chain.signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
+  const kids: Kid[] = [back, draftBanner(r.chain), h('h1', {}, `Every case: ${r.doc.title}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.chain.signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
   kids.push(agrees
     ? note('ok', `✔ Rebuilt here from the signed document and compared with the checker on the chain: they agree on all ${ec.totals.encodings.toLocaleString('en-GB')} possible inputs.`)
     : note('bad', `✘ The signed document and the checker disagree on ${mismatches} inputs. Do not rely on this rule.`));
@@ -267,10 +269,10 @@ async function casesPage(ruleId: Hex) {
 async function certPage(id: bigint) {
   const total = await chain.certCount();
   if (id === 0n || id > total) { show(h('h1', {}, `Record #${id}`), note('warn', 'Nothing with this number exists.')); return; }
-  const { c, outcome, reason, ruleSuperseded, signerApproved, signerKind } = await chain.certificate(id);
+  const { c, outcome, reason, ruleSuperseded, signerApproved, signerKind, draft, draftLabel } = await chain.certificate(id);
   const noun = recordNoun(signerKind), Noun = cap(noun);
   const r = await chain.loadRule(c.ruleId);
-  const kids: Kid[] = [h('img', { src: 'logo-mark.svg', alt: 'Cada Caso', class: 'letter-mark', width: 48, height: 48 }),
+  const kids: Kid[] = [draftBanner({ draft, draftLabel }), h('img', { src: 'logo-mark.svg', alt: 'Cada Caso', class: 'letter-mark', width: 48, height: 48 }),
     h('p', { class: 'letter-date' }, when(c.issuedAt)), h('h1', {}, `${Noun} #${id}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
   if (!r.doc || !r.q || !r.layout) { show(...kids, note('bad', r.problem ?? `The rule behind this ${noun} could not be checked.`), r.verify ? checksList(r) : null); return; }
   const doc = r.doc, L = r.layout;
@@ -295,7 +297,7 @@ async function certPage(id: bigint) {
   });
   kids.push(h('h2', {}, 'The answers behind it'), h('ul', { class: 'checks letter-answers' }, ...rows));
   kids.push(h('p', { class: 'mute' }, 'This document records only this rule and the answers given. It is not legal advice on your situation.', signerKind === 'publisher' ? ' This is a record, not a certificate.' : ''));
-  kids.push(h('p', { class: 'mute' }, `Another contract can read this ${noun} with check(certId, ruleId) on the desk contract `, mono(short(cfg.desk)), signerKind === 'publisher' ? '. It returns the signer kind too: a consumer that needs a lawyer’s certification must reject a publisher’s.' : '.'));
+  kids.push(h('p', { class: 'mute' }, `Another contract can read this ${noun} with check(certId, ruleId) on the desk contract `, mono(short(cfg.desk)), '. It returns the signer kind, draft flag and exact label. A consumer that needs a lawyer’s certification must require a practitioner and reject a draft.'));
   show(h('div', { class: 'letter-controls' }, h('a', { href: '#/' }, '← All rules'), h('button', { onclick: () => window.print() }, `Print ${noun}`)), h('article', { class: 'certificate' }, ...kids));
   app.className = 'certificate-page';
 }

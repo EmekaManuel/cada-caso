@@ -11,6 +11,7 @@ import { parseExpr } from '../../engine/src/expr.ts';
 import { buildEveryCase, type EveryCase } from '../../engine/src/doc.ts';
 import type { Rule } from '../../engine/src/rule.ts';
 import { Questionnaire } from '../../engine/src/questionnaire.ts';
+import type { Publication } from '../../engine/src/publication.ts';
 
 export type Config = {
   chainId: number; chainName: string; rpcs: string[]; explorer?: string;
@@ -20,7 +21,7 @@ export type Config = {
   onChainUrl?: string;         // where the reference copy (stored on X Layer) is served; a mirror points visitors at it
 };
 
-export type Doc = {
+export type Doc = Publication & {
   schema: string; title: string; description?: string; area?: string; jurisdiction: string; jurisdictionCode: string;
   facts: { id: string; kind: string; label: string; values: { id: string; label: string }[] }[];
   outcomes: { id: string; label: string; summary?: string }[];
@@ -39,6 +40,7 @@ export type RuleOnChain = {
   supersededEffective: bigint; successor: `0x${string}`; paused: boolean; pauseReason: string;
   saleStatus: string; price: bigint; platformShare: bigint; signerApproved: boolean; signerName: string; signerEnrolment: string;
   signerKind: SignerKind;
+  draft: boolean; draftLabel: string;
 };
 
 export type LoadedRule = {
@@ -88,6 +90,7 @@ export class Chain {
       supersededEffective: r.supersededEffective, successor: r.successor, paused: r.paused, pauseReason: r.pauseReason,
       saleStatus: SALE_STATUS[Number(quote[3])] ?? 'Unknown', price: quote[0], platformShare: quote[1],
       signerApproved, signerName: ident.name, signerEnrolment: ident.enrolment, signerKind: (r.signerKind === 1 ? 'publisher' : 'practitioner') as SignerKind,
+      draft: r.draft, draftLabel: r.draftLabel,
     };
   }
 
@@ -104,7 +107,7 @@ export class Chain {
     const docText = await this.fetchDoc(chain.ruleHash);
     if (!docText) return { chain, docText: null, doc: null, verify: null, problem: 'The published rule document for this rule could not be loaded, so it cannot be checked or used here.' };
     const [netlistHex, info] = await Promise.all([readNetlist(this.rpc, chain.processor, chain.circuitId), readCircuitInfo(this.rpc, chain.processor, chain.circuitId)]);
-    const input = { certifiedJson: docText, netlistHex, nInChain: info.nIn, nOutChain: info.nOut, signedRuleHash: chain.ruleHash };
+    const input = { certifiedJson: docText, netlistHex, nInChain: info.nIn, nOutChain: info.nOut, signedRuleHash: chain.ruleHash, signedDraft: chain.draft, signedDraftLabel: chain.draftLabel };
     const verify = progress ? await verifyRuleWithProgress(input, progress) : verifyRule(input);
     if (!verify.ok) return { chain, docText, doc: null, verify, problem: 'This rule failed the public check. Do not rely on it.' };
     const doc = JSON.parse(docText) as Doc;
@@ -129,8 +132,8 @@ export class Chain {
   }
 
   async certificate(id: bigint) {
-    const [c, outcome, reason, ruleSuperseded, signerApproved, kind] = await this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'certificate', args: [id] });
-    return { c, outcome, reason, ruleSuperseded, signerApproved, signerKind: (kind === 1 ? 'publisher' : 'practitioner') as SignerKind };
+    const [c, outcome, reason, ruleSuperseded, signerApproved, kind, draft, draftLabel] = await this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'certificate', args: [id] });
+    return { c, outcome, reason, ruleSuperseded, signerApproved, signerKind: (kind === 1 ? 'publisher' : 'practitioner') as SignerKind, draft, draftLabel };
   }
   async certCount(): Promise<bigint> { return this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'certCount' }); }
 }
@@ -154,7 +157,7 @@ export function everyCaseOf(r: LoadedRule): { ec: EveryCase; agrees: boolean; mi
   const doc = r.doc!, q = r.q!;
   const facts = doc.facts.map((f) => ({ id: f.id, label: f.label, kind: f.kind as 'yes_no' | 'choice', values: f.values }));
   const rule = {
-    format: 'rule/1', id: 'published', status: 'final', title: doc.title, area: doc.area ?? '', jurisdiction: doc.jurisdiction, jurisdictionCode: doc.jurisdictionCode,
+    format: 'rule/1', id: 'published', status: doc.status, statusNote: doc.statusNote, title: doc.title, area: doc.area ?? '', jurisdiction: doc.jurisdiction, jurisdictionCode: doc.jurisdictionCode,
     sources: doc.sources, facts, outcomes: doc.outcomes, reasons: doc.reasons, wordings: [], openPoints: [],
     rows: doc.rows.map((row) => ({ ...row, ast: parseExpr(row.when, facts) })),
   } as unknown as Rule;

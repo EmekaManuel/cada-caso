@@ -37,6 +37,8 @@ contract SignoffRegistry is EIP712 {
         uint64 effectiveDate;   // when the rule takes effect (unix seconds)
         uint8 outcomeBits;      // width of the outcome field in the circuit output; the rest is the reason code
         bytes factWidths;       // bit width of each question, in input order; sums to the circuit's input count
+        bool draft;             // a publisher's unreviewed draft, never a lawyer certification
+        string draftLabel;      // exact public label, also inside the ruleHash document
     }
 
     struct Rule {
@@ -57,6 +59,8 @@ contract SignoffRegistry is EIP712 {
         bool paused;
         string pauseReason;
         SignerKind signerKind;      // the signer's kind when the rule was registered; fixed for the rule's life
+        bool draft;
+        string draftLabel;
     }
 
     /// @dev Why a rule cannot be sold, for the desk and for pages.
@@ -76,7 +80,7 @@ contract SignoffRegistry is EIP712 {
 
     // ---------------------------------------------------------------- constants and storage
     bytes32 public constant SIGNOFF_TYPEHASH = keccak256(
-        "Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,bytes factWidths)"
+        "Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,bytes factWidths,bool draft,string draftLabel)"
     );
     uint32 public constant MAX_INPUT_BITS = 24;     // the engine refuses larger rules
     uint32 public constant MAX_OUTPUT_BITS = 32;
@@ -85,6 +89,7 @@ contract SignoffRegistry is EIP712 {
     uint256 public constant MIN_HEADROOM = 2;       // measured cost x 2 must fit under the cap
     uint256 public constant MAX_TEXT = 120;         // identity strings
     uint256 public constant MAX_REASON = 280;       // pause reason
+    uint256 public constant MAX_DRAFT_LABEL = 2048; // UTF-8 bytes for the public draft label
 
     ITapeFactory public immutable factory;
     address public admin;
@@ -135,6 +140,8 @@ contract SignoffRegistry is EIP712 {
     error ReasonInvalid();
     error AlreadyPaused();
     error NotPaused();
+    error DraftNeedsPublisher();
+    error BadDraftLabel();
 
     modifier onlyAdmin() { if (msg.sender != admin) revert NotAdmin(); _; }
 
@@ -208,6 +215,9 @@ contract SignoffRegistry is EIP712 {
     function registerRule(Signoff calldata s, address signer, bytes calldata signature, uint32 gasCap) external returns (bytes32 ruleId) {
         if (!isApproved(signer)) revert SignerNotApproved();
         if (!SignatureChecker.isValidSignatureNow(signer, _digest(s), signature)) revert BadSignature();
+        if (s.draft && _periods[signer][_periods[signer].length - 1].identity.kind != SignerKind.Publisher) revert DraftNeedsPublisher();
+        uint256 labelLength = bytes(s.draftLabel).length;
+        if (s.draft ? (labelLength == 0 || labelLength > MAX_DRAFT_LABEL) : labelLength != 0) revert BadDraftLabel();
 
         ruleId = ruleIdOf(s.processor, s.circuitId);
         if (_rules[ruleId].registeredAt != 0) revert RuleExists();
@@ -222,7 +232,7 @@ contract SignoffRegistry is EIP712 {
 
     function _digest(Signoff calldata s) private view returns (bytes32) {
         return _hashTypedDataV4(keccak256(abi.encode(
-            SIGNOFF_TYPEHASH, s.processor, s.circuitId, s.ruleHash, s.jurisdiction, s.effectiveDate, s.outcomeBits, keccak256(s.factWidths)
+            SIGNOFF_TYPEHASH, s.processor, s.circuitId, s.ruleHash, s.jurisdiction, s.effectiveDate, s.outcomeBits, keccak256(s.factWidths), s.draft, keccak256(bytes(s.draftLabel))
         )));
     }
 
@@ -241,6 +251,8 @@ contract SignoffRegistry is EIP712 {
         r.factWidths = s.factWidths;
         r.gasCap = gasCap;
         r.signerKind = _periods[signer][_periods[signer].length - 1].identity.kind; // the signer is approved now, so the last period is the open one
+        r.draft = s.draft;
+        r.draftLabel = s.draftLabel;
         _ruleIds.push(ruleId);
         _emitRegistered(ruleId, s, signer, gasCap);
     }
@@ -365,9 +377,9 @@ contract SignoffRegistry is EIP712 {
     }
 
     /// @notice What a certificate consumer needs to interpret a certificate's rule today.
-    function checkInfo(bytes32 ruleId) external view returns (uint8 outcomeBits, bool superseded, bool signerApproved, SignerKind signerKind) {
+    function checkInfo(bytes32 ruleId) external view returns (uint8 outcomeBits, bool superseded, bool signerApproved, SignerKind signerKind, bool draft, string memory draftLabel) {
         Rule storage r = _rules[ruleId];
-        return (r.outcomeBits, isSuperseded(ruleId), isApproved(r.signer), r.signerKind);
+        return (r.outcomeBits, isSuperseded(ruleId), isApproved(r.signer), r.signerKind, r.draft, r.draftLabel);
     }
 
     /// @notice The current owner of the rule's circuit. Earnings and the price follow it.

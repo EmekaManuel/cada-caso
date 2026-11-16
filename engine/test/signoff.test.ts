@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { signoffDigest, buildTypedData, gasCapFrom, signableOrReason, plainSummary, MAX_GAS_CAP, SIGNOFF_TYPE } from '../src/signoff.ts';
+import { signoffDigest, buildTypedData, gasCapFrom, signableOrReason, publisherDraftOrReason, plainSummary, MAX_GAS_CAP, SIGNOFF_TYPE } from '../src/signoff.ts';
+import { publicationOf } from '../src/publication.ts';
 import { keccak_256 } from '@noble/hashes/sha3';
 
-const M = { processor: '0x2222222222222222222222222222222222222222', circuitId: 1, ruleHash: '0x' + '33'.repeat(32), jurisdiction: '0x' + '44'.repeat(32), effectiveDate: 1700000000, outcomeBits: 3, factWidths: '0x0202' };
+const M = { processor: '0x2222222222222222222222222222222222222222', circuitId: 1, ruleHash: '0x' + '33'.repeat(32), jurisdiction: '0x' + '44'.repeat(32), effectiveDate: 1700000000, outcomeBits: 3, factWidths: '0x0202', draft: false, draftLabel: '' };
 const REG = '0x1111111111111111111111111111111111111111';
 
 test('EIP-712 digest: pinned known answer, also asserted by contracts/test/Digest.t.sol against the contract', () => {
-  assert.equal(signoffDigest(196, REG, M), '0x0c94b3183a95fd7bc2e3d2bf5c9fe247e057181621bd2478a832aa6a7f37fa21');
+  assert.equal(signoffDigest(196, REG, M), '0xe3b420f7a269a40926e6ee6b2bca2259acd9afd90b3394ac3602d3076c18dfcf');
 });
 
 test('every signed field, the chain and the registry address change the digest', () => {
@@ -18,6 +19,7 @@ test('every signed field, the chain and the registry address change the digest',
     signoffDigest(196, REG, { ...M, ruleHash: '0x' + '34'.repeat(32) }), signoffDigest(196, REG, { ...M, jurisdiction: '0x' + '45'.repeat(32) }),
     signoffDigest(196, REG, { ...M, effectiveDate: 1700000001 }), signoffDigest(196, REG, { ...M, outcomeBits: 4 }),
     signoffDigest(196, REG, { ...M, factWidths: '0x0203' }),
+    signoffDigest(196, REG, { ...M, draft: true }), signoffDigest(196, REG, { ...M, draftLabel: 'DRAFT. Unreviewed.' }),
   ];
   assert.equal(new Set([base, ...variants]).size, variants.length + 1);
 });
@@ -41,13 +43,27 @@ test('a rule that is not final with no open points is not signable, except for a
   const draft = { status: 'draft', ruleHash: '0x', jurisdictionHash: '0x', outcomeBits: 3, factWidths: '0x01', signable: { ok: false, blockers: ['Status is "draft", not "final".', '14 open point(s) remain.'] } };
   assert.match(signableOrReason(draft, false) ?? '', /not ready to sign.*14 open point/);
   assert.equal(signableOrReason(draft, true), null);
-  assert.equal(signableOrReason({ ...draft, signable: { ok: true, blockers: [] } }, false), null);
+  assert.ok(signableOrReason({ ...draft, signable: { ok: true, blockers: [] } }, false));
+  assert.equal(signableOrReason({ ...draft, status: 'final', signable: { ok: true, blockers: [] } }, false), null);
   assert.ok(keccak_256);
 });
 
 test('the gas cap is not part of what is signed', () => {
   assert.ok(!SIGNOFF_TYPE.includes('gasCap'));
   assert.ok(!buildTypedData(196, REG, M).types.Signoff.some((f) => f.name === 'gasCap'));
+});
+
+test('publisher draft path keeps the exact label and only bypasses workflow blockers', () => {
+  const doc = publicationOf({ status: 'draft', statusNote: 'AI draft. Unreviewed. Not legal advice.' });
+  const m = { ...doc, ruleHash: '0x', jurisdictionHash: '0x', outcomeBits: 3, factWidths: '0x01', signable: { ok: false, blockers: ['18 open points'] }, netlist: '0x1234', verification: { exhaustive: true, mismatches: 0 } };
+  assert.equal(publisherDraftOrReason(m, doc, 'publisher'), null);
+  assert.match(publisherDraftOrReason(m, doc, 'practitioner')!, /requires --as publisher/);
+  for (const patch of [{ draftLabel: '' }, { status: 'fixture' }, { netlist: '' }, { verification: { exhaustive: false } }, { verification: { exhaustive: true, mismatches: 1 } }]) {
+    assert.ok(publisherDraftOrReason({ ...m, ...patch } as typeof m, doc, 'publisher'));
+  }
+  assert.ok(publisherDraftOrReason(m, { ...doc, draftLabel: 'DRAFT' }, 'publisher'));
+  const summary = plainSummary({ ...doc, title: 'T', jurisdiction: 'NG', jurisdictionCode: 'NG', table: { cases: 2 }, rows: [], wordings: [] }, { ...M, draft: true, draftLabel: doc.draftLabel }, M.ruleHash, 196, 'publisher').join('\n');
+  assert.ok(summary.includes(doc.draftLabel));
 });
 
 test('the plain-language summary leads with words and carries the facts the lawyer must see', () => {

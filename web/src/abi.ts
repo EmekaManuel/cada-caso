@@ -1,7 +1,7 @@
 import { parseAbi } from 'viem';
 
 export const registryAbi = parseAbi([
-  'struct Rule { address processor; uint256 circuitId; address signer; bytes32 ruleHash; bytes32 jurisdiction; uint64 effectiveDate; uint64 registeredAt; uint32 nIn; uint32 nOut; uint8 outcomeBits; uint32 gasCap; bytes factWidths; uint64 supersededEffective; bytes32 successor; bool paused; string pauseReason; uint8 signerKind; }',
+  'struct Rule { address processor; uint256 circuitId; address signer; bytes32 ruleHash; bytes32 jurisdiction; uint64 effectiveDate; uint64 registeredAt; uint32 nIn; uint32 nOut; uint8 outcomeBits; uint32 gasCap; bytes factWidths; uint64 supersededEffective; bytes32 successor; bool paused; string pauseReason; uint8 signerKind; bool draft; string draftLabel; }',
   'struct Identity { string name; string jurisdiction; string enrolment; uint8 kind; }',
   'function ruleCount() view returns (uint256)',
   'function ruleIdAt(uint256) view returns (bytes32)',
@@ -16,7 +16,8 @@ export const registryAbi = parseAbi([
 export const deskAbi = parseAbi([
   'struct Certificate { bytes32 ruleId; address issuer; uint64 issuedAt; uint32 input; bytes32 issuerRef; uint32 askedMask; uint32 result; uint8 wording; uint128 price; }',
   'function certCount() view returns (uint256)',
-  'function certificate(uint256) view returns (Certificate c, uint32 outcome, uint32 reason, bool ruleSuperseded, bool signerApproved, uint8 signerKind)',
+  'function certificate(uint256) view returns (Certificate c, uint32 outcome, uint32 reason, bool ruleSuperseded, bool signerApproved, uint8 signerKind, bool draft, string draftLabel)',
+  'function check(uint256 certId, bytes32 ruleId) view returns (bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved, uint8 signerKind, bool draft, string draftLabel)',
   'function quote(bytes32) view returns (uint256 price, uint256 platformShare, uint256 toRule, uint8 status)',
   'function balanceOf(bytes32) view returns (uint256)',
   'function platformBps() view returns (uint16)',

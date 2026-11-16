@@ -1,6 +1,7 @@
 import { parseRule, RuleError, type Rule, type Issue } from './rule.ts';
 import { analyze, tableBytes, type Analysis } from './table.ts';
-import { ruleHash, tableDigest, keccakHex, ENGINE_VERSION, certifiedDocument } from './hash.ts';
+import { ruleHash, tableDigest, keccakHex, ENGINE_VERSION, HASH_SCHEMA } from './hash.ts';
+import { publicationOf, validPublication } from './publication.ts';
 import { toVerilog, runTapeSynth } from './synth.ts';
 import { compileNetlist, depth, hexToBytes, NetlistError, evalAll } from './netlist.ts';
 import { tableDigestOfNetlist } from './digest.ts';
@@ -30,6 +31,8 @@ export async function compileRule(text: string, opts: Options = {}): Promise<Com
   const analysis = analyze(rule);
   const all = [...issues, ...analysis.issues];
   if (all.some((i) => i.level === 'error')) throw new RuleError(all);
+  const publication = publicationOf(rule);
+  if (!validPublication(publication)) throw new Error('a draft needs a review note and a complete label of at most 2048 UTF-8 bytes');
   const { hash, json } = ruleHash(rule, analysis);
   const digest = tableDigest(analysis);
   const verilog = toVerilog(rule, analysis.layout);
@@ -65,6 +68,7 @@ export async function compileRule(text: string, opts: Options = {}): Promise<Com
   const manifest = {
     format: 'rule-compiled/1', engine: ENGINE_VERSION,
     id: rule.id, title: rule.title, area: rule.area, jurisdiction: rule.jurisdiction, jurisdictionCode: rule.jurisdictionCode, jurisdictionHash: keccakHex(new TextEncoder().encode(rule.jurisdictionCode)), status: rule.status, statusNote: rule.statusNote ?? null,
+    ...publication,
     ruleHash: hash, tableDigest: digest, netlistHash, netlist,
     nIn: lay.nIn, nOut: lay.nOut, factWidths: '0x' + lay.facts.map((f) => f.bits.toString(16).padStart(2, '0')).join(''), outcomeBits: lay.outcomeBits, reasonBits: lay.reasonBits, invalidOutcome: lay.invalidOutcome, invalidReason: lay.invalidReason,
     facts: rule.facts.map((f, i) => ({ id: f.id, label: f.label, kind: f.kind, offset: lay.facts[i]!.offset, bits: lay.facts[i]!.bits, values: f.values.map((v, k) => ({ id: v.id, label: v.label, code: k })) })),
@@ -73,7 +77,7 @@ export async function compileRule(text: string, opts: Options = {}): Promise<Com
     wordings: rule.wordings, rows: everyCase.rows.map((r) => ({ id: r.id, outcome: r.outcome, reason: r.reason, basis: r.basis, decided: r.decided })),
     openPoints: rule.openPoints, sources: rule.sources,
     stats: { encodings: analysis.size, validCases: analysis.validCases, invalidEncodings: analysis.invalidEncodings, gates, depth: dep },
-    synth: synthInfo, verification, signable, hashSchema: 'rule-hash/1',
+    synth: synthInfo, verification, signable, hashSchema: HASH_SCHEMA,
   };
   return { rule, analysis, issues: all, manifest, everyCase, markdown, verilog, certifiedJson: json, ruleHash: hash };
 }

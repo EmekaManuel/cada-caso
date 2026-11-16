@@ -121,10 +121,10 @@ test('hash: deterministic, and every certified part changes it', () => {
   assert.notEqual(hashOf(replaceIn(fixtureText(), 'title: May this library late fee be charged?', 'title: May the library fee be charged?')), base, 'title');
 });
 
-test('hash: unaffected by workflow state, formatting and the order wordings are listed in', () => {
+test('hash: status and label are signed; open points, formatting and wording order are not', () => {
   const base = hashOf(fixtureText());
-  assert.equal(hashOf(replaceIn(fixtureText(), 'status: fixture', 'status: draft')), base, 'status is not certified content');
-  assert.equal(hashOf(replaceIn(fixtureText(), 'status_note: Invented test data.', 'status_note: Changed words. Invented test data.')), base);
+  assert.notEqual(hashOf(replaceIn(fixtureText(), 'status: fixture', 'status: draft')), base, 'status is signed content');
+  assert.notEqual(hashOf(replaceIn(fixtureText(), 'status_note: Invented test data.', 'status_note: Changed words. Invented test data.')), base);
   assert.equal(hashOf(replaceIn(fixtureText(), '    affects: [R9]', '    affects: [R9, R10]')), base, 'open points are not certified content');
   assert.equal(hashOf(replaceIn(fixtureText(), 'when: membership = adult and not written_reminder_sent', 'when: (membership   =  adult)   and (not   written_reminder_sent)')), base, 'spacing and parentheses');
   const t = fixtureText(); const i = t.indexOf('  - id: librarian'), j = t.indexOf('  - id: member\n'), k = t.indexOf('open_points:');

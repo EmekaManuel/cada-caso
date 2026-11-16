@@ -10,7 +10,7 @@ contract Consumer {
     ICertificateDesk public immutable desk;
     constructor(ICertificateDesk d) { desk = d; }
     function allowed(uint256 certId, bytes32 ruleId, uint32 wantOutcome, uint64 maxAge) external view returns (bool) {
-        (bool ok, uint32 outcome,, uint64 at,, bool superseded, bool signerOk,) = desk.check(certId, ruleId);
+        (bool ok, uint32 outcome,, uint64 at,, bool superseded, bool signerOk,,,) = desk.check(certId, ruleId);
         return ok && outcome == wantOutcome && !superseded && signerOk && block.timestamp - at <= maxAge;
     }
 }
@@ -59,7 +59,7 @@ contract DeskTest is Base {
         for (uint256 i; i < v.kinds.length; i++) {
             if (keccak256(bytes(v.kinds[i])) == keccak256("invalid")) { skipped++; continue; }
             uint256 id = _issue(i);
-            (CertificateDesk.Certificate memory c, uint32 outcome, uint32 reason,,,) = desk.certificate(id);
+            (CertificateDesk.Certificate memory c, uint32 outcome, uint32 reason,,,,,) = desk.certificate(id);
             assertEq(c.result, uint32(v.words[i]), v.kinds[i]);
             assertEq(outcome, uint32(v.words[i]) & _omask());
             assertEq(reason, uint32(v.words[i]) >> v.outcomeBits);
@@ -145,7 +145,7 @@ contract DeskTest is Base {
         uint256 i = _firstOfKind("row:R1");
         vm.prank(issuer); vm.expectRevert(abi.encodeWithSelector(CertificateDesk.NotSellable.selector, SignoffRegistry.SaleStatus.SignerNotApproved));
         desk.issue{value: PRICE}(ruleId, uint32(v.inputs[i]), uint32(v.masks[i]), 0, 0, PRICE);
-        (bool exists,,,,, bool superseded, bool signerOk,) = desk.check(id, ruleId);
+        (bool exists,,,,, bool superseded, bool signerOk,,,) = desk.check(id, ruleId);
         assertTrue(exists); assertFalse(superseded); assertFalse(signerOk, "a reader is told the lawyer is no longer approved");
     }
 
@@ -179,7 +179,7 @@ contract DeskTest is Base {
         assertEq(page.length, 3); assertEq(page[0], 2); assertEq(page[2], 4);
         assertEq(desk.certsOfRule(ruleId, 4, 10).length, 1, "pages clamp");
         assertEq(desk.certsOfRule(ruleId, 9, 10).length, 0);
-        for (uint256 n; n < 5; n++) { (CertificateDesk.Certificate memory c,,,,,) = desk.certificate(n + 1); assertEq(c.issuerRef, refs[n]); assertEq(c.wording, 1); }
+        for (uint256 n; n < 5; n++) { (CertificateDesk.Certificate memory c,,,,,,,) = desk.certificate(n + 1); assertEq(c.issuerRef, refs[n]); assertEq(c.wording, 1); }
         assertEq(desk.certCountOfIssuer(stranger), 0);
     }
 
@@ -256,7 +256,7 @@ contract DeskTest is Base {
     // ------------------------------------------------------------ certificates survive everything that happens to a rule
     struct Chk { bool exists; uint32 outcome; uint32 reason; uint64 at; address issuer; bool superseded; bool signerOk; }
     function _chk(uint256 id) internal view returns (Chk memory c) {
-        (c.exists, c.outcome, c.reason, c.at, c.issuer, c.superseded, c.signerOk,) = desk.check(id, ruleId);
+        (c.exists, c.outcome, c.reason, c.at, c.issuer, c.superseded, c.signerOk,,,) = desk.check(id, ruleId);
     }
 
     function test_certificatesSurviveSupersedePauseAndRevocation_andShowWhatChanged() public {
@@ -276,7 +276,7 @@ contract DeskTest is Base {
         Chk memory last = _chk(id);
         assertTrue(last.exists); assertEq(last.outcome, before_.outcome); assertEq(last.reason, before_.reason);
         assertEq(last.at, before_.at); assertTrue(last.superseded); assertFalse(last.signerOk);
-        (CertificateDesk.Certificate memory c,,,,,) = desk.certificate(id);
+        (CertificateDesk.Certificate memory c,,,,,,,) = desk.certificate(id);
         assertEq(c.issuer, issuer); // and it still reads in full
     }
 
@@ -292,7 +292,7 @@ contract DeskTest is Base {
         assertFalse(con.allowed(id + 1, ruleId, want, 1 days), "no such certificate");
         vm.warp(block.timestamp + 2 days);
         assertFalse(con.allowed(id, ruleId, want, 1 days), "too old for this consumer");
-        (bool ok,,,,,,,) = desk.check(0, ruleId); assertFalse(ok);
+        (bool ok,,,,,,,,,) = desk.check(0, ruleId); assertFalse(ok);
     }
 
     function test_checkIsCheapForConsumers() public {
@@ -309,7 +309,9 @@ contract DeskTest is Base {
         Vectors memory x = _load("draft-notice-to-quit-lagos");
         uint256 id = _tapeOut(x);
         uint32 cap = _capFor(id, x);
-        bytes32 rid = _register(id, x, lawyerPk, cap);
+        uint256 pubPk = uint256(keccak256("draft gas publisher"));
+        vm.prank(admin); registry.approveSigner(vm.addr(pubPk), SignoffRegistry.SignerKind.Publisher, "Draft Publisher", "", "");
+        bytes32 rid = _register(id, x, pubPk, cap);
         vm.prank(tapeOwner); circuits.transferFrom(tapeOwner, lawyer, id);
         vm.prank(lawyer); desk.setPrice(rid, uint128(PRICE));
         uint256 i = _firstOfKindIn(x, "plain");

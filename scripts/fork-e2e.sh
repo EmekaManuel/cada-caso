@@ -45,7 +45,7 @@ expect_refused "refuses a circuit that does not compute the certified rule (a di
 expect_refused "refuses a rule that is still a draft with open points (no --test-only)" \
   "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --as practitioner --out /tmp/x.json" "not ready to sign"
 expect_refused "refuses --test-only against the real X Layer chain (read-only calls only)" \
-  "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --processor 0x839bdD6fa7A66416A609A735e11DE5411B98574e --circuit 1 --registry $REG --rpc https://rpc.xlayer.tech --effective $EFF --as practitioner --out /tmp/x.json --test-only" "only against a local fork"
+  "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --processor 0x839bdD6fa7A66416A609A735e11DE5411B98574e --circuit 1 --registry $REG --rpc https://rpc.xlayer.tech --effective $EFF --as practitioner --out /tmp/x.json --test-only" "only allowed against a local fork"
 expect_refused "no signature is produced when the check fails (sign on the wrong circuit)" \
   "node engine/signoff-cli.ts sign --compiled $C/compiled.json --doc $C/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --as practitioner --test-only --yes -- --private-key $LAWYER_PK" "does not compute the certified rule"
 expect_refused "sign stops, and signs nothing, unless the lawyer types SIGN (no answer given)" \
@@ -61,9 +61,28 @@ expect_ok      "sign produces a signature when every check passes" \
 SIG=$(grep -m1 '^signature' /tmp/e2e.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/e2e.out | cut -d' ' -f3-); CAP=$(grep -m1 '^registerRule gasCap' /tmp/e2e.out | cut -d' ' -f3)
 echo "== registering the signed rule on the fork, then the PUBLIC check"
 expect_ok      "registerRule accepts the tool's signature (submitted by an unrelated address)" \
-  "snd $ANYONE $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,bytes),address,bytes,uint32)' '$TUPLE' $LAWYER $SIG $CAP"
+  "snd $ANYONE $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,bytes,bool,string),address,bytes,uint32)' '$TUPLE' $LAWYER $SIG $CAP"
 expect_ok      "public verify: chain netlist + registry's signed hash reproduce the certified document" \
   "node engine/signoff-cli.ts verify --doc $C/certified-document.json --circuit $FIX_ID $BASE"
 expect_refused "public verify of an unregistered circuit says so" \
   "node engine/signoff-cli.ts verify --doc $C/certified-document.json --circuit $OTHER_ID $BASE" "no sign-off for this circuit"
+echo "== explicit publisher draft path, with the exact label (still only on the fork)"
+D=build/notice-to-quit-lagos
+PUB_PK=$(cast keccak "rule-certificates e2e publisher"); PUB=$(cast wallet address --private-key $PUB_PK)
+snd $ADMIN $REG "approveSigner(address,uint8,string,string,string)" $PUB 1 "E2E Draft Publisher" "" "" >/dev/null
+expect_refused "draft publishing refuses practitioner mode" \
+  "node engine/signoff-cli.ts prepare --compiled $D/compiled.json --doc $D/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --as practitioner --publish-draft --out /tmp/e2e-draft.json" "requires --as publisher"
+expect_refused "fixture cannot use the publisher draft exception" \
+  "node engine/signoff-cli.ts prepare --compiled $C/compiled.json --doc $C/certified-document.json --circuit $FIX_ID $BASE --effective $EFF --as publisher --publish-draft --out /tmp/e2e-draft.json" "requires a draft"
+expect_refused "draft publishing cannot skip confirmation with --yes" \
+  "node engine/signoff-cli.ts sign --compiled $D/compiled.json --doc $D/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --as publisher --publish-draft --yes -- --private-key $PUB_PK" "--yes is only allowed"
+expect_refused "actual signing wallet must be approved as a publisher" \
+  "node engine/signoff-cli.ts sign --compiled $D/compiled.json --doc $D/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --as publisher --publish-draft -- --private-key $LAWYER_PK < /dev/null" "requested signer kind"
+expect_ok "publisher types SIGN and signs the labelled draft without --test-only" \
+  "echo SIGN | node engine/signoff-cli.ts sign --compiled $D/compiled.json --doc $D/certified-document.json --circuit $OTHER_ID $BASE --effective $EFF --as publisher --publish-draft -- --private-key $PUB_PK && grep -q 'Draft rule, not reviewed by a lawyer. Do not rely on it.' /tmp/e2e.out"
+SIG=$(grep -m1 '^signature' /tmp/e2e.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/e2e.out | cut -d' ' -f3-); CAP=$(grep -m1 '^registerRule gasCap' /tmp/e2e.out | cut -d' ' -f3)
+expect_ok "registerRule accepts the publisher draft signature and label" \
+  "snd $ANYONE $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,bytes,bool,string),address,bytes,uint32)' '$TUPLE' $PUB $SIG $CAP"
+expect_ok "public verify checks the draft flag and exact label against the registry" \
+  "node engine/signoff-cli.ts verify --doc $D/certified-document.json --circuit $OTHER_ID $BASE && grep -q 'draft flag and exact label match the registry' /tmp/e2e.out"
 echo; echo "e2e: $pass passed, $failn failed"; [ $failn -eq 0 ]

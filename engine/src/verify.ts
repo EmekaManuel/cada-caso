@@ -2,7 +2,8 @@
 // Pure functions, no Node APIs, so the same file runs in the web app. Inputs come from the chain and from the
 // published certified document; nothing is read from a local build.
 import { keccak_256 } from '@noble/hashes/sha3';
-import { canonicalJson } from './hash.ts';
+import { canonicalJson, HASH_SCHEMA } from './hash.ts';
+import { validPublication } from './publication.ts';
 import { compileNetlist, NetlistError, type CompiledNetlist } from './netlist.ts';
 import { tableDigestOfNetlist, tableDigestWithProgress, toHex } from './digest.ts';
 import { MAX_INPUT_BITS } from './table.ts';
@@ -12,6 +13,7 @@ export type VerifyInput = {
   netlistHex: string;             // circuits.netlist(id), read back from the chain
   nInChain: number; nOutChain: number; // circuits.circuitInfo(id)
   signedRuleHash: string;         // the rule hash the lawyer signed, from the registry
+  signedDraft?: boolean; signedDraftLabel?: string; // registry fields, when verifying a registered rule
 };
 export type Check = { name: string; ok: boolean; detail: string };
 export type VerifyResult = { ok: boolean; checks: Check[]; tableDigest?: string; circuitDigest?: string };
@@ -23,7 +25,11 @@ function* verification(i: VerifyInput): Generator<CompiledNetlist, VerifyResult,
 
   let doc: any;
   try { doc = JSON.parse(i.certifiedJson); } catch { add('certified document parses', false, 'not valid JSON'); return done(); }
-  if (!add('certified document has the expected schema', doc?.schema === 'rule-hash/1', `schema = ${doc?.schema}`)) return done();
+  if (!add('certified document has the expected schema', doc?.schema === HASH_SCHEMA, `schema = ${doc?.schema}`)) return done();
+  if (!add('signed publication status and draft label are complete', validPublication(doc), doc?.draftLabel || `status = ${doc?.status}`)) return done();
+  if (i.signedDraft !== undefined || i.signedDraftLabel !== undefined) {
+    add('draft flag and exact label match the registry', doc.draft === i.signedDraft && doc.draftLabel === i.signedDraftLabel, doc.draftLabel || 'final or test content');
+  }
 
   const canonical = canonicalJson(doc);
   add('certified document is in canonical form', canonical === i.certifiedJson.trim(), canonical === i.certifiedJson.trim() ? 'yes' : 'the published text differs from its canonical form');

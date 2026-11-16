@@ -32,7 +32,7 @@ for (let x = 0; x < a.size; x++) {
   if (plain < 6 && x % 1237 === 0) { add(x, fullMask, a.words[x]!, 'plain'); plain++; }
 }
 const data = {
-  ruleId: rule.id, status: rule.status, netlist: m.netlist, nIn: m.nIn, nOut: m.nOut, outcomeBits: m.outcomeBits, reasonBits: m.reasonBits,
+  ruleId: rule.id, status: rule.status, draft: m.draft, draftLabel: m.draftLabel, netlist: m.netlist, nIn: m.nIn, nOut: m.nOut, outcomeBits: m.outcomeBits, reasonBits: m.reasonBits,
   invalidOutcome: m.invalidOutcome, invalidReason: m.invalidReason, factWidths: m.factWidths, ruleHash: m.ruleHash, tableDigest: m.tableDigest,
   jurisdictionCode: m.jurisdictionCode, jurisdictionHash: m.jurisdictionHash, gates: m.stats.gates, fullMask, certifiedDocument: c.certifiedJson,
   caseInputs: inputs, caseMasks: masks, caseWords: words, caseKinds: kinds,

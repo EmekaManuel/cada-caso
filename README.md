@@ -63,8 +63,8 @@ Our rules use no REF instructions, so evaluation does not depend on looking up a
 |---|---|---|
 | Cada Caso processor | **not yet deployed** | Add after the creation receipt |
 | Site-host circuit ID | **not yet deployed** | Add after the tape-out receipt |
-| NDPC rule circuit ID | **not yet deployed** | Add only after the draft is reviewed and publication authorized |
-| Lagos rule circuit ID | **not yet deployed** | Add only after the draft is reviewed and publication authorized |
+| NDPC rule circuit ID | **not yet deployed** | Publisher draft publication authorized; awaiting funding and confirmed deployment addresses |
+| Lagos rule circuit ID | **not yet deployed** | Publisher draft publication authorized; awaiting funding and confirmed deployment addresses |
 | Sign-off registry | **not yet deployed** | Add after deployment |
 | Certificate desk | **not yet deployed** | Add after deployment |
 | Site container | **not yet deployed** | Add after opening |
@@ -95,14 +95,14 @@ The platform share and treasury are fixed at desk deployment; the production des
 ## Honest status
 
 - **Live today:** the external TapeOut/DeWEB infrastructure on X Layer. Cada Caso's engine, contracts and frontend are built and tested locally and on forks; the Cada Caso service is **not yet deployed** on mainnet.
-- **Legal placeholders:** Lagos notice-to-quit and NDPC registration are **AI-drafted and pending legal review**. The owner is a non-lawyer publisher. The local NDPC demo is published by **Test Publisher (fork only)**; the library rule is an invented test policy signed by **Test Lawyer (fork only)**. No real lawyer certification is claimed.
+- **Legal placeholders:** Lagos notice-to-quit and NDPC registration are **AI-drafted and pending legal review**. The owner is a non-lawyer publisher. The local NDPC demo is published by **Test Publisher (fork only)**; the library rule is an invented test policy signed by **Test Lawyer (fork only)**. No real lawyer certification is claimed. Both drafts keep the signed label “Draft rule, not reviewed by a lawyer. Do not rely on it.” on every rule/result/record view and in `check()`. The production signing path is `--publish-draft --as publisher`.
 - **Labels stay explicit:** a publisher's statement is **“Published by <name>. Not certified by a lawyer.”** A practitioner’s is **“Certified by <name>, <enrolment>.”** They occupy the same place and size. Publisher purchases are **records**, including on the printed document.
 - **Immutable scope:** taped-out rule logic and our registry/desk contract code have no upgrade path. The **TapeOut factory is upgradeable**. The registry asks it whether a processor is valid at registration; evaluation, issuance and withdrawal use the processor. TapeKit's pinned factory implementation differs from the implementation read on chain; site display uses separate store pins.
 - **Admin powers:** approve/revoke signers, pause/unpause sales of an individual rule with a recorded reason, and hand over the admin role in two steps. The admin cannot edit rules or certificates, change the platform share, or take another party's balance. A multisignature handover is a plan, not a completed safeguard.
 - **Other powers:** the signer or current circuit owner may irreversibly supersede a rule and raise its evaluation gas cap; the owner controls pricing and withdrawal. The host-circuit holder can rewrite site files and appoint a temporary operator. Hash read-back detects changes but does not prevent an authorized rewrite.
 - **Trust limits:** TapeKit and our contracts are **unaudited**. Verifying all cases proves the published logic matches the signed table, not that it accurately states the law. Certificate settledness is checked by the public verifier; the desk checks masks/values and evaluates once, rather than scanning all completions on chain.
 - **Privacy:** answers, outcome, issuing wallet and optional salted reference hash are public. No user/client names or contact details are requested for chain storage. Salt and reference text stay with the issuer; loss of the salt prevents later proof.
-- **Deployment still needs:** reviewed legal rules, approved signer identities, real-wallet/gateway checks, actual access URLs and receipt-derived addresses. Nothing is transferred to the admin until the owner confirms its address.
+- **Deployment still needs:** confirmed admin/treasury addresses, deployer funding, approved publisher identity, real-wallet/gateway checks, actual access URLs and receipt-derived addresses. Nothing is transferred to the admin until the owner confirms its address.
 
 ## How it works
 
@@ -115,7 +115,7 @@ flowchart LR
     B -. exhaustive comparison .-> C
 ```
 
-The sign-off covers the rule, sources, wordings and table digest. Registration binds it to the chain, processor and circuit.
+The sign-off covers the rule, sources, wordings, table digest, publication status and exact draft label. Registration binds it to the chain, processor and circuit and preserves the draft flag and label for `check()` consumers.
 The questionnaire derives skip logic from the verified circuit table and stores which answers were actually asked.
 The certificate page re-evaluates the result and checks that the asked answers settle both outcome and reason.
 

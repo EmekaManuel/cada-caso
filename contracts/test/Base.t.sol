@@ -30,6 +30,7 @@ interface ITransistors {
 struct Vectors {
     bytes netlist; uint32 nIn; uint32 nOut; uint8 outcomeBits; bytes factWidths; bytes32 ruleHash; bytes32 jurisdictionHash;
     uint32 fullMask; uint256[] inputs; uint256[] masks; uint256[] words; string[] kinds;
+    bool draft; string draftLabel;
 }
 
 /// @notice Shared fixture. Runs on a fork of live X Layer: the real TapeOut factory, the real circuit implementation.
@@ -106,6 +107,8 @@ abstract contract Base is Test {
         x.factWidths = vm.parseJsonBytes(j, ".factWidths");
         x.ruleHash = vm.parseJsonBytes32(j, ".ruleHash");
         x.jurisdictionHash = vm.parseJsonBytes32(j, ".jurisdictionHash");
+        x.draft = vm.parseJsonBool(j, ".draft");
+        x.draftLabel = vm.parseJsonString(j, ".draftLabel");
         x.fullMask = uint32(vm.parseJsonUint(j, ".fullMask"));
         x.inputs = vm.parseJsonUintArray(j, ".caseInputs");
         x.masks = vm.parseJsonUintArray(j, ".caseMasks");
@@ -133,7 +136,7 @@ abstract contract Base is Test {
     function _signoff(uint256 id, Vectors memory x) internal view returns (SignoffRegistry.Signoff memory s) {
         s = SignoffRegistry.Signoff({
             processor: address(circuits), circuitId: id, ruleHash: x.ruleHash, jurisdiction: x.jurisdictionHash,
-            effectiveDate: uint64(block.timestamp), outcomeBits: x.outcomeBits, factWidths: x.factWidths
+            effectiveDate: uint64(block.timestamp), outcomeBits: x.outcomeBits, factWidths: x.factWidths, draft: x.draft, draftLabel: x.draftLabel
         });
     }
     function _sign(SignoffRegistry.Signoff memory s, uint256 pk) internal view returns (bytes memory) {

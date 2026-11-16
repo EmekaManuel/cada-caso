@@ -9,8 +9,9 @@ const DIST = new URL('./dist/', import.meta.url).pathname;
 const OWNER = process.env.OWNER ?? '0x72882b26f801f747d38dd763c1065e69c0b3a319'; // deterministic web-taper fixture account
 const PAYER = process.env.PAYER ?? '0x52ff6f9a9e2daeb1c36b37bc7e064a7240771b94';
 const RPC = JSON.parse(readFileSync(DIST + 'config.json', 'utf8')).rpcs[0];
+const DRAFT_LABEL = 'Draft rule, not reviewed by a lawyer. Do not rely on it.';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const srv = createServer((q, s) => { const p = join(DIST, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[extname(p)] ?? 'text/plain' }); let body = readFileSync(p); if (process.argv.includes('--tamper') && p.includes('/docs/')) body = Buffer.from(body.toString().replace('Adult member', 'Adult memberr')); s.end(body); }).listen(0);
+const srv = createServer((q, s) => { const p = join(DIST, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[extname(p)] ?? 'text/plain' }); let body = readFileSync(p); if (process.argv.includes('--tamper') && p.includes('/docs/')) body = Buffer.from(body.toString().replace('Adult member', 'Adult memberr')); if (process.argv.includes('--drop-draft-label') && p.includes('/docs/')) { const doc = JSON.parse(body.toString()); if (doc.draft) { delete doc.draftLabel; body = Buffer.from(JSON.stringify(doc)); } } s.end(body); }).listen(0);
 const base = `http://127.0.0.1:${srv.address().port}/`;
 let bad = 0; const ok = (n, c, d = '') => { console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${d ? '  ' + d : ''}`); if (!c) bad++; };
 
@@ -48,6 +49,7 @@ await page.goto(base); await waitText('May this library late fee be charged?');
   ok('a lawyer-certified rule says so, with the enrolment number', ht.includes('Certified by Test Lawyer (fork only), TEST-0001.'));
   ok('a publisher rule reads exactly "Published by <name>. Not certified by a lawyer."', ht.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
   ok('no publisher rule is called certified anywhere on the list', !/Certified by Test Publisher/.test(ht));
+  ok('home preserves the exact draft label from the chain', ht.includes(DRAFT_LABEL));
   ok('the app is called Cada Caso', (await page.title()) === 'Cada Caso' && (await page.$eval('.brand', (e) => e.innerText)) === 'Cada Caso'); }
 ok('brand mark is inline and favicon is local', await page.evaluate(() => !!document.querySelector('.brand svg') && document.querySelector('link[rel="icon"]').getAttribute('href') === 'favicon.svg'));
 ok('home uses the brand headline', (await text()).includes('Legal questions with every case worked out in advance.'));
@@ -67,6 +69,12 @@ if (process.argv.includes('--tamper')) {
   ok('a tampered document is refused and nothing can be bought', tt.includes('Do not rely on it') && !tt.includes('Get a certificate') && !tt.includes('Question 1'));
   await browser.close(); srv.close(); console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);
 }
+if (process.argv.includes('--drop-draft-label')) {
+  await page.evaluate(() => [...document.querySelectorAll('.card h2 a')].find((a) => a.innerText.includes('register with the Nigeria Data Protection Commission')).click()); await waitText('failed the public check');
+  const t = await text();
+  ok('dropping the hosted label fails verification and the on-chain label stays visible', t.includes(DRAFT_LABEL) && !t.includes('Question 1') && !t.includes('Get a record'));
+  await browser.close(); srv.close(); console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);
+}
 // the publisher's rule: its own page says what it is, and offers a record, never a certificate
 { const p3 = await browser.newPage(); await p3.evaluateOnNewDocument(withWallet); await p3.goto(base);
   await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Published by Test Publisher'), { timeout: 60000 });
@@ -74,11 +82,28 @@ if (process.argv.includes('--tamper')) {
   await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Question 1'), { timeout: 60000 });
   const pt = await p3.evaluate(() => document.getElementById('app').innerText);
   ok('publisher rule page shows the statement under the title', pt.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
+  ok('publisher rule page preserves the exact draft label', pt.includes(DRAFT_LABEL));
   ok('the questionnaire never asks the question that changes no result (Q8)', !pt.includes('small or medium enterprise'));
   for (let i = 0; i < 12; i++) { const t = await p3.evaluate(() => document.getElementById('app').innerText); if (t.includes('Get a record')) break; await p3.click('button.answer'); await new Promise((r) => setTimeout(r, 60)); }
   await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Get a record'), { timeout: 60000 });
   const rt = await p3.evaluate(() => document.getElementById('app').innerText);
   ok('it offers a record, says it is not a certificate, and never says "Get a certificate"', rt.includes('is not a certificate') && !rt.includes('Get a certificate') && !/Certified by/.test(rt));
+  ok('result preserves the draft label', await p3.$eval('.result .draft-label', (e, label) => e.innerText === label, DRAFT_LABEL));
+  const draftCases = await browser.newPage(); await draftCases.goto(base + await p3.evaluate(() => location.hash.replace('/rule/', '/cases/')));
+  await draftCases.waitForFunction(() => document.getElementById('app').innerText.includes('Rebuilt here from the signed document'), { timeout: 60000 });
+  ok('every-case page preserves the draft label', (await draftCases.$eval('#app', e => e.innerText)).includes(DRAFT_LABEL));
+  await draftCases.close();
+  await p3.evaluate(() => [...document.querySelectorAll('button')].find(b => b.innerText === 'Get a record').click());
+  ok('payment preserves the draft label', await p3.$eval('.payment .draft-label', (e, label) => e.innerText === label, DRAFT_LABEL));
+  if (withWallet) {
+    await p3.evaluate(() => [...document.querySelectorAll('button')].find(b => b.innerText.includes('Pay 0.01 OKB')).click());
+    await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Record issued'), { timeout: 90000 });
+    await p3.evaluate(() => [...document.querySelectorAll('a')].find(a => a.innerText.startsWith('Open record')).click());
+    await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Re-checked just now'), { timeout: 60000 });
+    ok('permanent draft record preserves the exact label', await p3.$eval('.certificate .draft-label', (e, label) => e.innerText === label, DRAFT_LABEL));
+    await p3.emulateMediaType('print');
+    ok('printing a draft record preserves its label', await p3.$eval('.certificate .draft-label', (e, label) => getComputedStyle(e).display !== 'none' && e.innerText === label, DRAFT_LABEL));
+  }
   await p3.close(); }
 await page.evaluate(() => [...document.querySelectorAll('.card h2 a')].find((a) => a.innerText.includes('library late fee')).click()); await waitText('Who is asking?'); await clickBtn('Library staff'); await waitText('Question 1');
 ok('rule page: questions shown, not a wall of fields', (await text()).includes('Question 1'));

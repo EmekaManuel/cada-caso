@@ -4,6 +4,7 @@ import type { Rule } from './rule.ts';
 import type { Analysis } from './table.ts';
 import { decideByBoxes, boxSize } from './boxes.ts';
 import { words as exprWords, quotedList } from './expr.ts';
+import { STATUS_BANNERS, publicationOf } from './publication.ts';
 
 export type CaseBox = { conditions: { fact: string; label: string; values: string[] }[]; cases: number };
 export type RowCases = {
@@ -64,13 +65,6 @@ export function buildEveryCase(rule: Rule, a: Analysis): EveryCase {
   return { rows, unusedFacts, totals: { encodings: a.size, validCases: a.validCases, invalidEncodings: a.invalidEncodings, decided }, byOutcome, invalid };
 }
 
-const BANNER: Record<string, string> = {
-  fixture: 'TEST FIXTURE. The content of this rule is invented to test the software. It is not law and must never be signed off or presented as real.',
-  placeholder: 'PLACEHOLDER. No lawyer has reviewed this rule. It is not legal content and must not be presented as real.',
-  draft: 'DRAFT. No lawyer has signed this rule off. Treat every row below as a claim awaiting review, not as law.',
-  final: '',
-};
-
 export type Meta = { ruleHash: string; tableDigest: string; netlistHash: string; gateCount: number; depth: number; synthLabel: string };
 
 export function renderMarkdown(rule: Rule, a: Analysis, ec: EveryCase, m: Meta, signable: { ok: boolean; blockers: string[] }): string {
@@ -81,8 +75,12 @@ export function renderMarkdown(rule: Rule, a: Analysis, ec: EveryCase, m: Meta, 
   const catchAlls = ec.rows.filter((r) => r.catchAll);
 
   L.push(`# Every case: ${rule.title}`, '');
-  if (BANNER[rule.status]) L.push(`> **${BANNER[rule.status]}**`, '');
-  if (rule.statusNote) L.push(`> ${rule.statusNote}`, '');
+  const publication = publicationOf(rule);
+  if (publication.draft) L.push(`> **${publication.draftLabel}**`, '', `> ${publication.statusNote}`, '');
+  else {
+    if (STATUS_BANNERS[rule.status]) L.push(`> **${STATUS_BANNERS[rule.status]}**`, '');
+    if (rule.statusNote) L.push(`> ${rule.statusNote}`, '');
+  }
   L.push(`| | |`, `|---|---|`, `| Rule id | \`${rule.id}\` |`, `| Area | ${rule.area} |`, `| Jurisdiction | ${rule.jurisdiction} |`, `| Status | ${rule.status} |`);
   L.push(`| Rule hash (what the sign-off covers) | \`${m.ruleHash}\` |`, `| Table digest | \`${m.tableDigest}\` |`, `| Circuit | ${m.gateCount} NAND gates, ${m.depth} levels deep, built by ${m.synthLabel}; hash \`${m.netlistHash}\` |`, '');
   if (rule.description) L.push(rule.description, '');
@@ -90,7 +88,7 @@ export function renderMarkdown(rule: Rule, a: Analysis, ec: EveryCase, m: Meta, 
 
   L.push('## 1. Open points', '');
   if (rule.openPoints.length === 0) L.push('None recorded.', '');
-  else { L.push('These are unresolved. The rule cannot be signed off while any remains.', ''); rule.openPoints.forEach((o) => L.push(`- **${o.id}**${o.affects.length ? ` (affects ${o.affects.join(', ')})` : ''}: ${o.text}`)); L.push(''); }
+  else { L.push('These are unresolved. The rule cannot be certified by a lawyer while any remains. A publisher may publish a draft with its signed draft label.', ''); rule.openPoints.forEach((o) => L.push(`- **${o.id}**${o.affects.length ? ` (affects ${o.affects.join(', ')})` : ''}: ${o.text}`)); L.push(''); }
   L.push(`**Ready to sign off:** ${signable.ok ? 'yes' : 'no'}${signable.blockers.length ? '. ' + signable.blockers.join(' ') : ''}`, '');
 
   L.push('## 2. What is being certified', '',

@@ -329,6 +329,56 @@ contract RegistryTest is Base {
     }
 
     // ------------------------------------------------------------ signer kinds: a publisher is not a lawyer
+    function test_draftRequiresPublisherAndExactLabelReachesCheckForever() public {
+        uint256 pubPk = uint256(keccak256("draft publisher")); address pub = vm.addr(pubPk);
+        vm.prank(admin); registry.approveSigner(pub, SignoffRegistry.SignerKind.Publisher, "Draft Publisher", "", "");
+        Vectors memory x = _load("draft-notice-to-quit-lagos");
+        uint256 id = _tapeOut(x); uint32 cap = _capFor(id, x);
+        SignoffRegistry.Signoff memory s = _signoff(id, x);
+        {
+            bytes memory lawyerSig = _sign(s, lawyerPk);
+            vm.expectRevert(SignoffRegistry.DraftNeedsPublisher.selector);
+            registry.registerRule(s, lawyer, lawyerSig, cap);
+        }
+        bytes memory signature = _sign(s, pubPk);
+        string memory label = s.draftLabel;
+        s.draftLabel = "Changed label";
+        vm.expectRevert(SignoffRegistry.BadSignature.selector);
+        registry.registerRule(s, pub, signature, cap);
+        s.draftLabel = label; s.draft = false;
+        vm.expectRevert(SignoffRegistry.BadSignature.selector);
+        registry.registerRule(s, pub, signature, cap);
+        s.draft = true; s.draftLabel = "";
+        {
+            bytes memory emptySig = _sign(s, pubPk);
+            vm.expectRevert(SignoffRegistry.BadDraftLabel.selector);
+            registry.registerRule(s, pub, emptySig, cap);
+        }
+        s.draftLabel = label;
+        bytes32 rid = registry.registerRule(s, pub, signature, cap);
+        assertTrue(registry.getRule(rid).draft); assertEq(registry.getRule(rid).draftLabel, label);
+        vm.prank(tapeOwner); desk.setPrice(rid, uint128(PRICE));
+        vm.prank(issuer); uint256 certId = desk.issue{value: PRICE}(rid, uint32(x.inputs[0]), uint32(x.masks[0]), 0, 0, PRICE);
+        _assertDraftRecord(certId, rid, label);
+        vm.prank(admin); registry.revokeSigner(pub);
+        _assertDraftRecord(certId, rid, label);
+    }
+
+    function _assertDraftRecord(uint256 certId, bytes32 rid, string memory label) internal view {
+        {
+            (bool exists,,,,,,, uint8 kind, bool draft, string memory publicLabel) = desk.check(certId, rid);
+            assertTrue(exists); assertEq(kind, 1); assertTrue(draft); assertEq(publicLabel, label);
+        }
+        {
+            (,,,,,, bool recordDraft, string memory recordLabel) = desk.certificate(certId);
+            assertTrue(recordDraft); assertEq(recordLabel, label);
+        }
+        {
+            (bool missing,,,,,,,, bool missingDraft, string memory missingLabel) = desk.check(certId, ruleId);
+            assertFalse(missing); assertFalse(missingDraft); assertEq(missingLabel, "");
+        }
+    }
+
     function test_signerKind_practitionerNeedsJurisdictionAndEnrolment_publisherMustHaveNone() public {
         address s = makeAddr("kind signer");
         vm.startPrank(admin);
@@ -360,15 +410,15 @@ contract RegistryTest is Base {
         uint256 cPub = desk.issue{value: PRICE}(rid, uint32(v.inputs[i]), uint32(v.masks[i]), 0, bytes32(0), PRICE);
         uint256 cLaw = desk.issue{value: PRICE}(ruleId, uint32(v.inputs[i]), uint32(v.masks[i]), 0, bytes32(0), PRICE);
         vm.stopPrank();
-        (bool ok1,,,,,,, uint8 k1) = desk.check(cPub, rid); assertTrue(ok1); assertEq(k1, 1);
-        (bool ok2,,,,,,, uint8 k2) = desk.check(cLaw, ruleId); assertTrue(ok2); assertEq(k2, 0);
-        (,,,,, uint8 k3) = desk.certificate(cPub); assertEq(k3, 1);
+        (bool ok1,,,,,,, uint8 k1,,) = desk.check(cPub, rid); assertTrue(ok1); assertEq(k1, 1);
+        (bool ok2,,,,,,, uint8 k2,,) = desk.check(cLaw, ruleId); assertTrue(ok2); assertEq(k2, 0);
+        (,,,,, uint8 k3,,) = desk.certificate(cPub); assertEq(k3, 1);
         // re-approving the same wallet later as a practitioner does not rewrite the rule's kind
         vm.startPrank(admin);
         registry.revokeSigner(pub);
         registry.approveSigner(pub, SignoffRegistry.SignerKind.LegalPractitioner, "Now Enrolled", "NG", "SCN-9");
         vm.stopPrank();
         assertEq(uint8(registry.getRule(rid).signerKind), 1, "a rule signed as a publisher stays a publisher's");
-        (,,,,,,, uint8 k4) = desk.check(cPub, rid); assertEq(k4, 1);
+        (,,,,,,, uint8 k4,,) = desk.check(cPub, rid); assertEq(k4, 1);
     }
 }

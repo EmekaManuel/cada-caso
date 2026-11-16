@@ -8,7 +8,7 @@ Membership of a TapeOut processor proves nothing (anyone holding transistors can
 
 **Admin (one address, two-step handover).** `approveSigner(address, kind, name, jurisdiction, enrolment)` (kind 0 = legal practitioner: jurisdiction and enrolment required; kind 1 = publisher, not a lawyer: jurisdiction and enrolment must be empty), `revokeSigner`, `pauseRule(ruleId, reason)`, `unpauseRule`, `proposeAdmin` / `acceptAdmin`. Nothing else. The registry holds no funds.
 
-**Signer kinds.** A rule stores its signer's kind when it is registered (`Rule.signerKind`), so re-approving a wallet later as something else never rewrites an old rule. `ICertificateDesk.check` now also returns `signerKind` (0 practitioner, 1 publisher) as its last value, and so does `certificate()`. **A consumer that needs lawyer certification must require 0.**
+**Signer kinds and drafts.** A rule permanently stores its signer's kind (`Rule.signerKind`), draft flag and exact draft label. Re-approving a wallet later never rewrites those fields. `ICertificateDesk.check` and `certificate()` return `signerKind` (0 practitioner, 1 publisher), `draft` and `draftLabel`. **A consumer that needs lawyer certification must require kind 0 and draft false.**
 
 **Approved signers** carry the lawyer's public professional identity and a history of approval periods, so "was approved at that time" is answerable (`isApprovedAt`).
 
@@ -23,6 +23,10 @@ Membership of a TapeOut processor proves nothing (anyone holding transistors can
 | `effectiveDate` | when the rule takes effect |
 | `outcomeBits` | width of the outcome field; the rest of the output is the reason code |
 | `factWidths` | bit width of each question in input order |
+| `draft` | whether this is an unreviewed publisher draft |
+| `draftLabel` | exact public draft label, also included in the rule-hash/2 document |
+
+Draft registration requires an approved publisher, a nonempty label of at most 2048 UTF-8 bytes and a signature covering both fields. Non-drafts must have an empty draft label. The signing tool additionally requires `--publish-draft --as publisher`, verifies the label against the document and manifest, and checks the actual wallet's approved role before signing. A hosted copy that drops the label fails public verification; the app still displays the label stored on-chain.
 
 `registerRule(signoff, signer, signature, gasCap)`. The gas cap is a fourth argument and is **not signed**: it is a technical limit, not part of the law, and a signed cap would stop a rule working if evaluation costs ever rose, until the lawyer signed again. Checks: signer approved now (EOA or ERC-1271); processor is registered with the TapeOut factory; circuit exists, is combinational, has at most 24 input bits and 32 output bits; widths add up; one registration per circuit; the cap is under the 50M ceiling and at least twice the **highest** evaluation cost the contract measures over 8 inputs (the two extremes and six derived). Evaluation cost is NOT constant per input: on the two test rules it varied by about 3% (library rule 197,426 to 203,689 gas; Lagos draft 224,755 to 232,161, over 600 inputs; `test/GasVariance.t.sol`), which is why one probe is not enough.
 
@@ -46,7 +50,8 @@ Membership of a TapeOut processor proves nothing (anyone holding transistors can
 
 ```solidity
 function check(uint256 certId, bytes32 ruleId) external view returns (
-    bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved);
+    bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer,
+    bool superseded, bool signerApproved, uint8 signerKind, bool draft, string memory draftLabel);
 ```
 `exists` is true only if the certificate exists **and is for that rule**. A certificate can only be issued for a rule that was signed off by an approved signer and not superseded, so "valid at issue" is always true and is not returned. What can change later is: `superseded` (the law has moved on) and `signerApproved` (the lawyer is no longer approved). Pausing and revocation never remove a certificate. About 24k gas cold. `outcome` and `reason` codes mean what the rule's certified document says. `ruleId = keccak256(abi.encode(processor, circuitId))`. See `Consumer` in `contracts/test/Desk.t.sol` for a worked example.
 

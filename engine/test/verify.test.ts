@@ -8,7 +8,7 @@ import { compileRule } from '../src/compile.ts';
 import { verifyRule, verifyRuleWithProgress } from '../src/verify.ts';
 import { compileNetlist, hexToBytes, bytesToHex, encodeNand } from '../src/netlist.ts';
 import { tableDigestOfNetlist } from '../src/digest.ts';
-import { keccakHex } from '../src/hash.ts';
+import { keccakHex, canonicalJson } from '../src/hash.ts';
 import { fixtureText, MINI, ROOT } from './helpers.ts';
 
 type M = { netlist: string; nIn: number; nOut: number; ruleHash: string; tableDigest: string };
@@ -62,7 +62,19 @@ test('verify: every kind of tampering is caught', async () => {
   assert.ok(fails({ nOutChain: m.nOut + 1 }), 'wrong nOut');
   assert.ok(fails({ netlistHex: '0x01000002' }), 'LATCH netlist');
   assert.ok(fails({ certifiedJson: '{not json' }), 'garbage document');
-  assert.ok(fails({ certifiedJson: c.certifiedJson.replace('"schema":"rule-hash/1"', '"schema":"rule-hash/0"') }), 'wrong schema');
+  assert.ok(fails({ certifiedJson: c.certifiedJson.replace('"schema":"rule-hash/2"', '"schema":"rule-hash/0"') }), 'wrong schema');
+});
+
+test('draft label cannot be removed, relabelled or contradicted by the registry', async () => {
+  const { c, m } = await compiled(fixtureText().replace('status: fixture', 'status: draft'));
+  const doc = JSON.parse(c.certifiedJson);
+  const original = { ...input(c, m), signedDraft: true, signedDraftLabel: doc.draftLabel };
+  assert.ok(verifyRule(original).ok);
+  for (const patch of [{ draft: false }, { draftLabel: '' }, { statusNote: '' }, { status: 'final' }]) {
+    assert.ok(!verifyRule({ ...original, certifiedJson: canonicalJson({ ...doc, ...patch }) }).ok);
+  }
+  assert.ok(!verifyRule({ ...original, signedDraft: false }).ok);
+  assert.ok(!verifyRule({ ...original, signedDraftLabel: 'Different label' }).ok);
 });
 
 test('verify: a circuit that computes a different table fails on the digest specifically, not on a side check', async () => {
@@ -77,7 +89,7 @@ test('verify: a circuit that computes a different table fails on the digest spec
 });
 
 test('verify refuses a rule over the size limit', () => {
-  const doc = { schema: 'rule-hash/1', layout: { nIn: 25, nOut: 4 }, table: { cases: 2 ** 25, digest: '0x00' } };
+  const doc = { schema: 'rule-hash/2', status: 'final', statusNote: '', draft: false, draftLabel: '', layout: { nIn: 25, nOut: 4 }, table: { cases: 2 ** 25, digest: '0x00' } };
   const json = JSON.stringify(doc);
   const r = verifyRule({ certifiedJson: json, netlistHex: '0x', nInChain: 25, nOutChain: 4, signedRuleHash: '0x00' });
   assert.ok(!r.ok); assert.ok(r.checks.some((x) => x.name.includes('size limit') && !x.ok));

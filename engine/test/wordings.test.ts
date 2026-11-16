@@ -24,7 +24,7 @@ test('outcome text for an outcome that does not exist is refused', async () => {
   await assert.rejects(compile(lagos.replace('      out: This check does not cover these premises.', '      nonsense: This check does not cover these premises.')), /not an outcome/);
 });
 
-test('a rule without outcome text per wording keeps the hash it had before this feature existed', async () => {
+test('a rule without outcome text per wording matches the regenerated contract vector', async () => {
   // the library fixture has no outcome_text; its hash is pinned by the contract fixtures in contracts/test/data
   const fx = await compile(readFileSync('rules/fixtures/library-late-fee.rule.yaml', 'utf8'));
   const pinned = JSON.parse(readFileSync('contracts/test/data/library-late-fee.json', 'utf8')).ruleHash;

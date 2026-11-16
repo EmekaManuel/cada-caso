@@ -18,8 +18,10 @@ interface ICertificateDesk {
     /// @return signerApproved true if the signer is still an approved signer today
     /// @return signerKind     0 = a legal practitioner signed the rule off; 1 = a PUBLISHER did, who is not a lawyer. A consumer that needs
     ///                        lawyer certification MUST require 0: a publisher-signed rule is not certified by a lawyer
+    /// @return draft          true for a published draft; consumers requiring a final rule MUST reject it
+    /// @return draftLabel     exact signed draft label, preserved for the rule's lifetime
     function check(uint256 certId, bytes32 ruleId)
         external
         view
-        returns (bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved, uint8 signerKind);
+        returns (bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved, uint8 signerKind, bool draft, string memory draftLabel);
 }

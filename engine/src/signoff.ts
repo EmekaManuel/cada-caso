@@ -1,14 +1,15 @@
 // Sign-off helpers shared by the signing tool and the web app. Pure functions, no Node APIs.
 import { keccak_256 } from '@noble/hashes/sha3';
 import { toHex } from './digest.ts';
+import { validPublication, type Publication } from './publication.ts';
 
 export const MAX_GAS_CAP = 50_000_000;
-export const SIGNOFF_TYPE = 'Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,bytes factWidths)';
+export const SIGNOFF_TYPE = 'Signoff(address processor,uint256 circuitId,bytes32 ruleHash,bytes32 jurisdiction,uint64 effectiveDate,uint8 outcomeBits,bytes factWidths,bool draft,string draftLabel)';
 const DOMAIN_TYPE = 'EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)';
 
 export type SignoffMessage = {
   processor: string; circuitId: string | number | bigint; ruleHash: string; jurisdiction: string;
-  effectiveDate: number | string | bigint; outcomeBits: number; factWidths: string;
+  effectiveDate: number | string | bigint; outcomeBits: number; factWidths: string; draft: boolean; draftLabel: string;
 };
 
 const utf8 = (s: string) => new TextEncoder().encode(s);
@@ -26,6 +27,7 @@ export function buildTypedData(chainId: number, registry: string, m: SignoffMess
       Signoff: [
         { name: 'processor', type: 'address' }, { name: 'circuitId', type: 'uint256' }, { name: 'ruleHash', type: 'bytes32' }, { name: 'jurisdiction', type: 'bytes32' },
         { name: 'effectiveDate', type: 'uint64' }, { name: 'outcomeBits', type: 'uint8' }, { name: 'factWidths', type: 'bytes' },
+        { name: 'draft', type: 'bool' }, { name: 'draftLabel', type: 'string' },
       ],
     },
     primaryType: 'Signoff' as const,
@@ -37,7 +39,7 @@ export function buildTypedData(chainId: number, registry: string, m: SignoffMess
 /** The digest the contract verifies, computed independently here. Must equal `registry.signoffDigest(...)`. */
 export function signoffDigest(chainId: number, registry: string, m: SignoffMessage): string {
   const domainSep = k(cat(k(utf8(DOMAIN_TYPE)), k(utf8('RuleRegistry')), k(utf8('1')), word(BigInt(chainId)), addrWord(registry)));
-  const structHash = k(cat(k(utf8(SIGNOFF_TYPE)), addrWord(m.processor), word(BigInt(m.circuitId)), hexBytes(m.ruleHash), hexBytes(m.jurisdiction), word(BigInt(m.effectiveDate)), word(BigInt(m.outcomeBits)), k(hexBytes(m.factWidths))));
+  const structHash = k(cat(k(utf8(SIGNOFF_TYPE)), addrWord(m.processor), word(BigInt(m.circuitId)), hexBytes(m.ruleHash), hexBytes(m.jurisdiction), word(BigInt(m.effectiveDate)), word(BigInt(m.outcomeBits)), k(hexBytes(m.factWidths)), word(m.draft ? 1n : 0n), k(utf8(m.draftLabel))));
   return toHex(k(cat(new Uint8Array([0x19, 0x01]), domainSep, structHash)));
 }
 
@@ -56,9 +58,17 @@ export type Manifest = { status: string; ruleHash: string; jurisdictionHash: str
 
 /** A rule is signable only if its status is final, no open points remain, and a circuit was built. `testOnly` is for forks. */
 export function signableOrReason(m: Manifest, testOnly: boolean): string | null {
-  if (m.signable.ok) return null;
   if (testOnly) return null;
+  if (m.status === 'final' && m.signable.ok && m.signable.blockers.length === 0) return null;
   return `this rule is not ready to sign: ${m.signable.blockers.join(' ')}`;
+}
+
+/** Only explicitly requested publisher drafts can bypass final-status/open-point blockers. Never bypass synthesis. */
+export function publisherDraftOrReason(m: Manifest & Publication & { verification?: { exhaustive: boolean; mismatches?: number }; netlist?: string }, doc: Publication, as: string): string | null {
+  if (as !== 'publisher') return '--publish-draft requires --as publisher; a draft cannot be certified by a lawyer';
+  if (!validPublication(doc) || !doc.draft || m.status !== 'draft' || m.draft !== doc.draft || m.draftLabel !== doc.draftLabel || m.statusNote !== doc.statusNote) return '--publish-draft requires a draft with its complete signed label matching the compiled manifest';
+  if (!m.netlist || !m.verification?.exhaustive || m.verification.mismatches !== 0) return '--publish-draft requires a built circuit exhaustively verified on every input';
+  return null;
 }
 
 const dateOf = (t: number | string | bigint) => new Date(Number(t) * 1000).toISOString().slice(0, 10);
@@ -67,7 +77,7 @@ const dateOf = (t: number | string | bigint) => new Date(Number(t) * 1000).toISO
  * What the lawyer is told they are signing, in plain words, shown ABOVE any raw field. Built from the certified document the
  * public page also shows, never from the raw hex, so what is read is what is signed. Nobody should approve a screen of hex.
  */
-export function plainSummary(doc: { title: string; jurisdiction: string; jurisdictionCode: string; table: { cases: number }; rows: unknown[]; wordings: unknown[] },
+export function plainSummary(doc: { title: string; jurisdiction: string; jurisdictionCode: string; draft?: boolean; draftLabel?: string; statusNote?: string; table: { cases: number }; rows: unknown[]; wordings: unknown[] },
   m: SignoffMessage, ruleHash: string, chainId: number, as: 'practitioner' | 'publisher' = 'practitioner'): string[] {
   const stand = as === 'publisher'
     ? ['  You are PUBLISHING this rule. You are not certifying it as a lawyer. It will be shown everywhere as', '  "Published by <your name>. Not certified by a lawyer." Nothing may call it certified.',
@@ -76,6 +86,7 @@ export function plainSummary(doc: { title: string; jurisdiction: string; jurisdi
   return [
     as === 'publisher' ? 'YOU ARE ABOUT TO PUBLISH THIS RULE (NOT AS A LAWYER)' : 'YOU ARE ABOUT TO SIGN OFF THIS RULE',
     '',
+    ...(doc.draft ? [`  ${doc.draftLabel}`, `  ${doc.statusNote ?? ''}`, ''] : []),
     `  Rule:            ${doc.title}`,
     `  Law / place:     ${doc.jurisdiction} (${doc.jurisdictionCode})`,
     `  In force from:   ${dateOf(m.effectiveDate)}`,

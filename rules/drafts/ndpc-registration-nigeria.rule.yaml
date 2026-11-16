@@ -2,7 +2,8 @@
 # conversion into rule/1 so the engine can read it. Legal content is the draft's, unchanged. Where the converter had to
 # write something the draft does not contain, it is listed under open_points with an id starting "C".
 #
-# THIS IS AN AI DRAFT. NO LAWYER HAS REVIEWED IT. It must never be signed off or presented as certified.
+# THIS IS AN AI DRAFT. NO LAWYER HAS REVIEWED IT. Publisher draft publication is authorised with its signed
+# label; it must never be presented as lawyer-certified. See docs/DECISIONS.md.
 format: rule/1
 id: ndpc-registration-nigeria
 status: draft
