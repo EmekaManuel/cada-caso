@@ -88,10 +88,10 @@ Fees are owner-settable. The two that moved in six weeks are the proof. Every co
 - **Spending from a container needs it opened (0.08 OKB) and costs 0.0013 OKB per `execute`.** The lawyer pays about 0.0813 OKB once, then 0.0013 per withdrawal. This belongs in the revenue model and in the lawyer's onboarding. I also want your view on whether the desk pays this out some other way (see §7).
 - Owner follows the NFT. Selling the circuit sells the container and its balance (Cerebr tested this). For a lawyer's rule, that is a feature and a risk.
 
-**DeWEB (SiteRegistry), CONFIRMED-CHAIN selectors:** `putFile(address,string,string,bytes32,bytes)`, `appendChunk(address,string,uint256,bytes)`, `removeFile(address,string)`, `setFallback(address,string)`, `fileInfo`, `readRange`, `pathCount`. Matches tapesynth's ABI. `setOperator(address,address,bool)`, which the TapeKit handbook mentions, is **not** on the live implementation. Treat operator delegation as unavailable until I find the real name.
+**DeWEB (SiteRegistry), CONFIRMED-CHAIN selectors:** `putFile(address,string,string,bytes32,bytes)`, `appendChunk(address,string,uint256,bytes)`, `removeFile(address,string)`, `setFallback(address,string)`, `fileInfo`, `readRange`, `pathCount`. Matches tapesynth's ABI. `setOperator` is live as `(address,address,uint256 ttl)` (see §11); the `(address,address,bool)` form I first looked for does not exist.
 - Handbook limits (SOURCE-ONLY): 24,000-byte chunks, 8,400,000 bytes per file, cost roughly proportional to bytes (about 200 gas per deployed byte), whole-site cap for the viewer 32 MB / 2,000 files, relative paths only, NFC file names, correct content types, no `https://` references, no runtime fetches off chain. Reading the chain through `window.ethereum` or the configured public nodes is allowed.
 - Name on X Layer is `<id>.2.<processor-number>.tape`, where the processor number is the factory's `cpuAt` index. The gateway URL form for X Layer names is OPEN (TapeKit's example is `https://4246-0.tapekit.org/` for BSC; I have not checked the L2 form). So is which URL the hackathon judges will open.
-- **Activation.** TapeKit says clients show a site only if the name is activated through `DomainBinding.bind(name, container, months)` with `value = months × monthlyFee`. On X Layer today `monthlyFee()` reads **0**. I do not yet know if activation is free on X Layer, or if `0` means unconfigured. Stage 6 needs a `bind` simulation to settle it. `isContainerLive(account 1)` = false for the one container I checked, which is consistent with either reading.
+- **Activation.** TapeKit says clients show a site only if the name is activated through `DomainBinding.bind(name, container, months)` with `value = months × monthlyFee`. On X Layer today `monthlyFee()` reads **0**. **Settled in §11: `bind` with value 0 succeeds and activates.** `isContainerLive(account 1)` = false for the one container I checked, which is consistent with either reading.
 - TapeKit reads through at least two unrelated RPC operators and requires agreement. On X Layer only OKX and dRPC are independent, so a site read fails if either is down.
 
 ## 6. Mutability: what "frozen" actually covers
@@ -99,7 +99,7 @@ Fees are owner-settable. The two that moved in six weeks are the proof. Every co
 - CONFIRMED-CHAIN: both beacons have **no owner** (`owner()` = 0x0). The code behind every existing processor and its transistors cannot be changed. TapeKit's changelog (2026-10-22) says this was done on purpose. This is better than Cerebr's 2026-10 note ("upgradeable beacons"), which is out of date.
 - CONFIRMED-CHAIN: netlists are stored in the processor and have no setter (TAP-02 §3).
 - **The factory is still an upgradeable UUPS proxy with an owner and `isSealed()` = false.** TapeKit says it can still change the processor registry and processor-number table. For a circuit with no REF, `eval` depends only on the circuit implementation and the stored netlist, so a factory upgrade cannot change an answer. **I recommend rules never use REF.** A REF to a circuit on another processor would reintroduce a dependency we do not control, and the registry check (`isCPU`) lives in the factory.
-- **OPEN, new:** the live factory implementation (`0x336e…4ae2a`) is not the one TapeKit's kernel pins for X Layer (`0xb41c1e76…a5293d`). Both have code. Either the factory was upgraded after 2026-10-22, or the pin is stale. I do not know which, and it could make TapeKit's "frozen" status check fail for X Layer. I do not need the factory for evaluation. I will check it when I get to stage 6 and tell you. It is also a fair point to put in the README honestly.
+- **SETTLED in §11 (does not affect sites):** the live factory implementation (`0x336e…4ae2a`) is not the one TapeKit's kernel pins for X Layer (`0xb41c1e76…a5293d`). Both have code. Either the factory was upgraded after 2026-10-22, or the pin is stale. I do not know which, and it could make TapeKit's "frozen" status check fail for X Layer. I do not need the factory for evaluation. I will check it when I get to stage 6 and tell you. It is also a fair point to put in the README honestly.
 - The words "frozen" and "can't be changed" must be exact on the product page: the **rule and the circuit** are immutable. The **platform** (our own desk and registry, the TapeOut factory) is not all immutable. I will not write copy that suggests otherwise.
 
 ## 7. Consequences for the design
@@ -182,3 +182,32 @@ Stage 2 wrote the address in §9 without these commands. This section is the evi
 - **Gas, measured on a fork of live X Layer:** `eval` of the 72-gate fixture rule about 217k (the signing tool's estimate, includes 21k intrinsic); `registerRule` about 463k (now with 8 gas probes, a little more); `issue` about 512k to 528k including the evaluation (84-gate Lagos draft: 528k); a consumer's `check()` about 24k cold. At 0.02 gwei, `issue` is about 0.00001 OKB.
 - A processor's `eval` returns exactly 96 bytes for outputs of up to 32 bits (an ABI-encoded `bytes` of one word). The desk copies at most 96 bytes and rejects any other shape.
 - Anvil's default dev accounts carry EIP-7702 delegation code on X Layer mainnet. A fork test that uses them as the recipient of ERC-1155 transistors reverts. Tests use label-derived addresses instead.
+
+## 11. DeWEB publish rehearsal (stage 6, early, 2026-11-16)
+
+Evidence: TapeKit's source at commit 37c617e read (`SPEC.md` sections 2 to 9 and Appendix B, `kernel/src/config.js`, `purity.js`, the Service Worker gateway README), plus a full rehearsal on an anvil fork of live X Layer (`scripts/deweb-fork.sh`): throwaway processor, a 3-input toy circuit as the site host, open its container, publish the built site, activate it, read it back. Nothing was sent to mainnet. The rehearsal cannot show how the official gateway (tapekit.org) renders the site: its nodes read mainnet, not a fork. That check can only happen after the real publish.
+
+**Answers to the open items**
+- **Gateway URL form on X Layer:** `https://<id>-2-<processor number>.tapekit.org/` (area code 2). Example: circuit #1 on processor 424 is name `1.2.424.tape` and host `1-2-424.tapekit.org`. The processor number is the factory's `cpuCount()` before the processor is created. tapekit.org answers HTTP 200 today. The README there says it is a reference implementation, unaudited.
+- **Activation is free today.** `DomainBinding.monthlyFee()` is 0 and `bind(name, container, 1)` with `value = 0` succeeds and flips both `isLive` and `isContainerLive` to true. The owner of that contract can change the fee, so re-check `monthlyFee()` immediately before publishing, and budget for the 0.08 OKB/month if it has been set.
+- **Factory implementation mismatch: settled, and it does not matter for sites.** TapeKit's config pins X Layer's `factorySeal.implementation` to `0xb41c1e76…a5293d`; the live one is `0x336e…4ae2a`, so the factory was upgraded after TapeKit's pin (or the pin is stale). `factorySeal` is not used by site display (name resolution, activation, reading): it is only for TapeSend's "frozen" check. The two store contracts' implementations (SiteRegistry `0xa85c4143…`, DomainBinding `0x5ebf29b8…`) DO match the pins, which is what site display requires (`store-changed` otherwise). The README should say the factory was upgraded after TapeKit's pin, in one honest line.
+- **Correction:** `setOperator` is live, as `setOperator(address container, address operator, uint256 ttl)` (`0xc88cb026`). The earlier note (bool) was the wrong signature.
+
+**What a site needs**
+1. A circuit NFT to host it (any circuit; the toy circuit does). Its holder is the only one who can write (or an operator with a ttl).
+2. Its container opened: `opener.open(address,uint256)` payable, `FEE()` = **0.08 OKB**, once.
+3. Files written with `putFile` then `appendChunk` (24,000 bytes per chunk, 8,400,000 per file, relative paths, NFC names, content type, SHA-256 on chain).
+4. Activation: `bind(name, container, months)`, `value = months x monthlyFee` (0 now).
+
+**Measured for the current build (306,395 bytes, 6 files):** 17 transactions (the 283 KB bundle is 12 chunks of about 5.4M gas each), about 76M gas in total, which is about 0.0015 OKB at X Layer's 0.02 gwei. Plus the one-time 0.08 OKB to open the container and 0.0013 OKB to tape out the host circuit. Re-publishing skips files whose hash is unchanged.
+
+**Rules our site must follow (SPEC sections 7.5 and 8)**
+- The viewer's runtime CSP allows only `blob:`, `data:` and the shell's configured RPC nodes. Our app reads the chain only from RPC nodes and loads its own files by relative path. For X Layer the nodes a site may use are `https://rpc.xlayer.tech` and `https://xlayerrpc.okx.com`; the dRPC and thirdweb nodes are excluded for sites because they accept caller keys in the URL. **The production `config.json` must list only those two.**
+- "100% on-chain" badge: the HTML and CSS must contain no `http(s)://` or `//host` references (checked by `scripts/deweb-check.mjs`; passes), and no off-chain request may be blocked at runtime. This needs the real gateway to confirm.
+- Hash routes (`#/rule/...`) need no fallback path.
+- Wallet: the gateway gives each site its own origin and passes the user's installed wallet extension through. Not tested here.
+- Reads are pinned two blocks behind the latest, so a just-published site takes a few seconds to appear.
+
+**Tools:** `scripts/deweb-publish.mjs` (resumable, `--dry-run`, signs with your keystore via `cast`; each transaction prompts for the keystore password), `scripts/deweb-check.mjs` (a viewer-equivalent read-back written from the spec, shares no code with TapeKit), `scripts/deweb-fork.sh` (the whole rehearsal).
+
+**Still open:** the real gateway's rendering of the site (after the real publish); the wallet connection through the gateway's origin; whether the hackathon judges open tapekit.org or another viewer.
