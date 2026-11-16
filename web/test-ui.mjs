@@ -7,7 +7,7 @@ import { serveBuild } from './test-server.mjs';
 const DIST = new URL('./dist/', import.meta.url).pathname;
 const OWNER = process.env.OWNER ?? '0x72882b26f801f747d38dd763c1065e69c0b3a319'; // deterministic web-taper fixture account
 const PAYER = process.env.PAYER ?? '0x52ff6f9a9e2daeb1c36b37bc7e064a7240771b94';
-const RPC = JSON.parse(readFileSync(DIST + 'config.json', 'utf8')).rpcs[0];
+const RPC = JSON.parse(readFileSync(process.env.WEB_FIXTURE_CONFIG || DIST + 'config.json', 'utf8')).rpcs[0];
 const DRAFT_LABEL = 'Draft rule, not reviewed by a lawyer. Do not rely on it.';
 const srv = await serveBuild(DIST, (p, original) => { let body = original; if (process.argv.includes('--tamper') && p.includes('/docs/')) body = Buffer.from(body.toString().replace('Adult member', 'Adult memberr')); if (process.argv.includes('--drop-draft-label') && p.includes('/docs/')) { const doc = JSON.parse(body.toString()); if (doc.draft) { delete doc.draftLabel; body = Buffer.from(JSON.stringify(doc)); } } return body; });
 const base = `http://127.0.0.1:${srv.address().port}/`;

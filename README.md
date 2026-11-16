@@ -140,7 +140,21 @@ The complete local fork rehearsal passed for all 20 signatures, registrations, p
 
 At the planned 0.005 BEM mint price and the fork-read 0.01 BEM protocol fee per mint, this batch alone needed **0.695 BEM held at the peak**, spent **0.20 BEM net**, and paid **0.026 OKB in tape-out fees before gas**. Adding the existing host/NDPC/Lagos sequence gives a calculated **0.825 BEM peak** and **0.0299 OKB tape-out fees**, excluding hosting, contract deployment and all gas. Funding must be re-quoted and approved before mainnet signing; the earlier 0.8 BEM planning figure covered the original three-circuit sequence.
 
-To explore the 20-rule fork manually, run `npm run rules:fork; read -r keep_fixture_open` in one terminal, serve `web/dist` from another, then open `http://localhost:8080`. The fork uses test accounts and explicitly labelled draft records.
+For the persistent full-catalog local demo, run `npm run web:demo` and keep that terminal open, then visit `http://localhost:8080`. It uses a dedicated fork on port8590 and includes the 20 new drafts plus the two original test fixtures. The usual `web:fixture` command creates only the two regression fixtures. `test:web:local` uses an isolated fixture configuration, so it never overwrites the browsing demo's connection.
+
+The full demo uses the baseline fixture's zero transistor mint price and throwaway accounts; the economic rehearsal with the proposed 0.005 BEM mint price remains `npm run rules:fork`. All draft records retain their explicit warnings.
+
+## How a lawyer creates a rule today
+
+Authoring currently uses the [rule file format](docs/RULE-FORMAT.md) and [signing tool](engine/signoff-cli.ts); the frontend manages published rules and issued records. It has no browser authoring wizard yet.
+
+1. Define one narrow legal question, its jurisdiction, current sources, scope/exclusions, factual choices (including uncertainty), outcomes and decision rows in a rule YAML file.
+2. Compile it with `node engine/cli.ts compile PATH.rule.yaml --out build`. Review the generated `every-case.md`, questionnaire wording, result explanations and all open points. Exhaustive checking confirms table/circuit agreement; the practitioner supplies the legal review.
+3. Resolve open points before final certification. The platform admin must approve the responsible practitioner's public identity, enrolment and signing wallet with their consent.
+4. The technical publisher tapes out the reviewed circuit, taking its ID from the receipt. The practitioner uses the signing tool to verify that circuit against the final document and sign the exact version. The signature is registered and the canonical document hosted.
+5. The circuit owner sets the price and receives earnings. A law firm can own the circuit while an approved practitioner signs its legal content. Later signed-content changes require a new version and replacement of the predecessor.
+
+Connecting a wallet on “My records and earnings” provides management access for existing rules; it does not create a rule or approve a new practitioner.
 
 ## Run locally and run the tests
 

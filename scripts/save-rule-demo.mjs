@@ -1,0 +1,22 @@
+// Save only the labelled, complete local test catalog for quick restarts on its dedicated port.
+import { readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { createPublicClient, http, parseAbi } from 'viem';
+const cfg=JSON.parse(readFileSync('web/dist/config.json','utf8'));
+if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(cfg.rpcs[0])||!cfg.working) throw new Error('REFUSED: local labelled fixture only');
+const client=createPublicClient({transport:http(cfg.rpcs[0])});
+const version=await client.request({method:'web3_clientVersion'});
+if(!/anvil/i.test(version)||await client.getChainId()!==196) throw new Error('REFUSED: wrong test node');
+const count=await client.readContract({address:cfg.registry,abi:parseAbi(['function ruleCount() view returns(uint256)']),functionName:'ruleCount'});
+if(count<22n) throw new Error('REFUSED: full draft catalog missing');
+const info=await client.request({method:'anvil_nodeInfo'});
+if(info.forkConfig?.forkUrl!=='https://rpc.xlayer.tech'||!Number.isSafeInteger(info.forkConfig.forkBlockNumber)) throw new Error('REFUSED: unknown fork source');
+const dumped=await client.request({method:'anvil_dumpState'});
+const bytes=Buffer.from(dumped.slice(2),'hex');
+const state=JSON.parse((bytes[0]===31&&bytes[1]===139?gunzipSync(bytes):bytes).toString());
+if(!state.accounts||!state.block) throw new Error('Invalid Anvil snapshot');
+const prefix='build/ng-common-2026/demo-';
+writeFileSync(prefix+'state.json.tmp',JSON.stringify(state)); renameSync(prefix+'state.json.tmp',prefix+'state.json');
+writeFileSync(prefix+'fork.json',JSON.stringify({localForkOnly:true,chainId:196,forkBlockNumber:info.forkConfig.forkBlockNumber},null,2)+'\n');
+writeFileSync(prefix+'config.json',JSON.stringify({...cfg,rpcs:['http://127.0.0.1:8590']},null,2)+'\n');
+console.log('Saved the complete local draft catalog for quick restart.');

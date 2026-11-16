@@ -55,7 +55,7 @@ const fs=require('fs');const m=JSON.parse(fs.readFileSync('$B/compiled.json','ut
 const doc=fs.readFileSync('$B/certified-document.json','utf8').trim();
 fs.writeFileSync('web/dist/docs/'+m.ruleHash.toLowerCase()+'.json',doc);
 const m2=JSON.parse(fs.readFileSync('$B2/compiled.json','utf8'));fs.writeFileSync('web/dist/docs/'+m2.ruleHash.toLowerCase()+'.json',fs.readFileSync('$B2/certified-document.json','utf8').trim());
-fs.writeFileSync('web/dist/config.json',JSON.stringify({chainId:196,chainName:'X Layer (LOCAL FORK, test only)',rpcs:['$RPC'],registry:'$REG',desk:'$DESK',docsBase:'docs',working:'Test deployment on a local fork. Nothing here is real.',onChainUrl:'https://1-2-424.tapekit.org/'},null,2));
+fs.writeFileSync(process.env.WEB_FIXTURE_CONFIG || 'web/dist/config.json',JSON.stringify({chainId:196,chainName:'X Layer (LOCAL FORK, test only)',rpcs:['$RPC'],registry:'$REG',desk:'$DESK',docsBase:'docs',working:'Test deployment on a local fork. Nothing here is real.',onChainUrl:'https://1-2-424.tapekit.org/'},null,2));
 "
 echo "fork up on $RPC; registry $REG; desk $DESK; rule $RULEID; circuit $CIRC #$CID; lawyer $LAWYER"
 echo "test payer: $TREAS (impersonated, funded)"

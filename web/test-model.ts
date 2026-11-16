@@ -1,7 +1,7 @@
 // Drives web/src/model.ts against the local fork made by scripts/web-fixture.sh. Run: node web/test-model.ts
 import { readFileSync, readdirSync } from 'node:fs';
 import { Chain } from './src/model.ts';
-const cfg = JSON.parse(readFileSync('web/dist/config.json', 'utf8'));
+const cfg = JSON.parse(readFileSync(process.env.WEB_FIXTURE_CONFIG || 'web/dist/config.json', 'utf8'));
 // node has no page to resolve a relative docs path against, so read the files directly
 const ch = new Chain(cfg);
 ch.fetchDoc = async (h) => { try { return readFileSync(`web/dist/docs/${h.toLowerCase()}.json`, 'utf8').trim(); } catch { return null; } };

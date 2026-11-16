@@ -7,7 +7,7 @@ import { decodeFunctionData } from 'viem';
 import { Chain } from './src/model.ts';
 import { deskAbi } from './src/abi.ts';
 const DIST = new URL('./dist/', import.meta.url).pathname;
-const cfg = JSON.parse(readFileSync(DIST + 'config.json', 'utf8'));
+const cfg = JSON.parse(readFileSync(process.env.WEB_FIXTURE_CONFIG || DIST + 'config.json', 'utf8'));
 assert.match(cfg.rpcs[0], /^http:\/\/127\.0\.0\.1:\d+$/, 'wallet tests must target localhost');
 const LABEL = 'Draft rule, not reviewed by a lawyer. Do not rely on it.';
 const srv = await serveBuild(DIST, (p, original) => {

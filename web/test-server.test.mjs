@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { serveBuild } from './test-server.mjs';
@@ -21,5 +21,24 @@ test('browser fixture server binds loopback and blocks traversal and symlink esc
       assert.ok(response.status >= 400, path);
       assert.ok(!(await response.text()).includes('DUMMY_TEST_ONLY'));
     }
+  } finally { await new Promise((resolve) => server.close(resolve)); rmSync(temporary, { recursive: true, force: true }); }
+});
+
+test('regression config is served separately without creating or overwriting the browsing config', async () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'cada-caso-config-'));
+  const build = join(temporary, 'dist'); mkdirSync(build);
+  writeFileSync(join(build, 'index.html'), '<p>Local fixture</p>');
+  const fixture = join(temporary, 'fixture.json');
+  const config = { chainId: 196, working: 'Local test fixture', rpcs: ['http://127.0.0.1:8582'] };
+  writeFileSync(fixture, JSON.stringify(config));
+  const server = await serveBuild(build, undefined, { fixtureConfig: fixture });
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/config.json`;
+    assert.deepEqual(await (await fetch(url)).json(), config);
+    assert.equal(existsSync(join(build, 'config.json')), false);
+    const browsing = JSON.stringify({ ...config, rpcs: ['http://127.0.0.1:8590'] });
+    writeFileSync(join(build, 'config.json'), browsing);
+    assert.deepEqual(await (await fetch(url)).json(), config);
+    assert.equal(readFileSync(join(build, 'config.json'), 'utf8'), browsing);
   } finally { await new Promise((resolve) => server.close(resolve)); rmSync(temporary, { recursive: true, force: true }); }
 });
