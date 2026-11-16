@@ -1,0 +1,16 @@
+{
+  "name": "rulecert",
+  "private": true,
+  "type": "module",
+  "description": "Rule engine and tooling (working name, product name not chosen yet)",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "setup:synth": "bash scripts/setup-tapesynth.sh",
+    "test": "node --test engine/test/*.test.ts",
+    "compile": "node engine/cli.ts compile"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "yaml": "^2.8.0"
+  }
+}

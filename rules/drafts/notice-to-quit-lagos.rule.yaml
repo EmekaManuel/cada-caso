@@ -1,0 +1,325 @@
+# Converted from rules/drafts/rule-01-notice-to-quit-lagos-DRAFT.md. That file is the source; this is a mechanical
+# conversion into rule/1 so the engine can read it. Legal content is the draft's, unchanged. Where the converter had to
+# write something the draft does not contain, it is listed under open_points with an id starting "C".
+#
+# THIS IS AN AI DRAFT. NO LAWYER HAS REVIEWED IT. It must never be taped out on mainnet as the real rule and
+# never signed off. See docs/DECISIONS.md.
+format: rule/1
+id: notice-to-quit-lagos
+status: draft
+status_note: >-
+  AI-drafted on 16 November 2026 from secondary sources only, for review by a qualified Lagos lawyer. The official
+  gazetted text has not been read. Not legal advice. Not to be shown to the public as certified.
+title: Is this notice to quit valid? Lagos State
+area: Residential tenancy, notices to quit
+jurisdiction: Lagos State, Nigeria (Tenancy Law of Lagos State 2011)
+description: >-
+  A tenant in Lagos State has received a notice to quit. On the facts they give, does the notice appear to meet the
+  Tenancy Law's requirements? It does not answer whether the landlord has good reason, whether rent is owed, or what
+  a court will do. It checks the notice only.
+sources:
+  - "Section 13 reprint: https://www.lawglobalhub.com/section-13-tenancy-law-of-lagos-state-2011/"
+  - "Sabi Law on s.13(1) to (5): https://sabilaw.org/six-6-months-notice-to-quit-a-privilege-not-a-right/"
+  - "Legal500 on the 2025 Bill and its status: https://www.legal500.com/intelligence/nigeria/real-estate-and-construction/new-lagos-state-tenancy-bill-what-every-landlord-agent-tenant-should-know-in-2026"
+  - "OAL review of the Bill: https://oal.law/review-of-the-lagos-state-tenancy-and-recovery-of-premises-draft-bill-2025/"
+  - "Resolution Law on excluded areas: https://www.resolutionlawng.com/tenancy-agreement-in-nigeria/"
+  - "1st Attorneys on features of a valid notice: https://1stattorneys.com/articles/2025/11/03/notice-to-quit-in-nigeria-legal-requirements-judicial-interpretation-and-the-road-to-lawful-eviction/"
+  - "LawHaven on defects and holding over: https://lawhavensolicitors.com/what-to-do-when-you-receive-a-quit-notice/"
+  - "LegalDoc on notice periods and the two-notice sequence: https://legaldoc.ng/articles/property-law/quit-notice-in-nigeria-exactly-how-many-days-your-landlord-must-give-you-by-tenancy-type"
+  - "Pegasus Reporters, 12 Nov 2026, on s.13(5): https://www.pegasusreporters.com/2026/11/12/section-13-and-the-six-month-notice-the-myth-many-lagos-tenants-and-landlords-still-believe-by-florence-adewale-esq/"
+
+facts:
+  - id: excluded_premises
+    label: Q1. Excluded premises
+    kind: yes_no
+  - id: fixed_term_ended_no_rent_accepted
+    label: Q2. Fixed term has ended and no rent accepted since
+    kind: yes_no
+  - id: rent_period
+    label: Q3. How rent is set
+    kind: choice
+    values:
+      - { id: at_will, label: At will (no fixed period) }
+      - { id: monthly, label: Monthly }
+      - { id: quarterly, label: Quarterly }
+      - { id: half_yearly, label: Half-yearly }
+      - { id: yearly, label: Yearly }
+  - id: arrears_threshold_met
+    label: Q4. Rent owed reaches the threshold
+    kind: yes_no
+  - id: agreed_notice
+    label: Q5. Written agreement and notice period
+    kind: choice
+    values:
+      - { id: none_agreed, label: The agreement says nothing about notice }
+      - { id: agreed_met, label: "The agreement sets a notice period and this notice gives at least that much" }
+      - { id: agreed_short, label: "The agreement sets a notice period and this notice gives less" }
+  - id: notice_length
+    label: Q6. Length of the notice
+    note: >-
+      The draft lists the answers cumulatively ("1 week or more", "1 month or more", ...). The converter reads each
+      value as the longest band that applies, so "1 week or more" means at least 1 week and under 1 month. See open point C2.
+    kind: choice
+    values:
+      - { id: under_1_week, label: Under 1 week }
+      - { id: one_week_plus, label: 1 week or more }
+      - { id: one_month_plus, label: 1 month or more }
+      - { id: three_months_plus, label: 3 months or more }
+      - { id: six_months_plus, label: 6 months or more }
+  - id: in_writing
+    label: Q7. Notice is in writing
+    kind: yes_no
+  - id: signed_by_landlord_or_agent
+    label: Q8. Signed by the landlord, or an agent or lawyer for the landlord
+    kind: yes_no
+  - id: property_and_date_clear
+    label: Q9. Identifies the property and states the date to leave
+    kind: yes_no
+  - id: delivered_properly
+    label: Q10. Delivered to the tenant, an adult at the property, or fixed to the property
+    kind: yes_no
+  - id: leave_date_after_period_end
+    label: Q11. Leave date is on or after the day the current rent period ends
+    kind: yes_no
+
+outcomes:
+  - id: out
+    label: OUT
+    summary: This check does not cover your premises. A different law applies.
+  - id: not_required
+    label: NOT-REQUIRED
+    summary: >-
+      The law does not require a notice to quit in your situation. The landlord needs only a 7-day notice of intention to
+      recover possession before going to court, so a flaw in the notice to quit is unlikely to protect you.
+  - id: defective
+    label: DEFECTIVE
+    summary: >-
+      On the facts you gave, this notice does not appear to meet the law's requirements. A landlord relying on it risks
+      having the court case struck out.
+  - id: appears_valid
+    label: APPEARS-VALID
+    summary: >-
+      On the facts you gave, this notice appears to meet the law's requirements. The landlord must still serve a 7-day
+      notice after it expires and obtain a court order. Nobody may remove you without one.
+
+reasons:
+  - { id: r1, label: "R1: premises are excluded (s.1 exclusions)" }
+  - { id: r2, label: "R2: fixed term ended and no rent accepted after it (s.13(5))" }
+  - { id: r3, label: "R3: rent arrears threshold met (s.13(2), s.13(3))" }
+  - { id: r4, label: "R4: notice is not in writing" }
+  - { id: r5, label: "R5: not issued by the landlord or an authorised agent" }
+  - { id: r6, label: "R6: property or leave date not clearly stated" }
+  - { id: r7, label: "R7: not delivered as the service provisions require" }
+  - { id: r8, label: "R8: notice period too short (agreed period, or s.13(1))" }
+  - { id: r9, label: "R9: leave date before the rent period ends (s.13(4))" }
+  - { id: r10, label: "R10: no defect found on the facts given" }
+
+rows:
+  - id: row-1
+    when: excluded_premises
+    outcome: out
+    reason: r1
+    basis: s.1 exclusions
+  - id: row-2
+    when: fixed_term_ended_no_rent_accepted
+    outcome: not_required
+    reason: r2
+    basis: s.13(5)
+  - id: row-3
+    when: rent_period = monthly and arrears_threshold_met
+    outcome: not_required
+    reason: r3
+    basis: s.13(2)
+  - id: row-4
+    when: rent_period in [quarterly, half_yearly] and arrears_threshold_met
+    outcome: not_required
+    reason: r3
+    basis: s.13(3)
+  - id: row-5
+    when: not in_writing
+    outcome: defective
+    reason: r4
+    basis: notice must be written
+  - id: row-6
+    when: not signed_by_landlord_or_agent
+    outcome: defective
+    reason: r5
+    basis: must be issued by landlord or authorised agent
+  - id: row-7
+    when: not property_and_date_clear
+    outcome: defective
+    reason: r6
+    basis: must be unambiguous
+  - id: row-8
+    when: not delivered_properly
+    outcome: defective
+    reason: r7
+    basis: service provisions
+  - id: row-9
+    when: agreed_notice = agreed_short
+    outcome: defective
+    reason: r8
+    basis: agreed period binds
+  - id: row-10
+    when: >-
+      agreed_notice = none_agreed and (
+        (rent_period = at_will and notice_length in [under_1_week])
+        or (rent_period = monthly and notice_length in [under_1_week, one_week_plus])
+        or (rent_period in [quarterly, half_yearly] and notice_length in [under_1_week, one_week_plus, one_month_plus])
+        or (rent_period = yearly and notice_length in [under_1_week, one_week_plus, one_month_plus, three_months_plus]))
+    outcome: defective
+    reason: r8
+    basis: s.13(1)
+    note: "Draft: at will 1 week; monthly 1 month; quarterly 3 months; half-yearly 3 months; yearly 6 months."
+  - id: row-11
+    when: rent_period in [quarterly, half_yearly, yearly] and not leave_date_after_period_end
+    outcome: defective
+    reason: r9
+    basis: s.13(4)
+  - id: row-12
+    when: always
+    outcome: appears_valid
+    reason: r10
+    basis: None given in the draft. This is the catch-all row; see open points 14 and C3.
+
+wordings:
+  - id: receiving
+    title: For the tenant who received the notice
+    audience: The tenant (the receiving side). The serving side's wording over the same inputs will be supplied separately.
+    questions:
+      - fact: excluded_premises
+        text: >-
+          Is the property in Ikoyi, Victoria Island, Apapa or Ikeja GRA, or is it school housing for staff or students,
+          an emergency shelter, or a hospital or care facility?
+        answers: { yes: "Yes", no: "No" }
+      - fact: fixed_term_ended_no_rent_accepted
+        text: >-
+          Was your tenancy for a fixed period (for example "one year from 1 January") that has already ended, with no
+          rent accepted by the landlord for any period after it ended?
+        answers: { yes: "Yes", no: "No" }
+      - fact: rent_period
+        text: How is your rent set?
+        answers: { at_will: At will (no fixed period), monthly: Monthly, quarterly: Quarterly, half_yearly: Half-yearly, yearly: Yearly }
+      - fact: arrears_threshold_met
+        text: >-
+          Do you owe rent of at least six months (if monthly) or at least one year (if quarterly or half-yearly)?
+        answers: { yes: "Yes", no: "No" }
+      - fact: agreed_notice
+        text: Does your written agreement say how much notice must be given to end the tenancy?
+        answers:
+          none_agreed: "No"
+          agreed_met: Yes, and this notice gives at least that much
+          agreed_short: Yes, and this notice gives less
+      - fact: notice_length
+        text: >-
+          Counting from the day you received the notice to the day it tells you to leave, how long is it?
+        answers:
+          under_1_week: Under 1 week
+          one_week_plus: 1 week or more
+          one_month_plus: 1 month or more
+          three_months_plus: 3 months or more
+          six_months_plus: 6 months or more
+      - fact: in_writing
+        text: Is the notice in writing?
+        answers: { yes: "Yes", no: "No" }
+      - fact: signed_by_landlord_or_agent
+        text: Is it signed by the landlord, or by an agent or lawyer acting for the landlord?
+        answers: { yes: "Yes", no: "No" }
+      - fact: property_and_date_clear
+        text: Does it clearly identify the property and state the date you must leave?
+        answers: { yes: "Yes", no: "No" }
+      - fact: delivered_properly
+        text: Was it delivered to you, to an adult living at the property, or fixed to the property?
+        answers: { yes: "Yes", no: "No" }
+      - fact: leave_date_after_period_end
+        text: Is the date you must leave on or after the day your current rent period ends?
+        answers: { yes: "Yes", no: "No" }
+
+open_points:
+  - id: OP1
+    affects: [rent_period, arrears_threshold_met, row-3, row-4]
+    text: >-
+      Is the 2011 Law still in force on the date you sign? Sources from mid-2026 say the Tenancy and Recovery of Premises
+      Bill 2025 was still at committee stage. The Bill would change the arrears thresholds (two months for monthly, three
+      months for quarterly and half-yearly). If it has passed, this rule needs a new version.
+  - id: OP2
+    affects: [excluded_premises, row-1]
+    text: >-
+      Q1 exclusions. The draft has the four areas from secondary sources and the premises types from memory of s.1. Please
+      confirm the full list, and whether business premises are within the Law.
+  - id: OP3
+    affects: [fixed_term_ended_no_rent_accepted, row-2]
+    text: >-
+      Row 2 and holding over. Sources disagree. Most say s.13(5) means no quit notice after a fixed term ends. One law firm
+      says a tenant holding over is still entitled to a quit notice. The draft limits row 2 to cases where no rent was
+      accepted after expiry. Is that the right line, and what tenancy arises if rent was accepted?
+  - id: OP4
+    affects: [rent_period, arrears_threshold_met, row-3, row-4]
+    text: >-
+      Yearly tenant in arrears. The draft found lapse provisions only for monthly (six months) and quarterly or half-yearly
+      (one year). Is there truly none for yearly tenants?
+  - id: OP5
+    affects: [agreed_notice, row-9]
+    text: >-
+      Row 9, agreed periods. Sources say the agreed period overrides s.13(1), even when shorter than the statutory default. Confirm.
+  - id: OP6
+    affects: [signed_by_landlord_or_agent, row-6]
+    text: >-
+      Q8, agent authority. Must an agent or solicitor have written authority from the landlord at the time of issue? If so
+      the question needs splitting, and the tenant often cannot know the answer.
+  - id: OP7
+    affects: [delivered_properly, row-8]
+    text: >-
+      Q10, service. Please supply the exact permitted modes and section numbers. Is registered post or courier valid under
+      the 2011 Law?
+  - id: OP8
+    affects: [leave_date_after_period_end, row-11]
+    text: >-
+      Row 11, timing. s.13(4) is reported as allowing notice for quarterly, half-yearly and yearly tenants to end "on or
+      after" the expiry of the tenancy rather than on the anniversary. Does a notice ending before the current term expires
+      fail? What is the rule for monthly tenants and tenants at will, which the draft leaves unconstrained?
+  - id: OP9
+    affects: [property_and_date_clear, row-7]
+    text: >-
+      Strict or substantial compliance. One source cites authority that a notice which substantially achieves its purpose is
+      valid. If so, Q9 is a judgment call and the DEFECTIVE wording should be softened.
+  - id: OP10
+    affects: [notice_length, row-10]
+    text: How to count the period. Clear days? Is the day of service excluded? Q6 depends on it.
+  - id: OP11
+    affects: [rent_period]
+    text: >-
+      Tenancy type. s.13(6) is reported as fixing the type by when rent is paid or demanded. Is Q3's wording right for a
+      tenant who pays yearly under a document calling the tenancy something else?
+  - id: OP12
+    affects: []
+    text: >-
+      Rent accepted after the notice. A 2026 summary says the Supreme Court held this does not by itself invalidate the
+      notice, so the draft leaves it out. Confirm.
+  - id: OP13
+    affects: []
+    text: >-
+      Outcome wording. Are you comfortable with "appears defective" and "appears valid", and what disclaimer do you want on
+      the certificate?
+  - id: OP14
+    affects: [row-12]
+    text: >-
+      The catch-all row. Row 12 returns APPEARS-VALID for every combination the earlier rows don't catch. Please look at
+      what falls into it in the every-case document and confirm nothing there should be DEFECTIVE.
+  - id: C1
+    affects: []
+    text: >-
+      Added by the converter, not in the draft: the reason labels. The draft gives reason codes R1 to R10 and a Basis column
+      but no text for each reason. The labels here are the converter's paraphrase of the Basis column. The lawyer should
+      correct them, because they are what the certificate shows as the reason.
+  - id: C2
+    affects: [notice_length, row-10]
+    text: >-
+      Added by the converter: the Q6 answers are cumulative in the draft ("1 week or more", "1 month or more"). The
+      converter reads the answer as the longest band that applies, so a notice of 5 weeks is "1 week or more". If the
+      question should say "at least X but under Y", the wording must change.
+  - id: C3
+    affects: [row-12]
+    text: >-
+      Added by the converter: the draft gives no basis for row 12. A rule needs one, so the converter wrote "None given in
+      the draft". The lawyer should supply one or confirm there is none.

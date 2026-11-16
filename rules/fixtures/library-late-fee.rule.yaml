@@ -1,0 +1,227 @@
+# TEST FIXTURE. Every word of this rule is INVENTED to exercise the engine. It is not law, not legal advice
+# and not a real library's policy. It exists permanently so that the engine is proven to assume nothing
+# about any area of law (the second worked rule is unrelated: see rules/drafts/).
+format: rule/1
+id: library-late-fee
+status: fixture
+status_note: Invented test data. Not law. It must never be signed off or presented as real.
+title: May this library late fee be charged?
+area: Library lending policy (invented)
+jurisdiction: A fictional municipal library (not a real place)
+description: >-
+  Checks whether a late fee on an overdue library item may be charged under an invented lending policy.
+sources:
+  - "Invented policy document, clauses 1 to 9 (does not exist)."
+
+facts:
+  - id: membership
+    label: Membership type
+    kind: choice
+    values:
+      - { id: adult, label: Adult member }
+      - { id: junior, label: Junior member }
+      - { id: staff, label: Library staff member }
+  - id: item_kind
+    label: Kind of item
+    kind: choice
+    values:
+      - { id: book, label: Book }
+      - { id: dvd, label: DVD }
+      - { id: periodical, label: Periodical }
+  - id: renewals
+    label: Number of renewals
+    kind: choice
+    values:
+      - { id: none, label: None }
+      - { id: once, label: Once }
+      - { id: twice, label: Twice }
+      - { id: three_or_more, label: Three or more times }
+      - { id: unknown, label: The record does not say }
+  - id: item_returned
+    label: Item has been returned
+    kind: yes_no
+  - id: due_date_shown
+    label: Due date was shown at checkout
+    kind: yes_no
+  - id: library_closed_on_due_date
+    label: Library was closed on the due date
+    kind: yes_no
+  - id: grace_period_over
+    label: Grace period has ended
+    kind: yes_no
+  - id: written_reminder_sent
+    label: Written reminder was sent
+    kind: yes_no
+  - id: fee_cap_reached
+    label: Fee cap already reached
+    kind: yes_no
+  - id: hardship_waiver_granted
+    label: Hardship waiver granted
+    kind: yes_no
+  - id: reserved_by_another_member
+    label: Item is reserved by another member
+    kind: yes_no
+
+outcomes:
+  - { id: fee_applies, label: The fee may be charged }
+  - { id: fee_waived, label: The fee is waived }
+  - { id: no_fee, label: No fee is due }
+  - { id: refer_to_librarian, label: Refer to a librarian }
+
+reasons:
+  - { id: staff_exempt, label: Staff are exempt }
+  - { id: hardship_waiver, label: A hardship waiver was granted }
+  - { id: not_returned, label: "The item is not back, so this is not a late fee" }
+  - { id: odd_renewal_record, label: The renewal record looks wrong }
+  - { id: due_date_not_shown, label: The due date was not shown }
+  - { id: closed_on_due_date, label: The library was closed on the due date }
+  - { id: within_grace, label: Still inside the grace period }
+  - { id: cap_reached, label: The fee cap has been reached }
+  - { id: no_written_reminder, label: No written reminder was sent }
+  - { id: late_standard, label: Standard late return }
+  - { id: late_reserved_item, label: Late return of an item another member reserved }
+
+rows:
+  - id: R1
+    when: membership = staff
+    outcome: fee_waived
+    reason: staff_exempt
+    basis: Invented policy clause 1 says staff are never charged.
+  - id: R2
+    when: hardship_waiver_granted
+    outcome: fee_waived
+    reason: hardship_waiver
+    basis: Invented policy clause 2 says a granted hardship waiver cancels the fee.
+  - id: R3
+    when: not item_returned
+    outcome: refer_to_librarian
+    reason: not_returned
+    basis: Invented policy clause 3 says unreturned items follow the lost-item process, not this check.
+  - id: R4
+    when: item_kind = periodical and renewals in [twice, three_or_more, unknown]
+    outcome: refer_to_librarian
+    reason: odd_renewal_record
+    basis: Invented policy clause 4 says periodicals can be renewed once, so more or unknown renewals need a person.
+  - id: R5
+    when: not due_date_shown
+    outcome: no_fee
+    reason: due_date_not_shown
+    basis: Invented policy clause 5 says a fee needs the due date to have been shown at checkout.
+  - id: R6
+    when: library_closed_on_due_date
+    outcome: no_fee
+    reason: closed_on_due_date
+    basis: Invented policy clause 6 says no fee runs when the library was closed on the due date.
+  - id: R7
+    when: not grace_period_over
+    outcome: no_fee
+    reason: within_grace
+    basis: Invented policy clause 7 gives a grace period.
+  - id: R8
+    when: fee_cap_reached
+    outcome: no_fee
+    reason: cap_reached
+    basis: Invented policy clause 8 caps the total fee per item.
+  - id: R9
+    when: membership = adult and not written_reminder_sent
+    outcome: no_fee
+    reason: no_written_reminder
+    basis: Invented policy clause 9 requires a written reminder before an adult is charged.
+  - id: R10
+    when: reserved_by_another_member
+    outcome: fee_applies
+    reason: late_reserved_item
+    basis: Invented policy clause 10 charges late returns of reserved items.
+  - id: R11
+    when: always
+    outcome: fee_applies
+    reason: late_standard
+    basis: Invented policy clause 11 charges every other late return.
+
+wordings:
+  - id: librarian
+    title: For the librarian checking a fee
+    audience: Library staff deciding whether to charge a fee
+    intro: Answer from the borrowing record and the library calendar.
+    questions:
+      - fact: membership
+        text: What type of member borrowed the item?
+        answers: { adult: Adult member, junior: Junior member, staff: Library staff member }
+      - fact: item_kind
+        text: What kind of item is it?
+        answers: { book: Book, dvd: DVD, periodical: Periodical }
+      - fact: renewals
+        text: How many times was the loan renewed?
+        help: Count renewals only, not the original loan.
+        answers: { none: Never renewed, once: Once, twice: Twice, three_or_more: Three or more times, unknown: The record does not say }
+      - fact: item_returned
+        text: Is the item back on the shelf?
+        answers: { yes: "Yes", no: "No" }
+      - fact: due_date_shown
+        text: Was the due date shown to the member at checkout?
+        answers: { yes: "Yes", no: "No" }
+      - fact: library_closed_on_due_date
+        text: Was the library closed on the due date?
+        answers: { yes: "Yes", no: "No" }
+      - fact: grace_period_over
+        text: Has the grace period ended?
+        answers: { yes: "Yes", no: "No" }
+      - fact: written_reminder_sent
+        text: Was a written reminder sent?
+        answers: { yes: "Yes", no: "No" }
+      - fact: fee_cap_reached
+        text: Has the fee cap for this item already been reached?
+        answers: { yes: "Yes", no: "No" }
+      - fact: hardship_waiver_granted
+        text: Was a hardship waiver granted?
+        answers: { yes: "Yes", no: "No" }
+      - fact: reserved_by_another_member
+        text: Is another member waiting for this item?
+        answers: { yes: "Yes", no: "No" }
+  - id: member
+    title: For the member who was sent the fee
+    audience: A member checking whether a fee they were sent is right
+    intro: Answer from your own memory and your borrowing receipt.
+    questions:
+      - fact: membership
+        text: Which kind of library card do you have?
+        answers: { staff: I work at the library, junior: A junior card, adult: An adult card }
+      - fact: item_kind
+        text: What did you borrow?
+        answers: { dvd: A DVD, book: A book, periodical: A magazine or newspaper }
+      - fact: renewals
+        text: How many times did you renew it?
+        answers: { none: I did not renew it, once: Once, twice: Twice, three_or_more: Three times or more, unknown: I do not know }
+      - fact: item_returned
+        text: Have you given the item back?
+        answers: { yes: Yes I have, no: Not yet }
+      - fact: due_date_shown
+        text: When you borrowed it, were you told the due date?
+        answers: { yes: "Yes", no: "No" }
+      - fact: library_closed_on_due_date
+        text: Was the library open on the day the item was due?
+        help: This question is asked the other way round on purpose, to test that a wording can invert a fact.
+        answers: { no: "Yes, it was open", yes: "No, it was closed" }
+      - fact: grace_period_over
+        text: Was the item returned, or is it still out, more than the grace period after the due date?
+        answers: { yes: "Yes", no: "No" }
+      - fact: written_reminder_sent
+        text: Did the library send you a reminder in writing?
+        answers: { yes: "Yes", no: "No" }
+      - fact: fee_cap_reached
+        text: Has the library already charged you the most it can for this item?
+        answers: { yes: "Yes", no: "No" }
+      - fact: hardship_waiver_granted
+        text: Did a librarian agree to waive the fee because of hardship?
+        answers: { yes: "Yes", no: "No" }
+      - fact: reserved_by_another_member
+        text: Was another member waiting for the item?
+        answers: { yes: "Yes", no: "No" }
+
+open_points:
+  - id: OP1
+    text: Invented open point. Whether a written reminder should also be needed for junior members.
+    affects: [R9]
+  - id: OP2
+    text: Invented open point. Whether "unknown" renewals should always go to a librarian.
+    affects: [renewals, R4]
