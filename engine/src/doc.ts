@@ -19,6 +19,8 @@ export type EveryCase = {
   totals: { encodings: number; validCases: number; invalidEncodings: number; decided: number };
   byOutcome: { outcome: string; label: string; code: number; cases: number; byReason: { reason: string; label: string; code: number; cases: number }[] }[];
   invalid: { fact: string; label: string; spareValues: number[]; bits: number }[];
+  /** Questions whose answer changes no result anywhere in the rule. Reported, not refused: the owner decides whether that is a mistake. */
+  unusedFacts: { fact: string; label: string }[];
 };
 
 export function buildEveryCase(rule: Rule, a: Analysis): EveryCase {
@@ -49,7 +51,17 @@ export function buildEveryCase(rule: Rule, a: Analysis): EveryCase {
     return { outcome: o.id, label: o.label, code: oi, cases: byReason.reduce((n, x) => n + x.cases, 0), byReason };
   });
   const invalid = a.layout.facts.filter((f) => f.n < (1 << f.bits)).map((f) => ({ fact: f.id, label: rule.facts.find((x) => x.id === f.id)!.label, spareValues: Array.from({ length: (1 << f.bits) - f.n }, (_, k) => f.n + k), bits: f.bits }));
-  return { rows, totals: { encodings: a.size, validCases: a.validCases, invalidEncodings: a.invalidEncodings, decided }, byOutcome, invalid };
+  // A question is unused if, for every valid case, changing only its answer leaves the whole result (outcome and reason) as it was.
+  const unusedFacts: EveryCase['unusedFacts'] = [];
+  a.layout.facts.forEach((lf, fi) => {
+    let matters = false;
+    for (let x = 0; x < a.size && !matters; x++) {
+      if (a.decidedBy[x] === -2 || ((x >>> lf.offset) & ((1 << lf.bits) - 1)) !== 0) continue; // visit each case once, at value 0 of this fact
+      for (let v = 1; v < lf.n; v++) if (a.words[x | (v << lf.offset)] !== a.words[x]) { matters = true; break; }
+    }
+    if (!matters) unusedFacts.push({ fact: lf.id, label: rule.facts[fi]!.label });
+  });
+  return { rows, unusedFacts, totals: { encodings: a.size, validCases: a.validCases, invalidEncodings: a.invalidEncodings, decided }, byOutcome, invalid };
 }
 
 const BANNER: Record<string, string> = {
@@ -86,6 +98,11 @@ export function renderMarkdown(rule: Rule, a: Analysis, ec: EveryCase, m: Meta, 
   L.push('| Outcome | Cases | Of which |', '|---|---:|---|');
   ec.byOutcome.forEach((o) => L.push(`| ${o.label} (\`${o.outcome}\`, code ${o.code}) | ${n(o.cases)} | ${o.byReason.map((r) => `${r.label}: ${n(r.cases)}`).join('; ') || 'none'} |`));
   L.push('');
+  if (ec.unusedFacts.length) {
+    L.push('**Questions that change no result.** For every real case, changing the answer to the question(s) below changes neither the outcome nor the reason. They are kept in the rule, but the questionnaire will never ask them, because no answer could matter. If the lawyer expects them to matter, a row is missing.', '');
+    ec.unusedFacts.forEach((u) => L.push(`- ${u.label} (\`${u.fact}\`)`));
+    L.push('');
+  }
 
   L.push('## 3. The catch-all row: what falls into it', '');
   if (catchAlls.length === 0) L.push('No row is a catch-all: every row has a specific condition, and every real case is decided by one of them. Nothing is decided by default.', '');
@@ -111,6 +128,11 @@ export function renderMarkdown(rule: Rule, a: Analysis, ec: EveryCase, m: Meta, 
       L.push(`${i + 1}. **${q.text}**${q.help ? ` _${q.help}_` : ''}`);
       q.answers.forEach((an) => L.push(`    - "${an.text}" records: ${f.label} = ${f.values.find((v) => v.id === an.value)!.label}`));
     });
+    if (w.outcomeText) {
+      L.push('Outcome text in this wording (overrides the rule\'s default text; part of what is certified):', '');
+      Object.entries(w.outcomeText).forEach(([oid, t]) => L.push(`- **${rule.outcomes.find((o) => o.id === oid)!.label}**: ${t}`));
+      L.push('');
+    }
     L.push('');
   }
 

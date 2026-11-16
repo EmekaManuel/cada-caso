@@ -1,6 +1,6 @@
-# rule-certificates (working name)
+# Every Case
 
-Work in progress. A lawyer writes a small rule for one legal question as a decision table; the rule is compiled to a logic circuit, reviewed case by case, signed off, and published on X Layer. Anyone can check an answer for free. A professional can pay for a certificate that names the certifying lawyer and can be re-checked by anyone.
+Work in progress. A lawyer writes a small rule for one legal question as a decision table; the rule is compiled to a logic circuit, reviewed case by case, signed off, and published on X Layer. Anyone can check an answer for free. A professional can pay for a certificate that names the certifying lawyer and can be re-checked by anyone. A rule published by someone who is not a lawyer is clearly labelled and never called certified (see below).
 
 **Nothing here is legal content or legal advice.** `rules/fixtures/` holds invented test rules. `rules/drafts/` holds an AI draft that no lawyer has reviewed.
 
@@ -12,7 +12,8 @@ Work in progress. A lawyer writes a small rule for one legal question as a decis
 ## Who controls what
 
 - **The platform's admin.** One key, held by the founder, controls the approved-signer list. The admin can add and revoke signers and pause sales of a rule (with a reason recorded on chain); it cannot alter rules, certificates or balances. The plan is to move this key to a multi-signature wallet. The admin role changes hands in two steps, so it cannot be sent to a wrong address by mistake. The list of approved signers is controlled by the platform: a lawyer counts only while the platform has approved them, and a rule is real only if the sign-off registry says so.
-- **The certifying lawyer.** Each approved signer's name, jurisdiction and enrolment number are public on the chain, by design and with the lawyer's consent. The "no names on chain" rule is about users and their clients: a certificate records no names or contact details. It records the answers given, the result, and an optional reference the issuer chooses.
+- **Two kinds of signer, always labelled.** An approved signer is either a **legal practitioner** (name, jurisdiction, enrolment number) or a **publisher**, who is not a lawyer (name only; the contract refuses to give a publisher a jurisdiction or enrolment number). A rule signed by a practitioner reads "Certified by <name>, <enrolment>." A rule signed by a publisher reads "Published by <name>. Not certified by a lawyer." in the same place and size, on every rule page, result, certificate, every-case page and in the `check()` result a consumer contract reads. A publisher's rule sells a *record*, never a *certificate*. The kind is fixed for a rule when it is registered.
+- **The certifying lawyer.** Each approved practitioner's name, jurisdiction and enrolment number are public on the chain, by design and with the lawyer's consent. The "no names on chain" rule is about users and their clients: a certificate records no names or contact details. It records the answers given, the result, and an optional reference the issuer chooses.
 - **A reference is a salted hash, never a bare one.** A hash of a case number or a name can be guessed by trying candidates. The app generates a random salt, hashes salt plus reference on the issuer's own device, and gives the salt to the issuer to keep. Only the issuer can later prove what a reference was.
 - **The circuit's owner** sets the price of a rule's certificates and collects its earnings. The platform's cut is a fixed 10%, set at deployment and unchangeable. Selling the circuit sells the future earnings.
 

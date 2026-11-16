@@ -1,0 +1,279 @@
+# Converted from rules/drafts/rule-02-ndpc-registration-nigeria-DRAFT.md. That file is the source; this is a mechanical
+# conversion into rule/1 so the engine can read it. Legal content is the draft's, unchanged. Where the converter had to
+# write something the draft does not contain, it is listed under open_points with an id starting "C".
+#
+# THIS IS AN AI DRAFT. NO LAWYER HAS REVIEWED IT. It must never be signed off or presented as certified.
+format: rule/1
+id: ndpc-registration-nigeria
+status: draft
+status_note: >-
+  AI-drafted on 16 November 2026 from secondary sources and search extracts only, for review by a qualified Nigerian
+  lawyer. The Nigeria Data Protection Act 2023, the Commission's Guidance Notice on Registration (14 February 2024,
+  updated 2025) and the General Application and Implementation Directive 2025 have not been read in full. Not legal
+  advice. Not to be shown to the public as certified.
+title: Must this organisation register with the Nigeria Data Protection Commission, and at which level?
+area: Data protection, registration of data controllers and processors of major importance
+jurisdiction: Nigeria (federal; Nigeria Data Protection Act 2023 and the Commission's Guidance Notice)
+jurisdiction_code: NG
+description: >-
+  On the facts given, is the organisation a data controller or data processor "of major importance" that must register
+  with the Commission, and if so in which of the three levels? It does not answer what the organisation must do after
+  registering (audits, data protection officer, breach reporting), what fee applies, or whether any particular
+  processing is lawful.
+sources:
+  - "NDPC Guidance Notice (updated copy): https://ndpc.gov.ng/wp-content/uploads/2025/07/Updated-Guidance-Notice-on-Registtration-2024.pdf"
+  - "Andersen on the Guidance Notice: https://ng.andersen.com/ndpc-issues-guidance-notice-on-the-registration-of-data-controllers-and-processors-of-major-importance/"
+  - "Afriwise guide to registration: https://www.afriwise.com/blog/a-guide-on-the-registration-of-data-controllers-and-data-processors-of-major-importance-with-the-nigeria-data-protection-commission"
+  - "Mandel Solicitors on categories and deadlines: https://mandelsolicitors.com/how-to-register-as-a-data-controller-or-data-processor-with-the-nigeria-data-protection-commission/"
+  - "Legal500 on GAID 2025 tiers and fees: https://www.legal500.com/intelligence/nigeria/privacy/unlocking-gaid-2025-answers-to-all-your-burning-questions"
+  - "O3 Legal on GAID and the 200-person line: https://o3legal.com/briefing-data-protection-audit-returns"
+  - "DLA Piper, registration in Nigeria: https://dlapiperdataprotection.com/?c=NG&t=registration"
+  - "NDPR Toolkit 2026 guide (tiers and listed types): https://ndprtoolkit.com.ng/blog/ndpc-registration-guide-2026/"
+
+facts:
+  - id: in_scope
+    label: Q1. Processes personal data with a Nigerian connection
+    kind: yes_no
+  - id: filing_system
+    label: Q2. Keeps or has access to a filing system used to process personal data
+    kind: yes_no
+  - id: data_subjects
+    label: Q3. People whose personal data is processed in any six-month period
+    kind: choice
+    values:
+      - { id: up_to_200, label: 200 or fewer }
+      - { id: from_201_to_999, label: "More than 200 but fewer than 1,000" }
+      - { id: from_1000_to_5000, label: "1,000 to 5,000" }
+      - { id: over_5000, label: "More than 5,000" }
+  - id: ict_services
+    label: Q4. Provides commercial ICT services on other people's storage devices
+    kind: yes_no
+  - id: listed_sector
+    label: Q5. Processes personal data in a listed sector
+    kind: yes_no
+  - id: ultra_high_type
+    label: Q6. Is a listed Ultra-High Level type of organisation
+    kind: yes_no
+  - id: extra_high_type
+    label: Q7. Is a listed Extra-High Level type of organisation
+    kind: yes_no
+  - id: ordinary_high_type
+    label: Q8. Is a listed Ordinary-High Level type of organisation
+    note: >-
+      By design this question changes no result in this draft. It is kept so the reviewing lawyer can decide whether it
+      should (open point 5). The questionnaire will never ask it, because no answer could matter.
+    kind: yes_no
+
+outcomes:
+  - id: outside
+    label: OUTSIDE
+    summary: >-
+      On the facts you gave, the Nigeria Data Protection Act does not apply to this processing, so no registration arises
+      under it.
+  - id: not_required
+    label: NOT-REQUIRED
+    summary: >-
+      On the facts you gave, your organisation is not a data controller or processor of major importance and is not
+      required to register. The Act's other duties still apply.
+  - id: register_uhl
+    label: REGISTER-UHL
+    summary: On the facts you gave, your organisation must register at the Ultra-High Level.
+  - id: register_ehl
+    label: REGISTER-EHL
+    summary: On the facts you gave, your organisation must register at the Extra-High Level.
+  - id: register_ohl
+    label: REGISTER-OHL
+    summary: On the facts you gave, your organisation must register at the Ordinary-High Level.
+
+reasons:
+  - { id: r1, label: "R1: the Act does not apply to this processing (s.2, scope)" }
+  - { id: r2, label: "R2: no filing system is used to process personal data" }
+  - { id: r3, label: "R3: 200 or fewer people and no designating trigger" }
+  - { id: r4, label: "R4: a listed Ultra-High Level type of organisation" }
+  - { id: r5, label: "R5: more than 5,000 people's data processed" }
+  - { id: r6, label: "R6: a listed Extra-High Level type of organisation" }
+  - { id: r7, label: "R7: 1,000 to 5,000 people's data processed" }
+  - { id: r8, label: "R8: designated at the Ordinary-High Level" }
+
+rows:
+  - id: row-1
+    when: not in_scope
+    outcome: outside
+    reason: r1
+    basis: NDPA s.2 (scope)
+  - id: row-2
+    when: not filing_system
+    outcome: not_required
+    reason: r2
+    basis: Guidance Notice para 1 (filing system condition)
+  - id: row-3
+    when: data_subjects = up_to_200 and not ict_services and not listed_sector and not ultra_high_type and not extra_high_type
+    outcome: not_required
+    reason: r3
+    basis: Guidance Notice para 1(a) to (c); NDPA s.65
+  - id: row-4
+    when: ultra_high_type
+    outcome: register_uhl
+    reason: r4
+    basis: Guidance Notice para 2 and 3 (listed types)
+  - id: row-5
+    when: data_subjects = over_5000
+    outcome: register_uhl
+    reason: r5
+    basis: Guidance Notice para 2 (volume)
+  - id: row-6
+    when: extra_high_type
+    outcome: register_ehl
+    reason: r6
+    basis: Guidance Notice para 2 and 3 (listed types)
+  - id: row-7
+    when: data_subjects = from_1000_to_5000
+    outcome: register_ehl
+    reason: r7
+    basis: Guidance Notice para 2 (volume)
+  - id: row-8
+    when: always
+    outcome: register_ohl
+    reason: r8
+    basis: Guidance Notice para 2; NDPA s.44
+    note: >-
+      Catch-all. What falls here, stated by the draft: more than 200 but fewer than 1,000 people with no listed type from
+      Q6 or Q7; and 200 or fewer people but designated through Q4 (ICT services) or Q5 (listed sector) with no listed type
+      from Q6 or Q7.
+
+wordings:
+  - id: organisation
+    title: For the organisation
+    audience: The organisation ("your organisation")
+    questions:
+      - fact: in_scope
+        text: >-
+          Does your organisation process personal data and do at least one of these: operate or reside in Nigeria, process
+          the data in Nigeria, or process the data of people who are in Nigeria?
+        answers: { yes: "Yes", no: "No" }
+      - fact: filing_system
+        text: >-
+          Does your organisation keep, or have access to, a filing system (paper or digital) used to process personal data?
+        answers: { yes: "Yes", no: "No" }
+      - fact: data_subjects
+        text: In any six-month period, how many people's personal data does your organisation process?
+        answers:
+          up_to_200: 200 or fewer
+          from_201_to_999: "More than 200 but fewer than 1,000"
+          from_1000_to_5000: "1,000 to 5,000"
+          over_5000: "More than 5,000"
+      - fact: ict_services
+        text: >-
+          Does your organisation provide commercial ICT services on digital devices that have storage and belong to
+          someone else?
+        answers: { yes: "Yes", no: "No" }
+      - fact: listed_sector
+        text: >-
+          Does your organisation process personal data as an organisation or service provider in any of these sectors:
+          financial, communication, health, education, insurance, export and import, aviation, tourism, oil and gas,
+          electric power?
+        answers: { yes: "Yes", no: "No" }
+      - fact: ultra_high_type
+        text: >-
+          Is your organisation any of these: a commercial bank, a telecommunications company, an insurance company, a
+          multinational company, an electricity distribution company, an oil and gas company, a developer or owner of a
+          public social media or email app, a maker of communication devices, a payment gateway provider, or a fintech?
+        answers: { yes: "Yes", no: "No" }
+      - fact: extra_high_type
+        text: >-
+          Is your organisation any of these: a federal or state ministry, department or agency, a microfinance bank, a
+          mortgage bank, a higher institution, or a hospital providing secondary or tertiary care?
+        answers: { yes: "Yes", no: "No" }
+      - fact: ordinary_high_type
+        text: >-
+          Is your organisation any of these: a small or medium enterprise, a primary or secondary school, a primary health
+          centre, or an agent, contractor or vendor dealing with people on behalf of an organisation described in the
+          previous two questions?
+        answers: { yes: "Yes", no: "No" }
+
+open_points:
+  - id: OP1
+    affects: []
+    text: >-
+      Which instrument governs. GAID 2025 is reported to restate the designation and tiers in Article 8 and to have
+      displaced the 2019 Regulation. Is the Guidance Notice still operative alongside it, and do they differ anywhere?
+  - id: OP2
+    affects: [data_subjects, row-3, row-5, row-7]
+    text: >-
+      Boundaries. Sources say "more than 200", "over 1,000 but less than 5,000" and "over 5,000". Where do exactly 200,
+      exactly 1,000 and exactly 5,000 fall? The draft puts exactly 1,000 and exactly 5,000 in the Extra-High Level and
+      exactly 200 below the threshold.
+  - id: OP3
+    affects: [row-3, ultra_high_type, extra_high_type]
+    text: >-
+      Row 3, listed types with small numbers. The draft treats a Q6 or Q7 organisation as designated even with 200 or fewer
+      data subjects and no sector or ICT trigger. Is that right, or does designation always need one of para 1(a) to (c)?
+  - id: OP4
+    affects: [row-8, listed_sector, ict_services]
+    text: >-
+      Row 8, sector-designated with small numbers. An organisation in a listed sector with 200 or fewer data subjects and
+      no listed type lands in the Ordinary-High Level. Confirm the level.
+  - id: OP5
+    affects: [ordinary_high_type]
+    text: >-
+      Q8. The Ordinary-High Level list (SMEs, schools, primary health centres, agents and vendors) currently has no effect.
+      Should an SME with 200 or fewer data subjects and no other trigger register? The draft assumes not.
+  - id: OP6
+    affects: [row-4, row-5]
+    text: >-
+      Priority between type and volume. A microfinance bank (Q7) processing more than 5,000 people's data goes to
+      Ultra-High under row 5. A fintech (Q6) processing 300 goes to Ultra-High under row 4. Confirm both.
+  - id: OP7
+    affects: [ultra_high_type]
+    text: >-
+      "Fintech". Is it defined? Does a crypto exchange, wallet provider or token project count, and is that affected by the
+      Central Bank's 5 November 2026 rules on virtual asset operators?
+  - id: OP8
+    affects: [ultra_high_type]
+    text: >-
+      "Multinational". Is it defined, and does it need any Nigerian presence beyond Q1?
+  - id: OP9
+    affects: [in_scope, row-1]
+    text: >-
+      Q1 scope. Please correct the wording against s.2 of the Act, including the position of foreign organisations
+      targeting people in Nigeria and any excluded processing (personal or household use, and the public-interest
+      exemptions).
+  - id: OP10
+    affects: [data_subjects]
+    text: >-
+      Counting data subjects. Are employees counted? Is the six-month window rolling? Are wallet addresses or on-chain
+      identifiers personal data for this count?
+  - id: OP11
+    affects: [ict_services]
+    text: >-
+      Q4. What does "commercial ICT services on any digital device which has storage capacity and belongs to another
+      individual" cover in practice (device repair, cloud hosting, managed IT)?
+  - id: OP12
+    affects: []
+    text: Controller or processor. The rule treats both the same. Confirm.
+  - id: OP13
+    affects: []
+    text: >-
+      Fees. Sources conflict: 250,000 / 100,000 / 10,000 naira in the Guidance Notice, against 500,000 to 1,000,000 and
+      100,000 to 250,000 naira reported under GAID. Fees are left out of the outcomes for that reason. Should they be added
+      once confirmed?
+  - id: OP14
+    affects: []
+    text: >-
+      Timing. Registration is reported as due within six months of becoming of major importance (s.44), renewed annually.
+      Should the outcome text say so?
+  - id: OP15
+    affects: []
+    text: >-
+      Outcome wording. Are you comfortable with "must register" and what disclaimer do you want on the certificate?
+  - id: C1
+    affects: []
+    text: >-
+      Added by the converter, not in the draft: the reason labels. The draft gives reason codes R1 to R8 and a Basis column
+      but no text for each reason. The labels here are the converter's paraphrase of the Basis column. The lawyer should
+      correct them, because they are what the certificate shows as the reason.
+  - id: C2
+    affects: [ordinary_high_type]
+    text: >-
+      Added by the converter: the draft's row 0 (INVALID-INPUT) is not written as a row. The engine supplies INVALID-INPUT
+      itself as the all-ones code. This rule has no unused encodings, so that code can never occur here.

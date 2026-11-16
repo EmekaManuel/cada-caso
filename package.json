@@ -2,7 +2,7 @@
   "name": "rulecert",
   "private": true,
   "type": "module",
-  "description": "Rule engine and tooling (working name, product name not chosen yet)",
+  "description": "Every Case: rule engine, contracts and web app",
   "engines": {
     "node": ">=24"
   },

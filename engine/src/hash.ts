@@ -46,6 +46,7 @@ export function certifiedDocument(rule: Rule, a: Analysis) {
     wordings: [...rule.wordings].sort((x, y) => (x.id < y.id ? -1 : 1)).map((w) => ({
       id: w.id, title: w.title, audience: w.audience, intro: w.intro,
       questions: w.questions.map((q) => ({ fact: q.fact, text: q.text, help: q.help, answers: q.answers.map((x) => ({ value: x.value, text: x.text })) })),
+      outcomeText: w.outcomeText,
     })),
   };
 }

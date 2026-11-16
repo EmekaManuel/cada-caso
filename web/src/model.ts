@@ -25,15 +25,19 @@ export type Doc = {
   outcomes: { id: string; label: string; summary?: string }[];
   reasons: { id: string; label: string; explanation?: string }[];
   rows: { id: string; when: string; outcome: string; reason: string; basis: string; note?: string }[];
-  wordings: { id: string; title: string; audience: string; intro?: string; questions: { fact: string; text: string; help?: string; answers: { value: string; text: string }[] }[] }[];
+  wordings: { id: string; title: string; audience: string; intro?: string; outcomeText?: Record<string, string>; questions: { fact: string; text: string; help?: string; answers: { value: string; text: string }[] }[] }[];
   sources: string[]; layout: Record<string, number>; table: { cases: number; digest: string };
 };
+
+/** 'practitioner' = a lawyer signed the rule off. 'publisher' = a non-lawyer published it. Nothing may call a publisher's rule certified. */
+export type SignerKind = 'practitioner' | 'publisher';
 
 export type RuleOnChain = {
   ruleId: `0x${string}`; processor: `0x${string}`; circuitId: bigint; signer: `0x${string}`; ruleHash: `0x${string}`;
   jurisdiction: string; effectiveDate: bigint; registeredAt: bigint; nIn: number; nOut: number; outcomeBits: number;
   supersededEffective: bigint; successor: `0x${string}`; paused: boolean; pauseReason: string;
   saleStatus: string; price: bigint; platformShare: bigint; signerApproved: boolean; signerName: string; signerEnrolment: string;
+  signerKind: SignerKind;
 };
 
 export type LoadedRule = {
@@ -82,7 +86,7 @@ export class Chain {
       effectiveDate: r.effectiveDate, registeredAt: r.registeredAt, nIn: r.nIn, nOut: r.nOut, outcomeBits: r.outcomeBits,
       supersededEffective: r.supersededEffective, successor: r.successor, paused: r.paused, pauseReason: r.pauseReason,
       saleStatus: SALE_STATUS[Number(quote[3])] ?? 'Unknown', price: quote[0], platformShare: quote[1],
-      signerApproved, signerName: ident.name, signerEnrolment: ident.enrolment,
+      signerApproved, signerName: ident.name, signerEnrolment: ident.enrolment, signerKind: (r.signerKind === 1 ? 'publisher' : 'practitioner') as SignerKind,
     };
   }
 
@@ -123,8 +127,8 @@ export class Chain {
   }
 
   async certificate(id: bigint) {
-    const [c, outcome, reason, ruleSuperseded, signerApproved] = await this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'certificate', args: [id] });
-    return { c, outcome, reason, ruleSuperseded, signerApproved };
+    const [c, outcome, reason, ruleSuperseded, signerApproved, kind] = await this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'certificate', args: [id] });
+    return { c, outcome, reason, ruleSuperseded, signerApproved, signerKind: (kind === 1 ? 'publisher' : 'practitioner') as SignerKind };
   }
   async certCount(): Promise<bigint> { return this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'certCount' }); }
 }
@@ -156,4 +160,17 @@ export function everyCaseOf(r: LoadedRule): { ec: EveryCase; agrees: boolean; mi
   let mismatches = 0;
   for (let i = 0; i < a.words.length; i++) if (a.words[i] !== q.words[i]) mismatches++;
   return { ec: buildEveryCase(rule, a), agrees: mismatches === 0 && a.uncovered === 0, mismatches };
+}
+
+/** What the rule's signer is called, in words that never overstate: a publisher is not a lawyer. Same place and size for both kinds. */
+export function signerStatement(kind: SignerKind, name: string, enrolment: string): string {
+  return kind === 'publisher' ? `Published by ${name}. Not certified by a lawyer.` : `Certified by ${name}${enrolment ? `, ${enrolment}` : ''}.`;
+}
+/** The noun for what a buyer receives: a lawyer-certified rule gives a certificate; a publisher's rule gives a record. */
+export const recordNoun = (kind: SignerKind): string => (kind === 'publisher' ? 'record' : 'certificate');
+/** The sentence a wording shows for an outcome: its own text if it has one, otherwise the rule's. */
+export function outcomeSummary(doc: Doc, wordingIndex: number, outcomeIndex: number): string | undefined {
+  const w = [...doc.wordings].sort((a, b) => a.id.localeCompare(b.id))[wordingIndex];
+  const o = doc.outcomes[outcomeIndex];
+  return (o && w?.outcomeText?.[o.id]) ?? o?.summary;
 }

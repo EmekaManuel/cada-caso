@@ -1,8 +1,8 @@
 import { parseAbi } from 'viem';
 
 export const registryAbi = parseAbi([
-  'struct Rule { address processor; uint256 circuitId; address signer; bytes32 ruleHash; bytes32 jurisdiction; uint64 effectiveDate; uint64 registeredAt; uint32 nIn; uint32 nOut; uint8 outcomeBits; uint32 gasCap; bytes factWidths; uint64 supersededEffective; bytes32 successor; bool paused; string pauseReason; }',
-  'struct Identity { string name; string jurisdiction; string enrolment; }',
+  'struct Rule { address processor; uint256 circuitId; address signer; bytes32 ruleHash; bytes32 jurisdiction; uint64 effectiveDate; uint64 registeredAt; uint32 nIn; uint32 nOut; uint8 outcomeBits; uint32 gasCap; bytes factWidths; uint64 supersededEffective; bytes32 successor; bool paused; string pauseReason; uint8 signerKind; }',
+  'struct Identity { string name; string jurisdiction; string enrolment; uint8 kind; }',
   'function ruleCount() view returns (uint256)',
   'function ruleIdAt(uint256) view returns (bytes32)',
   'function getRule(bytes32) view returns (Rule)',
@@ -10,12 +10,13 @@ export const registryAbi = parseAbi([
   'function isApproved(address) view returns (bool)',
   'function identityOf(address) view returns (Identity)',
   'function circuitOwner(bytes32) view returns (address)',
+  'function supersede(bytes32 ruleId, uint64 effectiveDate, bytes32 successor)',
 ]);
 
 export const deskAbi = parseAbi([
   'struct Certificate { bytes32 ruleId; address issuer; uint64 issuedAt; uint32 input; bytes32 issuerRef; uint32 askedMask; uint32 result; uint8 wording; uint128 price; }',
   'function certCount() view returns (uint256)',
-  'function certificate(uint256) view returns (Certificate c, uint32 outcome, uint32 reason, bool ruleSuperseded, bool signerApproved)',
+  'function certificate(uint256) view returns (Certificate c, uint32 outcome, uint32 reason, bool ruleSuperseded, bool signerApproved, uint8 signerKind)',
   'function quote(bytes32) view returns (uint256 price, uint256 platformShare, uint256 toRule, uint8 status)',
   'function balanceOf(bytes32) view returns (uint256)',
   'function platformBps() view returns (uint16)',

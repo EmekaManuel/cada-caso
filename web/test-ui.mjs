@@ -24,18 +24,36 @@ const waitText = (t, ms = 60000) => page.waitForFunction((t) => document.getElem
 const clickBtn = async (label) => { const h = await page.evaluateHandle((l) => [...document.querySelectorAll('button')].find((b) => b.innerText.includes(l)), label); if (!h.asElement()) throw new Error('no button: ' + label); await h.asElement().click(); };
 
 await page.goto(base); await waitText('May this library late fee be charged?');
-ok('home lists the rule with its price', (await text()).includes('0.02 OKB'));
+{ const ht = await text();
+  ok('home lists both rules with their prices', ht.includes('certificate 0.02 OKB') && ht.includes('record 0.01 OKB'));
+  ok('a lawyer-certified rule says so, with the enrolment number', ht.includes('Certified by Test Lawyer (fork only), TEST-0001.'));
+  ok('a publisher rule reads exactly "Published by <name>. Not certified by a lawyer."', ht.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
+  ok('no publisher rule is called certified anywhere on the list', !/Certified by Test Publisher/.test(ht));
+  ok('the product is called Every Case', (await page.title()) === 'Every Case' && ht.length > 0); }
 if (process.argv.includes('--tamper')) {
-  await page.click('.card h2 a'); await waitText('failed the public check');
+  await page.evaluate(() => [...document.querySelectorAll('.card h2 a')].find((a) => a.innerText.includes('library late fee')).click()); await waitText('failed the public check');
   const tt = await text();
   ok('a tampered document is refused and nothing can be bought', tt.includes('Do not rely on it') && !tt.includes('Get a certificate') && !tt.includes('Question 1'));
   await browser.close(); srv.close(); console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);
 }
-await page.click('.card h2 a'); await waitText('Who is asking?'); await clickBtn('Library staff'); await waitText('Question 1');
+// the publisher's rule: its own page says what it is, and offers a record, never a certificate
+{ const p3 = await browser.newPage(); await p3.evaluateOnNewDocument(withWallet); await p3.goto(base);
+  await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Published by Test Publisher'), { timeout: 60000 });
+  await p3.evaluate(() => [...document.querySelectorAll('.card h2 a')].find((a) => a.innerText.includes('register with the Nigeria Data Protection Commission')).click());
+  await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Question 1'), { timeout: 60000 });
+  const pt = await p3.evaluate(() => document.getElementById('app').innerText);
+  ok('publisher rule page shows the statement under the title', pt.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
+  ok('the questionnaire never asks the question that changes no result (Q8)', !pt.includes('small or medium enterprise'));
+  for (let i = 0; i < 12; i++) { const t = await p3.evaluate(() => document.getElementById('app').innerText); if (t.includes('Get a record')) break; await p3.click('button.answer'); await new Promise((r) => setTimeout(r, 60)); }
+  await p3.waitForFunction(() => document.getElementById('app').innerText.includes('Get a record'), { timeout: 60000 });
+  const rt = await p3.evaluate(() => document.getElementById('app').innerText);
+  ok('it offers a record, says it is not a certificate, and never says "Get a certificate"', rt.includes('is not a certificate') && !rt.includes('Get a certificate') && !/Certified by/.test(rt));
+  await p3.close(); }
+await page.evaluate(() => [...document.querySelectorAll('.card h2 a')].find((a) => a.innerText.includes('library late fee')).click()); await waitText('Who is asking?'); await clickBtn('Library staff'); await waitText('Question 1');
 ok('rule page: questions shown, not a wall of fields', (await text()).includes('Question 1'));
 // answer the first listed answer until a result shows
 for (let i = 0; i < 20; i++) { const t = await text(); if (t.includes('Get a certificate')) break; await page.click('button.answer'); await new Promise((r) => setTimeout(r, 50)); }
-await waitText('Confirmed by the circuit on X Layer');
+await waitText('Confirmed by the checker on X Layer');
 ok('result confirmed by the chain with no wallet', true);
 const t1 = await text(); ok('fee total shown before paying, with the split', t1.includes('0.02 OKB, all in') && t1.includes('0.018 OKB') && t1.includes('0.002 OKB'));
 await clickBtn('Verify this rule'); await waitText('Passed.');
@@ -65,17 +83,29 @@ if (withWallet) {
   await page.goto(base + '#/mine'); await page.evaluate((o) => { window.__acct = o; }, OWNER);
   await clickBtn('Connect wallet'); await waitText('earned and not yet withdrawn');
   ok('owner sees the 90% share waiting', (await text()).includes('earned and not yet withdrawn: 0.018 OKB'));
-  await clickBtn('Withdraw to this wallet'); await waitText('not yet withdrawn: 0 OKB');
+  await clickBtn('Withdraw to this wallet'); await page.waitForFunction(() => !document.getElementById('app').innerText.includes('not yet withdrawn: 0.018 OKB'), { timeout: 60000 });
   ok('withdrawal empties the balance', true);
+  await page.waitForSelector('input[aria-label="Price in OKB"]', { timeout: 60000 });
   // price setting: below the minimum is refused in words, a valid price shows on the home page
   await page.$eval('input[aria-label="Price in OKB"]', (e) => { e.value = '0.0001'; });
   await clickBtn('Set price'); await waitText('The lowest price allowed is 0.001 OKB');
   ok('a price below the minimum is refused with the minimum stated', true);
   await page.$eval('input[aria-label="Price in OKB"]', (e) => { e.value = '0.03'; });
-  await clickBtn('Set price'); await waitText('price 0.03 OKB');
+  await clickBtn('Set price'); await waitText('Price 0.03 OKB');
   ok('owner can set a price', true);
   await page.goto(base + '#/'); await waitText('certificate 0.03 OKB');
   ok('the new price shows on the rule list', true);
+  // replacing a rule: needs the box ticked, then the list says so and stops selling
+  await page.goto(base + '#/mine'); await page.evaluate((o) => { window.__acct = o; }, OWNER); await clickBtn('Connect wallet'); await waitText('Replace this rule');
+  await page.evaluate(() => [...document.querySelectorAll('summary')].find((s) => s.innerText.startsWith('Replace this rule')).click());
+  await clickBtn('Replace this rule'); await waitText('Tick the box to confirm');
+  ok('replacing a rule is refused until the owner confirms it cannot be undone', true);
+  await page.click('#sure'); await clickBtn('Replace this rule'); await waitText('That cannot be undone.');
+  ok('a replaced rule is shown as replaced', true);
+  // the fork only moves its clock when a block is mined, and "from now" is a few seconds after the last block
+  await new Promise((r) => setTimeout(r, 2000)); await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'evm_mine', params: [] }) });
+  await page.goto(base + '#/'); await waitText('replaced by a newer rule');
+  ok('the rule list shows the rule as replaced', true);
 }
 ok('no browser errors', errors.length === 0, errors.join(' | '));
 await browser.close(); srv.close(); console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

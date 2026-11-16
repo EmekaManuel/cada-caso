@@ -19,7 +19,7 @@ contract RegistryTest is Base {
     // ------------------------------------------------------------ admin: only the listed powers, two-step handover
     function test_onlyAdminCanUseAdminPowers() public {
         vm.startPrank(stranger);
-        vm.expectRevert(SignoffRegistry.NotAdmin.selector); registry.approveSigner(stranger, "x", "y", "z");
+        vm.expectRevert(SignoffRegistry.NotAdmin.selector); registry.approveSigner(stranger, SignoffRegistry.SignerKind.LegalPractitioner, "x", "y", "z");
         vm.expectRevert(SignoffRegistry.NotAdmin.selector); registry.revokeSigner(lawyer);
         vm.expectRevert(SignoffRegistry.NotAdmin.selector); registry.pauseRule(ruleId, "r");
         vm.expectRevert(SignoffRegistry.NotAdmin.selector); registry.unpauseRule(ruleId);
@@ -52,9 +52,9 @@ contract RegistryTest is Base {
         address s = makeAddr("s");
         uint64 t0 = uint64(block.timestamp);
         assertFalse(registry.isApprovedAt(s, t0));
-        vm.warp(t0 + 100); vm.prank(admin); registry.approveSigner(s, "A Lawyer", "NG-LA", "SCN-1");
+        vm.warp(t0 + 100); vm.prank(admin); registry.approveSigner(s, SignoffRegistry.SignerKind.LegalPractitioner, "A Lawyer", "NG-LA", "SCN-1");
         vm.warp(t0 + 200); vm.prank(admin); registry.revokeSigner(s);
-        vm.warp(t0 + 300); vm.prank(admin); registry.approveSigner(s, "A Lawyer", "NG-LA", "SCN-2");
+        vm.warp(t0 + 300); vm.prank(admin); registry.approveSigner(s, SignoffRegistry.SignerKind.LegalPractitioner, "A Lawyer", "NG-LA", "SCN-2");
         assertFalse(registry.isApprovedAt(s, t0 + 99));
         assertTrue(registry.isApprovedAt(s, t0 + 100));
         assertTrue(registry.isApprovedAt(s, t0 + 199));
@@ -68,11 +68,11 @@ contract RegistryTest is Base {
 
     function test_approveAndRevokeGuards() public {
         vm.startPrank(admin);
-        vm.expectRevert(SignoffRegistry.AlreadyApproved.selector); registry.approveSigner(lawyer, "x", "y", "z");
+        vm.expectRevert(SignoffRegistry.AlreadyApproved.selector); registry.approveSigner(lawyer, SignoffRegistry.SignerKind.LegalPractitioner, "x", "y", "z");
         vm.expectRevert(SignoffRegistry.NotApproved.selector); registry.revokeSigner(stranger);
-        vm.expectRevert(SignoffRegistry.ZeroAddress.selector); registry.approveSigner(address(0), "x", "y", "z");
-        vm.expectRevert(SignoffRegistry.TextTooLong.selector); registry.approveSigner(stranger, "", "y", "z");
-        vm.expectRevert(SignoffRegistry.TextTooLong.selector); registry.approveSigner(stranger, new string(121), "y", "z");
+        vm.expectRevert(SignoffRegistry.ZeroAddress.selector); registry.approveSigner(address(0), SignoffRegistry.SignerKind.LegalPractitioner, "x", "y", "z");
+        vm.expectRevert(SignoffRegistry.TextTooLong.selector); registry.approveSigner(stranger, SignoffRegistry.SignerKind.LegalPractitioner, "", "y", "z");
+        vm.expectRevert(SignoffRegistry.TextTooLong.selector); registry.approveSigner(stranger, SignoffRegistry.SignerKind.LegalPractitioner, new string(121), "y", "z");
         registry.revokeSigner(lawyer);
         vm.expectRevert(SignoffRegistry.NotApproved.selector); registry.revokeSigner(lawyer);
         vm.stopPrank();
@@ -129,7 +129,7 @@ contract RegistryTest is Base {
         vm.chainId(196);
         // a second registry at another address does not accept it either
         SignoffRegistry other = new SignoffRegistry(admin, ITapeFactory(FACTORY));
-        vm.prank(admin); other.approveSigner(lawyer, "L", "Z", "1");
+        vm.prank(admin); other.approveSigner(lawyer, SignoffRegistry.SignerKind.LegalPractitioner, "L", "Z", "1");
         vm.expectRevert(SignoffRegistry.BadSignature.selector); other.registerRule(s, lawyer, sig, gasCap);
     }
 
@@ -235,7 +235,7 @@ contract RegistryTest is Base {
     function test_register_acceptsASmartContractSigner_ERC1271() public {
         uint256 ownerPk = uint256(keccak256("safe owner"));
         Wallet1271 w = new Wallet1271(vm.addr(ownerPk));
-        vm.prank(admin); registry.approveSigner(address(w), "A Firm", "ZZ", "FIRM-1");
+        vm.prank(admin); registry.approveSigner(address(w), SignoffRegistry.SignerKind.LegalPractitioner, "A Firm", "ZZ", "FIRM-1");
         uint256 id = _tapeOut(v);
         SignoffRegistry.Signoff memory s = _signoff(id, v);
         { bytes memory sg = _sign(s, uint256(keccak256("not the owner"))); vm.expectRevert(SignoffRegistry.BadSignature.selector); registry.registerRule(s, address(w), sg, gasCap); }
@@ -326,5 +326,49 @@ contract RegistryTest is Base {
     function test_unknownRuleViews() public view {
         assertEq(uint8(registry.saleStatus(keccak256("nope"))), uint8(SignoffRegistry.SaleStatus.UnknownRule));
         assertFalse(registry.exists(keccak256("nope")));
+    }
+
+    // ------------------------------------------------------------ signer kinds: a publisher is not a lawyer
+    function test_signerKind_practitionerNeedsJurisdictionAndEnrolment_publisherMustHaveNone() public {
+        address s = makeAddr("kind signer");
+        vm.startPrank(admin);
+        vm.expectRevert(SignoffRegistry.PractitionerNeedsEnrolment.selector); registry.approveSigner(s, SignoffRegistry.SignerKind.LegalPractitioner, "A Name", "", "");
+        vm.expectRevert(SignoffRegistry.PractitionerNeedsEnrolment.selector); registry.approveSigner(s, SignoffRegistry.SignerKind.LegalPractitioner, "A Name", "NG", "");
+        vm.expectRevert(SignoffRegistry.PractitionerNeedsEnrolment.selector); registry.approveSigner(s, SignoffRegistry.SignerKind.LegalPractitioner, "A Name", "", "SCN-1");
+        // a publisher cannot be given a bar number or a jurisdiction: that would dress a non-lawyer as one
+        vm.expectRevert(SignoffRegistry.PublisherIsNotEnrolled.selector); registry.approveSigner(s, SignoffRegistry.SignerKind.Publisher, "A Name", "NG", "");
+        vm.expectRevert(SignoffRegistry.PublisherIsNotEnrolled.selector); registry.approveSigner(s, SignoffRegistry.SignerKind.Publisher, "A Name", "", "SCN-1");
+        registry.approveSigner(s, SignoffRegistry.SignerKind.Publisher, "A Publisher", "", "");
+        vm.stopPrank();
+        SignoffRegistry.Identity memory id = registry.identityOf(s);
+        assertEq(uint8(id.kind), uint8(SignoffRegistry.SignerKind.Publisher));
+        assertEq(id.enrolment, ""); assertEq(id.jurisdiction, "");
+    }
+
+    function test_signerKind_isFixedPerRuleAndReachesTheConsumerInterface() public {
+        uint256 pubPk = uint256(keccak256("a publisher")); address pub = vm.addr(pubPk);
+        vm.prank(admin); registry.approveSigner(pub, SignoffRegistry.SignerKind.Publisher, "A Publisher", "", "");
+        uint256 id = _tapeOut(v);
+        bytes32 rid = _register(id, v, pubPk, gasCap);
+        assertEq(uint8(registry.getRule(rid).signerKind), 1);
+        assertEq(uint8(registry.getRule(ruleId).signerKind), 0, "the lawyer's rule is a practitioner's");
+        // the kind comes back from the consumer interface on a certificate of each rule
+        vm.prank(tapeOwner); circuits.transferFrom(tapeOwner, lawyer, id);
+        vm.prank(lawyer); desk.setPrice(rid, uint128(PRICE));
+        uint256 i = _firstOfKind("plain");
+        vm.startPrank(issuer);
+        uint256 cPub = desk.issue{value: PRICE}(rid, uint32(v.inputs[i]), uint32(v.masks[i]), 0, bytes32(0), PRICE);
+        uint256 cLaw = desk.issue{value: PRICE}(ruleId, uint32(v.inputs[i]), uint32(v.masks[i]), 0, bytes32(0), PRICE);
+        vm.stopPrank();
+        (bool ok1,,,,,,, uint8 k1) = desk.check(cPub, rid); assertTrue(ok1); assertEq(k1, 1);
+        (bool ok2,,,,,,, uint8 k2) = desk.check(cLaw, ruleId); assertTrue(ok2); assertEq(k2, 0);
+        (,,,,, uint8 k3) = desk.certificate(cPub); assertEq(k3, 1);
+        // re-approving the same wallet later as a practitioner does not rewrite the rule's kind
+        vm.startPrank(admin);
+        registry.revokeSigner(pub);
+        registry.approveSigner(pub, SignoffRegistry.SignerKind.LegalPractitioner, "Now Enrolled", "NG", "SCN-9");
+        vm.stopPrank();
+        assertEq(uint8(registry.getRule(rid).signerKind), 1, "a rule signed as a publisher stays a publisher's");
+        (,,,,,,, uint8 k4) = desk.check(cPub, rid); assertEq(k4, 1);
     }
 }

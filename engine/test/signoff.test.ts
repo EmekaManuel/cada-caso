@@ -60,3 +60,12 @@ test('the plain-language summary leads with words and carries the facts the lawy
   assert.ok(!/outcomeBits|factWidths|0x0202/.test(text));
   assert.equal((text.match(/0x[0-9a-f]{20,}/g) ?? []).length, 1);
 });
+
+test('a publisher is told they are publishing, not certifying', () => {
+  const doc = { title: 'T', jurisdiction: 'Nigeria', jurisdictionCode: 'NG', table: { cases: 512 }, rows: new Array(8), wordings: new Array(1) };
+  const text = plainSummary(doc, M, '0x' + '33'.repeat(32), 196, 'publisher').join('\n');
+  assert.match(text, /PUBLISH THIS RULE \(NOT AS A LAWYER\)/);
+  assert.match(text, /Not certified by a lawyer/);
+  assert.doesNotMatch(text, /correctly applies the law/);
+  assert.match(plainSummary(doc, M, '0x' + '33'.repeat(32), 196).join('\n'), /correctly applies the law/);
+});

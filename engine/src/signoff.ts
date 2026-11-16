@@ -68,9 +68,13 @@ const dateOf = (t: number | string | bigint) => new Date(Number(t) * 1000).toISO
  * public page also shows, never from the raw hex, so what is read is what is signed. Nobody should approve a screen of hex.
  */
 export function plainSummary(doc: { title: string; jurisdiction: string; jurisdictionCode: string; table: { cases: number }; rows: unknown[]; wordings: unknown[] },
-  m: SignoffMessage, ruleHash: string, chainId: number): string[] {
+  m: SignoffMessage, ruleHash: string, chainId: number, as: 'practitioner' | 'publisher' = 'practitioner'): string[] {
+  const stand = as === 'publisher'
+    ? ['  You are PUBLISHING this rule. You are not certifying it as a lawyer. It will be shown everywhere as', '  "Published by <your name>. Not certified by a lawyer." Nothing may call it certified.',
+       '  Your signature is public and permanent. You can replace the rule later; you cannot withdraw the signature.']
+    : ['  By signing you state that this rule correctly applies the law above, as it stands on the date shown, to every answer combination', '  it covers. Your signature is public and permanent. You can replace the rule later; you cannot withdraw the signature.'];
   return [
-    'YOU ARE ABOUT TO SIGN OFF THIS RULE',
+    as === 'publisher' ? 'YOU ARE ABOUT TO PUBLISH THIS RULE (NOT AS A LAWYER)' : 'YOU ARE ABOUT TO SIGN OFF THIS RULE',
     '',
     `  Rule:            ${doc.title}`,
     `  Law / place:     ${doc.jurisdiction} (${doc.jurisdictionCode})`,
@@ -79,8 +83,7 @@ export function plainSummary(doc: { title: string; jurisdiction: string; jurisdi
     `  Decision rows:   ${doc.rows.length}, in ${doc.wordings.length} wording${doc.wordings.length === 1 ? '' : 's'}`,
     `  Document hash:   ${ruleHash}`,
     '',
-    '  By signing you state that this rule correctly applies the law above, as it stands on the date shown, to every answer combination',
-    '  it covers. Your signature is public and permanent. You can replace the rule later; you cannot withdraw the signature.',
+    ...stand,
     `  The document hash is a fingerprint of the full rule text. Anyone can check it against the published document.`,
     `  This signature works only for chain ${chainId} and the one registry named below. It cannot be reused elsewhere.`,
   ];

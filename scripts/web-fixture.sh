@@ -29,12 +29,24 @@ NL=$(node -e "process.stdout.write(require('./$B/compiled.json').netlist)"); NI=
 CID=$(snd $TAPER $CIRC "tapeout(bytes,uint32,uint32)" $NL $NI $NO --value $TFEE | node spike/rcpt.mjs tapedout $TOPIC)
 REG=$(forge create src/SignoffRegistry.sol:SignoffRegistry --root contracts --rpc-url $RPC --unlocked --from $TREAS --broadcast --json --constructor-args $ADMIN $F 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)['deployedTo'])")
 DESK=$(forge create src/CertificateDesk.sol:CertificateDesk --root contracts --rpc-url $RPC --unlocked --from $TREAS --broadcast --json --constructor-args $REG $TREAS 1000 1000000000000000 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)['deployedTo'])")
-snd $ADMIN $REG "approveSigner(address,string,string,string)" $LAWYER "Test Lawyer (fork only)" "ZZ" "TEST-0001" >/dev/null
+snd $ADMIN $REG "approveSigner(address,uint8,string,string,string)" $LAWYER 0 "Test Lawyer (fork only)" "ZZ" "TEST-0001" >/dev/null
+PUB_PK=$(cast keccak "rule-certificates web publisher"); PUB=$(cast wallet address --private-key $PUB_PK)
+cast rpc anvil_setBalance $PUB 0x56BC75E2D63100000 --rpc-url $RPC >/dev/null
+snd $ADMIN $REG "approveSigner(address,uint8,string,string,string)" $PUB 1 "Test Publisher (fork only)" "" "" >/dev/null
 EFF=$(date +%s)
-node engine/signoff-cli.ts sign --compiled $B/compiled.json --doc $B/certified-document.json --circuit $CID --processor $CIRC --registry $REG --rpc $RPC --effective $EFF --test-only --yes -- --private-key $LAWYER_PK > /tmp/web-sign.out
+node engine/signoff-cli.ts sign --compiled $B/compiled.json --doc $B/certified-document.json --circuit $CID --processor $CIRC --registry $REG --rpc $RPC --effective $EFF --as practitioner --test-only --yes -- --private-key $LAWYER_PK > /tmp/web-sign.out
 SIG=$(grep -m1 '^signature' /tmp/web-sign.out | cut -d' ' -f2); TUPLE=$(grep -m1 '^registerRule tuple' /tmp/web-sign.out | cut -d' ' -f3-); CAP=$(grep -m1 '^registerRule gasCap' /tmp/web-sign.out | cut -d' ' -f3)
 snd $TREAS $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,bytes),address,bytes,uint32)' "$TUPLE" $LAWYER $SIG $CAP >/dev/null
 RULEID=$(v $REG 'ruleIdAt(uint256)(bytes32)' 0)
+# a second rule, signed by a PUBLISHER (not a lawyer): the NDPC draft, fork only
+B2=build/ndpc-registration-nigeria
+NL2=$(node -e "process.stdout.write(require('./$B2/compiled.json').netlist)"); NI2=$(node -e "process.stdout.write(String(require('./$B2/compiled.json').nIn))"); NO2=$(node -e "process.stdout.write(String(require('./$B2/compiled.json').nOut))")
+CID2=$(snd $TAPER $CIRC "tapeout(bytes,uint32,uint32)" $NL2 $NI2 $NO2 --value $TFEE | node spike/rcpt.mjs tapedout $TOPIC)
+node engine/signoff-cli.ts sign --compiled $B2/compiled.json --doc $B2/certified-document.json --circuit $CID2 --processor $CIRC --registry $REG --rpc $RPC --effective $EFF --as publisher --test-only --yes -- --private-key $PUB_PK > /tmp/web-sign2.out
+SIG2=$(grep -m1 '^signature' /tmp/web-sign2.out | cut -d' ' -f2); TUPLE2=$(grep -m1 '^registerRule tuple' /tmp/web-sign2.out | cut -d' ' -f3-); CAP2=$(grep -m1 '^registerRule gasCap' /tmp/web-sign2.out | cut -d' ' -f3)
+snd $TREAS $REG 'registerRule((address,uint256,bytes32,bytes32,uint64,uint8,bytes),address,bytes,uint32)' "$TUPLE2" $PUB $SIG2 $CAP2 >/dev/null
+RULEID2=$(v $REG 'ruleIdAt(uint256)(bytes32)' 1)
+snd $TAPER $DESK "setPrice(bytes32,uint128)" $RULEID2 10000000000000000 >/dev/null   # 0.01 OKB
 snd $TAPER $DESK "setPrice(bytes32,uint128)" $RULEID 20000000000000000 >/dev/null   # 0.02 OKB
 HASH=$(node -e "const {ruleHash}=require('./$B/compiled.json');process.stdout.write(ruleHash)" 2>/dev/null || true)
 mkdir -p web/dist/docs
@@ -42,6 +54,7 @@ node -e "
 const fs=require('fs');const m=JSON.parse(fs.readFileSync('$B/compiled.json','utf8'));
 const doc=fs.readFileSync('$B/certified-document.json','utf8').trim();
 fs.writeFileSync('web/dist/docs/'+m.ruleHash.toLowerCase()+'.json',doc);
+const m2=JSON.parse(fs.readFileSync('$B2/compiled.json','utf8'));fs.writeFileSync('web/dist/docs/'+m2.ruleHash.toLowerCase()+'.json',fs.readFileSync('$B2/certified-document.json','utf8').trim());
 fs.writeFileSync('web/dist/config.json',JSON.stringify({chainId:196,chainName:'X Layer (LOCAL FORK, test only)',rpcs:['$RPC'],registry:'$REG',desk:'$DESK',docsBase:'docs',working:'Test deployment on a local fork. Nothing here is real.'},null,2));
 "
 echo "fork up on $RPC; registry $REG; desk $DESK; rule $RULEID; circuit $CIRC #$CID; lawyer $LAWYER"

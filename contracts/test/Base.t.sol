@@ -66,7 +66,7 @@ abstract contract Base is Test {
         registry = new SignoffRegistry(admin, ITapeFactory(FACTORY));
         desk = new CertificateDesk(registry, treasury, BPS, MIN_PRICE);
         vm.prank(admin);
-        registry.approveSigner(lawyer, "Test Lawyer", "ZZ", "TEST-0001");
+        registry.approveSigner(lawyer, SignoffRegistry.SignerKind.LegalPractitioner, "Test Lawyer", "ZZ", "TEST-0001");
 
         v = _load("library-late-fee");
         circuitId = _tapeOut(v);

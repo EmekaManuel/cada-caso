@@ -7,8 +7,11 @@ const ch = new Chain(cfg);
 ch.fetchDoc = async (h) => { try { return readFileSync(`web/dist/docs/${h.toLowerCase()}.json`, 'utf8').trim(); } catch { return null; } };
 let bad = 0; const ok = (n: string, c: boolean, d = '') => { console.log(`${c ? 'PASS' : 'FAIL'}  ${n} ${d}`); if (!c) bad++; };
 
-const ids = await ch.ruleIds(); ok('registry lists the rule', ids.length === 1, `(${ids.length})`);
+const ids = await ch.ruleIds(); ok('registry lists both rules', ids.length === 2, `(${ids.length})`);
 const r = await ch.loadRule(ids[0]!);
+const pub = await ch.loadRule(ids[1]!);
+ok('the first rule is a lawyer\'s', r.chain.signerKind === 'practitioner' && r.chain.signerEnrolment === 'TEST-0001');
+ok('the second rule is a publisher\'s, with no enrolment number', pub.chain.signerKind === 'publisher' && pub.chain.signerEnrolment === '' && !!pub.verify?.ok);
 ok('public check passes', !!r.verify?.ok, r.problem ?? '');
 ok('rule data loaded', !!r.doc && !!r.q);
 ok('priced and sellable', r.chain.saleStatus === 'Sellable' && r.chain.price === 20000000000000000n, `${r.chain.saleStatus} ${r.chain.price}`);

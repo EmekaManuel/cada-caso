@@ -6,7 +6,9 @@ Two small contracts, no upgrade path, no proxy, in `contracts/src/`. Solidity 0.
 
 Membership of a TapeOut processor proves nothing (anyone holding transistors can tape out into it), so every page and every contract check goes through this registry.
 
-**Admin (one address, two-step handover).** `approveSigner(address, name, jurisdiction, enrolment)`, `revokeSigner`, `pauseRule(ruleId, reason)`, `unpauseRule`, `proposeAdmin` / `acceptAdmin`. Nothing else. The registry holds no funds.
+**Admin (one address, two-step handover).** `approveSigner(address, kind, name, jurisdiction, enrolment)` (kind 0 = legal practitioner: jurisdiction and enrolment required; kind 1 = publisher, not a lawyer: jurisdiction and enrolment must be empty), `revokeSigner`, `pauseRule(ruleId, reason)`, `unpauseRule`, `proposeAdmin` / `acceptAdmin`. Nothing else. The registry holds no funds.
+
+**Signer kinds.** A rule stores its signer's kind when it is registered (`Rule.signerKind`), so re-approving a wallet later as something else never rewrites an old rule. `ICertificateDesk.check` now also returns `signerKind` (0 practitioner, 1 publisher) as its last value, and so does `certificate()`. **A consumer that needs lawyer certification must require 0.**
 
 **Approved signers** carry the lawyer's public professional identity and a history of approval periods, so "was approved at that time" is answerable (`isApprovedAt`).
 

@@ -189,22 +189,22 @@ contract CertificateDesk is ICertificateDesk, ReentrancyGuard {
     function check(uint256 certId, bytes32 ruleId)
         external
         view
-        returns (bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved)
+        returns (bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved, uint8 signerKind)
     {
         Certificate storage c = _certs[certId];
-        if (c.issuedAt == 0 || c.ruleId != ruleId) return (false, 0, 0, 0, address(0), false, false);
-        (uint8 ob, bool sup, bool appr) = registry.checkInfo(ruleId);
+        if (c.issuedAt == 0 || c.ruleId != ruleId) return (false, 0, 0, 0, address(0), false, false, 0);
+        (uint8 ob, bool sup, bool appr, SignoffRegistry.SignerKind kind) = registry.checkInfo(ruleId);
         uint32 omask = uint32((uint256(1) << ob) - 1);
-        return (true, c.result & omask, c.result >> ob, c.issuedAt, c.issuer, sup, appr);
+        return (true, c.result & omask, c.result >> ob, c.issuedAt, c.issuer, sup, appr, uint8(kind));
     }
 
     /// @notice The full record of a certificate, with its outcome and reason split out.
-    function certificate(uint256 certId) external view returns (Certificate memory c, uint32 outcome, uint32 reason, bool ruleSuperseded, bool signerApproved) {
+    function certificate(uint256 certId) external view returns (Certificate memory c, uint32 outcome, uint32 reason, bool ruleSuperseded, bool signerApproved, uint8 signerKind) {
         c = _certs[certId];
-        if (c.issuedAt == 0) return (c, 0, 0, false, false);
-        (uint8 ob, bool sup, bool appr) = registry.checkInfo(c.ruleId);
+        if (c.issuedAt == 0) return (c, 0, 0, false, false, 0);
+        (uint8 ob, bool sup, bool appr, SignoffRegistry.SignerKind kind) = registry.checkInfo(c.ruleId);
         uint32 omask = uint32((uint256(1) << ob) - 1);
-        return (c, c.result & omask, c.result >> ob, sup, appr);
+        return (c, c.result & omask, c.result >> ob, sup, appr, uint8(kind));
     }
 
     function certCountOfRule(bytes32 ruleId) external view returns (uint256) { return _byRule[ruleId].length; }

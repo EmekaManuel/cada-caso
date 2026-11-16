@@ -5,6 +5,7 @@
 //                                      --registry 0x.. --effective <unix seconds> --rpc URL --out typed.json [--test-only]
 //        Runs the same check against the chain, measures the gas cap, writes EIP-712 typed data. Refuses otherwise.
 //   node engine/signoff-cli.ts sign    (same options) -- <extra args for cast wallet sign, e.g. --account NAME>
+//        Needs --as practitioner|publisher, matching how the admin approved the signing wallet.
 //        Shows a plain-language summary of what is being signed, then asks for the word SIGN. --yes skips the question (tests only).
 //        Prepares, then asks Foundry's `cast` to sign. No signature is produced unless every check passes.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -54,6 +55,7 @@ if (testOnly) {
   if (chainId === 196 && !/anvil/i.test(client)) fail('--test-only is not allowed against the real X Layer chain, only against a local fork');
 }
 const why = signableOrReason(manifest, testOnly); if (why) fail(why);
+const signerAs = opt('--as'); if (signerAs !== 'practitioner' && signerAs !== 'publisher') fail('say who is signing: --as practitioner (a lawyer certifying the rule) or --as publisher (not a lawyer; the rule will read "Not certified by a lawyer"). It must match how the admin approved this wallet.');
 
 // 2. the same check the public page runs, against the netlist read back from the chain, with the hash the lawyer is about to sign
 const r = verifyRule({ certifiedJson, netlistHex: netlist, nInChain: info.nIn, nOutChain: info.nOut, signedRuleHash: manifest.ruleHash });
@@ -75,7 +77,7 @@ if (onchain.status === 0 && onchain.stdout.trim().toLowerCase() !== local.toLowe
 console.log(onchain.status === 0 ? 'PASS  the digest equals the registry contract\'s own' : 'NOTE  could not ask the registry for its digest (is `cast` installed and the registry deployed?)');
 
 const doc = JSON.parse(certifiedJson);
-console.log('\n' + plainSummary(doc, message, chainId, manifest.ruleHash).join('\n'));
+console.log('\n' + plainSummary(doc, message, chainId, manifest.ruleHash, signerAs).join('\n'));
 console.log(`  Registry:        ${registry}`);
 console.log(`\n--- technical details, for the record (you do not need to read these) ---`);
 console.log(`chain ${chainId}, registry ${registry}\ncircuit ${processor} #${circuit} (${info.gateCount} gates)\nmeasured eval gas (highest of 8 inputs) ${measured}; suggested gas cap for registration ${gasCap} (NOT signed; the registry checks it and the signer or circuit owner may raise it later)\nrule hash ${manifest.ruleHash}\ndigest ${local}`);
@@ -93,7 +95,7 @@ async function askLine(): Promise<string> {
 }
 if (!args.includes('--yes')) {
   // the summary above is what the lawyer is agreeing to; ask in words, not hex
-  process.stdout.write('\nType SIGN to sign this rule off, or anything else to stop: ');
+  process.stdout.write('\nType SIGN to continue, or anything else to stop: ');
   const answer = await askLine();
   if (answer !== 'SIGN') fail('not confirmed, so nothing was signed.');
 }

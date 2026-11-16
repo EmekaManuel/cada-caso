@@ -15,9 +15,11 @@ interface ICertificateDesk {
     /// @return issuedAt       unix time of issue
     /// @return issuer         the wallet that issued it
     /// @return superseded     true if the rule has been superseded (in force from its effective date) since: the law has moved on
-    /// @return signerApproved true if the certifying lawyer is still an approved signer today
+    /// @return signerApproved true if the signer is still an approved signer today
+    /// @return signerKind     0 = a legal practitioner signed the rule off; 1 = a PUBLISHER did, who is not a lawyer. A consumer that needs
+    ///                        lawyer certification MUST require 0: a publisher-signed rule is not certified by a lawyer
     function check(uint256 certId, bytes32 ruleId)
         external
         view
-        returns (bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved);
+        returns (bool exists, uint32 outcome, uint32 reason, uint64 issuedAt, address issuer, bool superseded, bool signerApproved, uint8 signerKind);
 }

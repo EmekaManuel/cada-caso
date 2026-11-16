@@ -8,7 +8,8 @@ export type Outcome = { id: string; label: string; summary?: string };
 export type Reason = { id: string; label: string; explanation?: string };
 export type Row = { id: string; when: string; ast: Ast; outcome: string; reason: string; basis: string; note?: string };
 export type Question = { fact: string; text: string; help?: string; answers: { value: string; text: string }[] };
-export type Wording = { id: string; title: string; audience: string; intro?: string; questions: Question[] };
+/** `outcomeText` lets a wording say an outcome in its own words (the receiving and the serving side need different sentences). It is part of the rule hash. */
+export type Wording = { id: string; title: string; audience: string; intro?: string; questions: Question[]; outcomeText?: Record<string, string> };
 export type OpenPoint = { id: string; text: string; affects: string[] };
 export type Status = 'fixture' | 'placeholder' | 'draft' | 'final';
 export type Rule = {
@@ -156,7 +157,7 @@ export function parseRule(text: string): { rule: Rule; issues: Issue[] } {
   wl.forEach((raw, n) => {
     const w = `wordings[${n}]`;
     if (!isObj(raw)) return err(w, 'must be a mapping');
-    known(raw, ['id', 'title', 'audience', 'intro', 'questions'], w);
+    known(raw, ['id', 'title', 'audience', 'intro', 'questions', 'outcome_text'], w);
     const wid = str(raw, 'id', w); const title = str(raw, 'title', w); const audience = str(raw, 'audience', w);
     if (wid && !ID.test(wid)) err(w, `id "${wid}" must be lowercase letters, digits, underscores`);
     if (wIds.has(wid)) err(w, `duplicate wording id "${wid}"`);
@@ -185,7 +186,19 @@ export function parseRule(text: string): { rule: Rule; issues: Issue[] } {
       questions.push({ fact: fid, text, ...(q.help ? { help: str(q, 'help', qw, false) } : {}), answers });
     });
     for (const f of facts) if (!asked.has(f.id)) err(w + `(${wid})`, `this wording never asks fact "${f.id}": every wording must cover the same inputs`);
-    wordings.push({ id: wid, title, audience, ...(raw.intro ? { intro: str(raw, 'intro', w, false) } : {}), questions });
+    let outcomeText: Record<string, string> | undefined;
+    if (raw.outcome_text !== undefined) {
+      if (!isObj(raw.outcome_text)) err(w, '"outcome_text" must map an outcome id to the sentence this wording shows for it');
+      else {
+        outcomeText = {};
+        for (const [oid, t] of Object.entries(raw.outcome_text)) {
+          if (!outcomes.some((o) => o.id === oid)) err(w, `outcome_text names "${oid}", which is not an outcome`);
+          else if (typeof t !== 'string' || !nfc(t)) err(w, `outcome_text for "${oid}" must be non-empty text`);
+          else outcomeText[oid] = nfc(t);
+        }
+      }
+    }
+    wordings.push({ id: wid, title, audience, ...(raw.intro ? { intro: str(raw, 'intro', w, false) } : {}), questions, ...(outcomeText && Object.keys(outcomeText).length ? { outcomeText } : {}) });
   });
 
   // ---- open points, sources

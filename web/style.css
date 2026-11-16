@@ -18,3 +18,6 @@ code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:b
 dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}dt{color:var(--mute)}dd{margin:0;word-break:break-word}
 input[type=text]{font:inherit;padding:8px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 progress{width:100%}
+.signer{font-size:1.05em;margin:.2em 0 .6em}
+select,input[type=date]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+details{margin:.4em 0}summary{cursor:pointer}

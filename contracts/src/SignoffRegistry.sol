@@ -21,7 +21,10 @@ import {EvalCall} from "./EvalCall.sol";
 /// chain" rule is about users and their clients, not about the certifying lawyer.
 contract SignoffRegistry is EIP712 {
     // ---------------------------------------------------------------- types
-    struct Identity { string name; string jurisdiction; string enrolment; }
+    /// @dev What kind of signer this is. A publisher is NOT a lawyer, and nothing in the product may call a publisher-signed rule
+    /// certified. A legal practitioner has a name, a jurisdiction and an enrolment number; a publisher has a name only.
+    enum SignerKind { LegalPractitioner, Publisher }
+    struct Identity { string name; string jurisdiction; string enrolment; SignerKind kind; }
     /// @dev Approved from `from` (inclusive) until `to` (exclusive); to == 0 means still approved.
     struct Period { uint64 from; uint64 to; Identity identity; }
 
@@ -53,6 +56,7 @@ contract SignoffRegistry is EIP712 {
         bytes32 successor;          // optional pointer to the successor rule, 0 = none
         bool paused;
         string pauseReason;
+        SignerKind signerKind;      // the signer's kind when the rule was registered; fixed for the rule's life
     }
 
     /// @dev Why a rule cannot be sold, for the desk and for pages.
@@ -96,7 +100,7 @@ contract SignoffRegistry is EIP712 {
     // ---------------------------------------------------------------- events and errors
     event AdminProposed(address indexed current, address indexed proposed);
     event AdminChanged(address indexed previous, address indexed current);
-    event SignerApproved(address indexed signer, string name, string jurisdiction, string enrolment);
+    event SignerApproved(address indexed signer, SignerKind kind, string name, string jurisdiction, string enrolment);
     event SignerRevoked(address indexed signer);
     event RuleRegistered(bytes32 indexed ruleId, address indexed processor, uint256 indexed circuitId, address signer, bytes32 ruleHash, bytes32 jurisdiction, uint64 effectiveDate, uint32 gasCap);
     event RuleSuperseded(bytes32 indexed ruleId, uint64 effectiveDate, bytes32 successor, address by);
@@ -110,6 +114,8 @@ contract SignoffRegistry is EIP712 {
     error AlreadyApproved();
     error NotApproved();
     error TextTooLong();
+    error PractitionerNeedsEnrolment();   // a legal practitioner must give a jurisdiction and an enrolment number
+    error PublisherIsNotEnrolled();       // a publisher must not carry a jurisdiction or enrolment number: it is not a lawyer
     error SignerNotApproved();
     error BadSignature();
     error RuleExists();
@@ -153,15 +159,17 @@ contract SignoffRegistry is EIP712 {
         pendingAdmin = address(0);
     }
 
-    function approveSigner(address signer, string calldata name, string calldata jurisdiction, string calldata enrolment) external onlyAdmin {
+    function approveSigner(address signer, SignerKind kind, string calldata name, string calldata jurisdiction, string calldata enrolment) external onlyAdmin {
         if (signer == address(0)) revert ZeroAddress();
         if (isApproved(signer)) revert AlreadyApproved();
         if (bytes(name).length == 0 || bytes(name).length > MAX_TEXT || bytes(jurisdiction).length > MAX_TEXT || bytes(enrolment).length > MAX_TEXT) revert TextTooLong();
+        if (kind == SignerKind.LegalPractitioner) { if (bytes(jurisdiction).length == 0 || bytes(enrolment).length == 0) revert PractitionerNeedsEnrolment(); }
+        else if (bytes(jurisdiction).length != 0 || bytes(enrolment).length != 0) revert PublisherIsNotEnrolled();
         if (!_knownSigner[signer]) { _knownSigner[signer] = true; _signers.push(signer); }
         Period storage p = _periods[signer].push();
         p.from = uint64(block.timestamp);
-        p.identity = Identity(name, jurisdiction, enrolment);
-        emit SignerApproved(signer, name, jurisdiction, enrolment);
+        p.identity = Identity(name, jurisdiction, enrolment, kind);
+        emit SignerApproved(signer, kind, name, jurisdiction, enrolment);
     }
 
     function revokeSigner(address signer) external onlyAdmin {
@@ -232,6 +240,7 @@ contract SignoffRegistry is EIP712 {
         r.outcomeBits = s.outcomeBits;
         r.factWidths = s.factWidths;
         r.gasCap = gasCap;
+        r.signerKind = _periods[signer][_periods[signer].length - 1].identity.kind; // the signer is approved now, so the last period is the open one
         _ruleIds.push(ruleId);
         _emitRegistered(ruleId, s, signer, gasCap);
     }
@@ -356,9 +365,9 @@ contract SignoffRegistry is EIP712 {
     }
 
     /// @notice What a certificate consumer needs to interpret a certificate's rule today.
-    function checkInfo(bytes32 ruleId) external view returns (uint8 outcomeBits, bool superseded, bool signerApproved) {
+    function checkInfo(bytes32 ruleId) external view returns (uint8 outcomeBits, bool superseded, bool signerApproved, SignerKind signerKind) {
         Rule storage r = _rules[ruleId];
-        return (r.outcomeBits, isSuperseded(ruleId), isApproved(r.signer));
+        return (r.outcomeBits, isSuperseded(ruleId), isApproved(r.signer), r.signerKind);
     }
 
     /// @notice The current owner of the rule's circuit. Earnings and the price follow it.

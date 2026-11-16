@@ -1,6 +1,6 @@
 // The only part that needs a wallet. Everything else works without one.
 import { createWalletClient, custom, keccak256, concat, toHex, type Hex } from 'viem';
-import { deskAbi } from './abi.ts';
+import { deskAbi, registryAbi } from './abi.ts';
 import type { Config } from './model.ts';
 
 declare global { interface Window { ethereum?: any } }
@@ -37,4 +37,7 @@ export async function withdraw(cfg: Config, account: `0x${string}`, ruleId: Hex)
 }
 export async function setPrice(cfg: Config, account: `0x${string}`, ruleId: Hex, price: bigint): Promise<Hex> {
   return walletFor(cfg, account).writeContract({ address: cfg.desk, abi: deskAbi, functionName: 'setPrice', args: [ruleId, price] });
+}
+export async function supersede(cfg: Config, account: `0x${string}`, ruleId: Hex, effective: bigint, successor: Hex): Promise<Hex> {
+  return walletFor(cfg, account).writeContract({ address: cfg.registry, abi: registryAbi, functionName: 'supersede', args: [ruleId, effective, successor] });
 }
