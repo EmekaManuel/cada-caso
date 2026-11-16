@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain spike (throwaway)</title>
+<style>
+ body{font:16px/1.5 system-ui,sans-serif;max-width:34rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}
+ .tag{display:inline-block;background:#fff3cd;border:1px solid #e0c36a;padding:.1rem .5rem;border-radius:4px;font-size:.85rem}
+ label{display:block;margin:.4rem 0} #out{font-size:1.4rem;margin:1rem 0} small,code{color:#555;word-break:break-all}
+</style></head><body>
+<p class="tag">Throwaway test. Not a product, not legal content.</p>
+<h1>Does the circuit say yes?</h1>
+<p>Three yes/no facts go in. The answer is worked out by a small program stored on X Layer, not by this page. It answers yes when at least two facts are yes.</p>
+<label><input type="checkbox" id="a"> Fact A</label>
+<label><input type="checkbox" id="b"> Fact B</label>
+<label><input type="checkbox" id="c"> Fact C</label>
+<div id="out" aria-live="polite">Loading…</div>
+<small id="meta"></small>
+<script type="module">
+import { config as base } from './config.js';
+import { encodeEval, decodeBytes, packBits, unpackBits, ethCall } from './chain.js';
+const h = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const cfg = { ...base, ...(h.rpc && { rpc: h.rpc, forceRpc: true }), ...(h.circuit && { circuit: h.circuit }), ...(h.id && { id: Number(h.id) }) };
+const out = document.getElementById('out'), meta = document.getElementById('meta');
+async function run() {
+  if (!cfg.circuit) { out.textContent = 'Not configured: no circuit address yet.'; return; }
+  const bits = ['a', 'b', 'c'].map((k) => document.getElementById(k).checked ? 1 : 0);
+  try {
+    const t0 = performance.now();
+    const { result, via } = await ethCall(cfg, cfg.circuit, encodeEval(cfg.id, packBits(bits)));
+    const yes = unpackBits(decodeBytes(result), 1)[0];
+    out.textContent = yes ? 'Yes' : 'No';
+    meta.textContent = `Read through ${via} in ${Math.round(performance.now() - t0)} ms. Circuit ${cfg.circuit} #${cfg.id}, raw answer 0x${decodeBytes(result)}.`;
+  } catch (e) { out.textContent = 'Could not read the chain.'; meta.textContent = String(e.message || e); }
+}
+document.querySelectorAll('input').forEach((i) => i.addEventListener('change', run));
+run();
+</script></body></html>
