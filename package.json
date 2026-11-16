@@ -1,5 +1,5 @@
 {
-  "name": "rulecert",
+  "name": "cada-caso",
   "private": true,
   "type": "module",
   "description": "Cada Caso: rule engine, contracts and web app",
@@ -13,8 +13,10 @@
     "test:contracts": "cd contracts && forge test",
     "test:e2e": "bash scripts/fork-e2e.sh",
     "web:build": "node web/build.mjs",
+    "audit:licenses": "node scripts/license-audit.mjs",
     "web:fixture": "bash scripts/web-fixture.sh",
     "test:web": "node web/test-model.ts && node web/test-ui.mjs",
+    "test:web:local": "bash scripts/web-fixture.sh && node web/test-model.ts && node web/test-ui.mjs --tamper && node web/test-ui.mjs --no-wallet && node web/test-ui.mjs",
     "web:deweb-fork": "bash scripts/deweb-fork.sh",
     "web:test-mirror": "node web/test-mirror.mjs",
     "proposal:fork": "bash scripts/processor-fork.sh"

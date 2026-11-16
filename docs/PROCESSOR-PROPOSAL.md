@@ -1,4 +1,4 @@
-# The real processor (owner's decision, 2026-11-16; name and story pending)
+# The real processor (owner's decision, 2026-11-16; name and story approved)
 
 Nothing here is sent. Every number was measured on a fork of live X Layer by `bash scripts/processor-sequence-fork.sh` (the whole launch sequence) and `bash scripts/processor-fork.sh` (one creation and mint, and the three facts). **PERMANENT** means there is no setter after `createCPU`.
 
@@ -6,17 +6,18 @@ Nothing here is sent. Every number was measured on a fork of live X Layer by `ba
 
 | | Value | |
 |---|---|---|
-| Name | **Every Case** | **PERMANENT. Still open:** the app is now called Cada Caso. See "Decision needed" below. |
-| Symbol | **CASE** | **PERMANENT**, stands unless the owner says otherwise before signing |
+| Name | **Cada Caso** | **PERMANENT**, approved by the owner. |
+| Symbol | **CASO** | **PERMANENT**, approved by the owner. |
 | Supply cap | **2,000,000**, one cap shared by NAND and LATCH | **PERMANENT** |
 | Mint price | **0.005 BEM** (500,000 base units) per transistor | **PERMANENT** |
 | Creator (receives all mint proceeds) | the wallet that signs `createCPU`: the deployer | **PERMANENT** |
 | Story | the owner's text, below | **PERMANENT** |
 
-Story (the owner's text, 297 bytes, accepted by the factory in the simulation):
-> Every Case publishes legal rules as small logic circuits. For each rule, the full table of cases is public and anyone can check it. Anyone can add a circuit to this collection, so a circuit here is a recognised rule only if the Every Case registry lists it. Check the registry, not the collection.
+Story (the owner's approved text, **318 UTF-8 bytes**, accepted by the factory on a fork):
+> Cada Caso means 'every case'. It publishes legal rules as small logic circuits. For each rule, the full table of cases is public and anyone can check it. Anyone can add a circuit to this collection, so a circuit here is a recognised rule only if the Cada Caso registry lists it. Check the registry, not the collection.
 
-I see no problem with its content: it is accurate (the registry is keyed by processor and circuit, and membership of the collection proves nothing, which the contracts and the tests already assume). **The one problem is the name inside it**: it says "Every Case" twice, and the app is now "Cada Caso".
+The exact story was accepted on a fork and read back byte for byte from the **transistors contract, storage slot 10**. The factory also accepted probe stories of 1,000, 5,000, 20,000 and 100,000 bytes; this does not establish an unlimited length. The exact story creation used **933,122 gas**. The rehearsal now exits with failure if the stored bytes differ or cannot be found. No mainnet transaction has been proposed or signed by this work.
+
 
 ## A larger cap costs nothing extra (confirmed)
 
@@ -51,6 +52,10 @@ Measured on the fork, in that order: the deployer's BEM balance never fell below
 2. **Minting cannot be restricted, and nothing can change after creation**: none of 14 restriction, ownership, price, cap or upgrade functions exist in the live transistor code, whose beacon has no owner. A stranger minted without permission.
 3. **NAND and LATCH share one cap** (minting 5 LATCH raised `minted()` by 5).
 
-## Decision needed
+## Current decisions and remaining deployment work
 
-**What is the processor called?** The app is "Cada Caso". The processor's name and story are permanent and public, and the story says "Every Case". Options: (a) processor "Cada Caso", story rewritten with "Cada Caso" (my suggestion, so the app, the collection and the registry share one name); (b) keep "Every Case" for the processor and story, and accept that the on-chain collection and the app have different names; (c) something else. Symbol "CASE" works for both.
+Name **Cada Caso**, symbol **CASO**, supply **2,000,000**, mint price **0.005 BEM**, and the story above are approved and live in `scripts/processor-params.env`. Both rehearsal scripts read that file. The full 318-byte story was accepted before any real transaction proposal.
+
+Accepted funding figures are about **0.8 BEM and 0.12 OKB** on the deployer. The measured low point is **0.55 BEM**, not 0.53. Balances and fees must be read again immediately before a real launch.
+
+The real processor, its circuits, Cada Caso registry, desk, site container and DeWEB publication are **not yet deployed**. **Nothing is transferred to the admin until the owner confirms that address.** Mainnet calls still need the owner's review of the exact call and current cost, and the owner's signature.

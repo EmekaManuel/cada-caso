@@ -3,13 +3,13 @@
 //   node web/test-ui.mjs
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { extname, join } from 'node:path';
 const DIST = new URL('./dist/', import.meta.url).pathname;
-const OWNER = process.env.OWNER ?? '0x' + ''; // circuit owner on the fork, set by the runner
+const OWNER = process.env.OWNER ?? '0x72882b26f801f747d38dd763c1065e69c0b3a319'; // deterministic web-taper fixture account
 const PAYER = process.env.PAYER ?? '0x52ff6f9a9e2daeb1c36b37bc7e064a7240771b94';
 const RPC = JSON.parse(readFileSync(DIST + 'config.json', 'utf8')).rpcs[0];
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const srv = createServer((q, s) => { const p = join(DIST, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[extname(p)] ?? 'text/plain' }); let body = readFileSync(p); if (process.argv.includes('--tamper') && p.includes('/docs/')) body = Buffer.from(body.toString().replace('Adult member', 'Adult memberr')); s.end(body); }).listen(0);
 const base = `http://127.0.0.1:${srv.address().port}/`;
 let bad = 0; const ok = (n, c, d = '') => { console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${d ? '  ' + d : ''}`); if (!c) bad++; };
@@ -22,6 +22,25 @@ await page.evaluateOnNewDocument(withWallet);
 const text = () => page.evaluate(() => document.getElementById('app').innerText);
 const waitText = (t, ms = 60000) => page.waitForFunction((t) => document.getElementById('app').innerText.includes(t), { timeout: ms }, t);
 const clickBtn = async (label) => { const h = await page.evaluateHandle((l) => [...document.querySelectorAll('button')].find((b) => b.innerText.includes(l)), label); if (!h.asElement()) throw new Error('no button: ' + label); await h.asElement().click(); };
+const screenshots = process.argv.includes('--screenshots');
+const shotDir = new URL('../docs/screenshots/', import.meta.url).pathname;
+if (screenshots) {
+  mkdirSync(shotDir, { recursive: true });
+  // Slow only the rendering yield so two viewport captures can observe real intermediate case counts.
+  await page.evaluateOnNewDocument(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (fn) => frame((time) => setTimeout(() => fn(time), 40));
+  });
+}
+const capture = async (name) => {
+  if (!screenshots) return;
+  for (const [device, width, height] of [['phone', 390, 844], ['desktop', 1440, 1000]]) {
+    await page.setViewport({ width, height });
+    ok(`${name} fits ${device} width`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: `${shotDir}${name}-${device}.png`, fullPage: true });
+  }
+  await page.setViewport({ width: 390, height: 844 });
+};
 
 await page.goto(base); await waitText('May this library late fee be charged?');
 { const ht = await text();
@@ -30,6 +49,9 @@ await page.goto(base); await waitText('May this library late fee be charged?');
   ok('a publisher rule reads exactly "Published by <name>. Not certified by a lawyer."', ht.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
   ok('no publisher rule is called certified anywhere on the list', !/Certified by Test Publisher/.test(ht));
   ok('the app is called Cada Caso', (await page.title()) === 'Cada Caso' && (await page.$eval('.brand', (e) => e.innerText)) === 'Cada Caso'); }
+ok('brand mark is inline and favicon is local', await page.evaluate(() => !!document.querySelector('.brand svg') && document.querySelector('link[rel="icon"]').getAttribute('href') === 'favicon.svg'));
+ok('home uses the brand headline', (await text()).includes('Legal questions with every case worked out in advance.'));
+await capture('home');
 { // the same bytes serve as the reference (on a gateway host) and as a mirror (anywhere else); only the mirror says so
   const mirrorText = () => page.$eval('#mirror', (e) => ({ hidden: e.hidden, text: e.innerText }));
   const m1 = await mirrorText();
@@ -60,12 +82,23 @@ if (process.argv.includes('--tamper')) {
   await p3.close(); }
 await page.evaluate(() => [...document.querySelectorAll('.card h2 a')].find((a) => a.innerText.includes('library late fee')).click()); await waitText('Who is asking?'); await clickBtn('Library staff'); await waitText('Question 1');
 ok('rule page: questions shown, not a wall of fields', (await text()).includes('Question 1'));
+ok('one large question and full-width answers', await page.evaluate(() => document.querySelectorAll('.question-text').length === 1 && [...document.querySelectorAll('.answer')].every(e => Math.abs(e.getBoundingClientRect().width - document.querySelector('.answers').getBoundingClientRect().width) < 1)));
+await capture('question');
 // answer the first listed answer until a result shows
 for (let i = 0; i < 20; i++) { const t = await text(); if (t.includes('Get a certificate')) break; await page.click('button.answer'); await new Promise((r) => setTimeout(r, 50)); }
 await waitText('Confirmed by the checker on X Layer');
 ok('result confirmed by the chain with no wallet', true);
+await capture('result');
+await clickBtn('Get a certificate');
 const t1 = await text(); ok('fee total shown before paying, with the split', t1.includes('0.02 OKB, all in') && t1.includes('0.018 OKB') && t1.includes('0.002 OKB'));
-await clickBtn('Verify this rule'); await waitText('Passed.');
+await capture('payment');
+await clickBtn('Check this rule yourself');
+await clickBtn('Verify this rule');
+await page.waitForFunction(() => { const grid = document.querySelector('.verify-grid'); return grid && Number(grid.getAttribute('aria-valuenow')) > 0 && Number(grid.getAttribute('aria-valuenow')) < Number(grid.getAttribute('aria-valuemax')); });
+ok('verification reports actual intermediate case counts', true);
+await capture('verify-in-progress');
+await waitText('Passed.');
+ok('verification finishes at the full case count', await page.$eval('.verify-grid', e => e.getAttribute('aria-valuenow') === e.getAttribute('aria-valuemax')));
 ok('verify button passes', true);
 const casesHref = await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.innerText.startsWith('See every case')).href);
 ok('every-case link opens in a new tab so answers are not lost', await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.innerText.startsWith('See every case')).target === '_blank'));
@@ -76,6 +109,8 @@ await p2.waitForFunction(() => document.getElementById('app').innerText.includes
   ok('every row is listed, in order, with its basis', ct.includes('R1.') && ct.includes('Basis claimed:') && ct.includes('The rows are read in order'));
   ok('totals by outcome shown', ct.includes('What the rule says, in totals') && ct.includes('The fee is waived:')); }
 await p2.close();
+await clickBtn('Back to your result');
+ok('returning from verification preserves the result and payment', (await text()).includes('Get a certificate') && (await text()).includes('0.02 OKB, all in'));
 if (withWallet) {
   await page.type('#ref', 'matter 123');
   await clickBtn('Pay 0.02 OKB'); await waitText('Certificate issued', 90000);
@@ -87,6 +122,11 @@ if (withWallet) {
   ok('certificate page re-checks itself', ct.includes('✔ Re-checked just now'));
   ok('asked and not-asked answers shown separately', ct.includes('Answered:') && ct.includes('Not asked'));
   ok('lawyer still approved today', ct.includes('is still on the approved list today'));
+  await capture('certificate');
+  await page.emulateMediaType('print');
+  ok('certificate fits a single A4 print page', await page.$eval('.certificate', e => e.getBoundingClientRect().height <= 1124 && e.scrollHeight <= 1124));
+  ok('print preserves the test-deployment label', await page.$eval('#banner', e => getComputedStyle(e).display !== 'none' && e.innerText === 'Test deployment on a local fork. Nothing here is real.'));
+  await page.emulateMediaType('screen');
   // earnings: connect as the circuit's OWNER (not the payer) and take the money
   await page.evaluate((o) => { window.__acct = o; }, OWNER);
   await page.goto(base + '#/mine'); await page.evaluate((o) => { window.__acct = o; }, OWNER);

@@ -4,7 +4,7 @@
 import { createPublicClient, http, type PublicClient } from 'viem';
 import { registryAbi, deskAbi, SALE_STATUS } from './abi.ts';
 import { readNetlist, readCircuitInfo, SEL, type Rpc } from '../../engine/src/chain.ts';
-import { verifyRule, type VerifyResult } from '../../engine/src/verify.ts';
+import { verifyRule, verifyRuleWithProgress, type VerifyResult } from '../../engine/src/verify.ts';
 import { compileNetlist, evalAll, type CompiledNetlist } from '../../engine/src/netlist.ts';
 import { layoutFromSizes, analyze, type Layout } from '../../engine/src/table.ts';
 import { parseExpr } from '../../engine/src/expr.ts';
@@ -99,12 +99,13 @@ export class Chain {
   }
 
   /** Load a rule and run the full public check. Never throws for a bad rule: it reports the problem instead. */
-  async loadRule(ruleId: `0x${string}`): Promise<LoadedRule> {
+  async loadRule(ruleId: `0x${string}`, progress?: (checked: number, total: number) => Promise<void>): Promise<LoadedRule> {
     const chain = await this.ruleOnChain(ruleId);
     const docText = await this.fetchDoc(chain.ruleHash);
     if (!docText) return { chain, docText: null, doc: null, verify: null, problem: 'The published rule document for this rule could not be loaded, so it cannot be checked or used here.' };
     const [netlistHex, info] = await Promise.all([readNetlist(this.rpc, chain.processor, chain.circuitId), readCircuitInfo(this.rpc, chain.processor, chain.circuitId)]);
-    const verify = verifyRule({ certifiedJson: docText, netlistHex, nInChain: info.nIn, nOutChain: info.nOut, signedRuleHash: chain.ruleHash });
+    const input = { certifiedJson: docText, netlistHex, nInChain: info.nIn, nOutChain: info.nOut, signedRuleHash: chain.ruleHash };
+    const verify = progress ? await verifyRuleWithProgress(input, progress) : verifyRule(input);
     if (!verify.ok) return { chain, docText, doc: null, verify, problem: 'This rule failed the public check. Do not rely on it.' };
     const doc = JSON.parse(docText) as Doc;
     const layout = layoutFromSizes(doc.facts.map((f) => f.id), doc.facts.map((f) => f.values.length), doc.outcomes.length, doc.reasons.length);

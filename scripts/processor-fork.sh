@@ -4,8 +4,8 @@
 #   usage: bash scripts/processor-fork.sh   [NAME SYMBOL SUPPLY PRICE_BASE_UNITS FIRST_MINT]
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
-NAME=${1:-Every Case}; SYMBOL=${2:-CASE}; SUPPLY=${3:-2000000}; PRICE=${4:-500000}; FIRST=${5:-84}
-STORY="Small legal rules for specific questions. Each rule is public, can be checked case by case by anyone, and is either certified by a named lawyer or clearly labelled as published by someone who is not a lawyer."
+. "$ROOT/scripts/processor-params.env"
+NAME=${1:-$NAME}; SYMBOL=${2:-$SYMBOL}; SUPPLY=${3:-$SUPPLY}; PRICE=${4:-$PRICE}; FIRST=${5:-84}
 PORT=8584; RPC=http://127.0.0.1:$PORT; F=0x1f09DAeFA827f02CBb40967cc91b259763760761; BEM_HOLDER=0x571d447f4f24688eC35Ccf07f1D6993655F6aF15
 POOL=0x2CcF8aa17F5DF9Fb5D51C9de12135a913fF29f7A
 fresh(){ echo "0x$(cast keccak "$1" | cut -c27-66)"; }

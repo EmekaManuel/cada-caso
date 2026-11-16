@@ -5,7 +5,7 @@ import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compileRule } from '../src/compile.ts';
-import { verifyRule } from '../src/verify.ts';
+import { verifyRule, verifyRuleWithProgress } from '../src/verify.ts';
 import { compileNetlist, hexToBytes, bytesToHex, encodeNand } from '../src/netlist.ts';
 import { tableDigestOfNetlist } from '../src/digest.ts';
 import { keccakHex } from '../src/hash.ts';
@@ -29,6 +29,26 @@ test('verify: a rule passes against its own chain data, from the netlist and pub
   assert.ok(r.ok, JSON.stringify(r.checks.filter((x) => !x.ok)));
   assert.equal(r.circuitDigest, m.tableDigest);
   assert.ok(r.checks.length >= 7);
+});
+
+test('yielding verifier checks every input in order and agrees with the independent oracle, including tampering', async () => {
+  const { c, m } = await compiled(fixtureText());
+  const net = compileNetlist(m.netlist, m.nIn, m.nOut);
+  const bytes: number[] = [];
+  for (let x = 0; x < 2 ** m.nIn; x++) for (let b = 0; b < Math.ceil(m.nOut / 8); b++) bytes.push((net.run(x) >>> (b * 8)) & 255);
+  const counts: number[] = [];
+  const result = await verifyRuleWithProgress(input(c, m), async (checked, total) => {
+    assert.equal(total, 2 ** m.nIn);
+    if (counts.length) assert.ok(checked > counts.at(-1)!);
+    counts.push(checked);
+  });
+  assert.equal(result.circuitDigest, keccakHex(Uint8Array.from(bytes)));
+  assert.deepEqual(result, verifyRule(input(c, m)));
+  assert.equal(counts[0], 0);
+  assert.equal(counts.at(-1), 2 ** m.nIn);
+  const changed = hexToBytes(m.netlist); changed[changed.length - 4] ^= 1;
+  const tampered = { ...input(c, m), netlistHex: bytesToHex(changed) };
+  assert.deepEqual(await verifyRuleWithProgress(tampered, async () => {}), verifyRule(tampered));
 });
 
 test('verify: every kind of tampering is caught', async () => {

@@ -79,14 +79,14 @@ const LANE = [0xaaaaaaaa, 0xcccccccc, 0xf0f0f0f0, 0xff00ff00, 0xffff0000];
  * visit(base, words, count): words[j] is the output word for input base + j, for j < count. Exhaustive, never sampled.
  * 24 input bits (16.7M cases) takes about a second for a few hundred gates.
  */
-export function evalAll(c: CompiledNetlist, visit: (base: number, words: Uint32Array, count: number) => void): void {
+export function evalAll(c: CompiledNetlist, visit: (base: number, words: Uint32Array, count: number) => void, start = 0, end = 2 ** c.nIn): void {
   const { nIn, nOut, nGates, nSignals, a, b } = c;
-  const size = 2 ** nIn;
+  const size = Math.min(end, 2 ** nIn);
   const s = new Int32Array(nSignals);
   s[1] = -1;
   const out = new Uint32Array(32);
   const base0 = nSignals - nOut;
-  for (let base = 0; base < size; base += 32) {
+  for (let base = start; base < size; base += 32) {
     for (let i = 0; i < nIn; i++) s[2 + i] = i < 5 ? LANE[i]! : ((base >>> i) & 1 ? -1 : 0);
     for (let g = 0; g < nGates; g++) s[2 + nIn + g] = ~(s[a[g]!]! & s[b[g]!]!);
     const count = Math.min(32, size - base);

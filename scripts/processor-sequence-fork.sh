@@ -5,8 +5,8 @@
 #   usage: bash scripts/processor-sequence-fork.sh [NAME] [SYMBOL] [SUPPLY] [PRICE_BASE_UNITS]
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
-NAME=${1:-Every Case}; SYMBOL=${2:-CASE}; SUPPLY=${3:-2000000}; PRICE=${4:-500000}
-STORY="${STORY:-Every Case publishes legal rules as small logic circuits. For each rule, the full table of cases is public and anyone can check it. Anyone can add a circuit to this collection, so a circuit here is a recognised rule only if the Every Case registry lists it. Check the registry, not the collection.}"
+. "$ROOT/scripts/processor-params.env"
+NAME=${1:-$NAME}; SYMBOL=${2:-$SYMBOL}; SUPPLY=${3:-$SUPPLY}; PRICE=${4:-$PRICE}
 PORT=8585; RPC=http://127.0.0.1:$PORT; F=0x1f09DAeFA827f02CBb40967cc91b259763760761; BEM_HOLDER=0x571d447f4f24688eC35Ccf07f1D6993655F6aF15
 fresh(){ echo "0x$(cast keccak "$1" | cut -c27-66)"; }
 DEP=$(fresh seq-deployer)
@@ -35,6 +35,12 @@ for S in 1000000 2000000 100000000; do
   G=$(snd $DEP $F "createCPU(string,string,string,uint256,uint256)" "probe" "PRB" "probe" $S $PRICE | gasof)
   echo "   supply $S: createCPU gas $G, BEM paid $(bem $DFEE)"
 done
+echo "== does the factory accept the story? exact text ($(printf %s "$STORY" | wc -c | tr -d ' ') bytes), then probes of other lengths on throwaway processors"
+for L in exact 1000 5000 20000 100000; do
+  if [ $L = exact ]; then ST="$STORY"; else ST=$(python3 -c "print(('x'*$L))"); fi
+  snd $DEP $BEM "approve(address,uint256)" $F $DFEE >/dev/null
+  if OUT=$(snd $DEP $F "createCPU(string,string,string,uint256,uint256)" "probe $L" "PRB" "$ST" $SUPPLY $PRICE 2>&1); then echo "   story $L: ACCEPTED, gas $(echo "$OUT" | gasof)"; else echo "   story $L: REJECTED ($(echo "$OUT" | grep -o 'revert[^"]*' | head -1 | cut -c1-70))"; fi
+done
 echo "== the real creation: name \"$NAME\", symbol $SYMBOL, supply $SUPPLY, price $(bem $PRICE) BEM"
 COUNT=$(v $F 'cpuCount()(uint256)')
 B0=$(v $BEM 'balanceOf(address)(uint256)' $DEP)
@@ -42,6 +48,21 @@ snd $DEP $BEM "approve(address,uint256)" $F $DFEE >/dev/null
 R=$(snd $DEP $F "createCPU(string,string,string,uint256,uint256)" "$NAME" "$SYMBOL" "$STORY" $SUPPLY $PRICE)
 read CIRC TRAN <<< "$(echo "$R" | node spike/rcpt.mjs created $F)"
 PF=$(v $TRAN 'protocolFee()(uint256)')
+# the story has no public getter: it is stored in the processor's storage, so read it from there and compare byte for byte
+python3 - "$RPC" "$CIRC" "$TRAN" "$STORY" <<'PY'
+import subprocess,sys
+rpc,story=sys.argv[1],sys.argv[4].encode()
+st=lambda addr,slot: subprocess.check_output(["cast","storage",addr,slot,"--rpc-url",rpc]).decode().strip()
+kk=lambda h: subprocess.check_output(["cast","keccak",h]).decode().strip()
+for label,addr in (("circuits",sys.argv[2]),("transistors",sys.argv[3])):
+  for slot in range(0,32):
+    if len(story)>31 and int(st(addr,str(slot)),16)==2*len(story)+1:
+        base=int(kk("0x"+hex(slot)[2:].rjust(64,"0")),16); data=b"".join(bytes.fromhex(st(addr,hex(base+k))[2:]) for k in range((len(story)+31)//32))
+        matches=data[:len(story)]==story
+        print("   story read back from the %s contract's storage (slot %d): %s" % (label, slot, "IDENTICAL to the text we sent, %d bytes" % len(story) if matches else "DIFFERS")); sys.exit(0 if matches else 1)
+sys.exit("   story NOT found in storage slots 0-31 of either contract")
+PY
+echo "   name on chain: $(cast call $CIRC 'name()(string)' --rpc-url $RPC), symbol: $(cast call $CIRC 'symbol()(string)' --rpc-url $RPC)"
 echo "   processor number $COUNT; protocol fee per mint call $(bem $PF) BEM; story length $(echo -n "$STORY" | wc -c) bytes"
 TOPIC=$(cast keccak "TapedOut(uint256,address,uint32,uint32)"); TFEE=$(v $CIRC 'TAPEOUT_FEE()(uint256)')
 printf "\n%-30s %6s %14s %14s %14s %14s\n" circuit gates "balance start" "after mint" "after tapeout" "after withdraw"

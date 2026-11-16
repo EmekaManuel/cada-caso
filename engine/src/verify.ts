@@ -3,8 +3,8 @@
 // published certified document; nothing is read from a local build.
 import { keccak_256 } from '@noble/hashes/sha3';
 import { canonicalJson } from './hash.ts';
-import { compileNetlist, NetlistError } from './netlist.ts';
-import { tableDigestOfNetlist, toHex } from './digest.ts';
+import { compileNetlist, NetlistError, type CompiledNetlist } from './netlist.ts';
+import { tableDigestOfNetlist, tableDigestWithProgress, toHex } from './digest.ts';
 import { MAX_INPUT_BITS } from './table.ts';
 
 export type VerifyInput = {
@@ -16,7 +16,7 @@ export type VerifyInput = {
 export type Check = { name: string; ok: boolean; detail: string };
 export type VerifyResult = { ok: boolean; checks: Check[]; tableDigest?: string; circuitDigest?: string };
 
-export function verifyRule(i: VerifyInput): VerifyResult {
+function* verification(i: VerifyInput): Generator<CompiledNetlist, VerifyResult, string> {
   const checks: Check[] = [];
   const add = (name: string, ok: boolean, detail: string) => { checks.push({ name, ok, detail }); return ok; };
   const done = (): VerifyResult => ({ ok: checks.every((c) => c.ok), checks });
@@ -38,8 +38,18 @@ export function verifyRule(i: VerifyInput): VerifyResult {
   try { net = compileNetlist(i.netlistHex, i.nInChain, i.nOutChain); add('netlist from the chain is well-formed (NAND only)', true, `${net.nGates} gates`); }
   catch (e) { add('netlist from the chain is well-formed (NAND only)', false, e instanceof NetlistError ? e.message : String(e)); return done(); }
 
-  const circuitDigest = tableDigestOfNetlist(net);
+  const circuitDigest = yield net;
   add('document lists every input', doc.table?.cases === 2 ** nIn, `${doc.table?.cases} cases, expected ${2 ** nIn}`);
   const same = add('the on-chain circuit, run on every input, reproduces the certified table', circuitDigest === doc.table?.digest, `circuit ${circuitDigest}, certified ${doc.table?.digest}`);
   return { ok: hashOk && same && checks.every((c) => c.ok), checks, tableDigest: doc.table?.digest, circuitDigest };
+}
+
+export function verifyRule(i: VerifyInput): VerifyResult {
+  const steps = verification(i), first = steps.next();
+  return first.done ? first.value : steps.next(tableDigestOfNetlist(first.value)).value as VerifyResult;
+}
+
+export async function verifyRuleWithProgress(i: VerifyInput, progress: (checked: number, total: number) => Promise<void>): Promise<VerifyResult> {
+  const steps = verification(i), first = steps.next();
+  return first.done ? first.value : steps.next(await tableDigestWithProgress(first.value, progress)).value as VerifyResult;
 }
