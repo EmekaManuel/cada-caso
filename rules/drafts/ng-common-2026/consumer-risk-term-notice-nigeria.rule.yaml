@@ -1,0 +1,235 @@
+# AI-GENERATED DRAFT — not reviewed by a lawyer.
+# Chinese translations are display-only and have not received human review.
+format: rule/1
+id: consumer-risk-term-notice-nigeria
+status: draft
+status_note: AI-generated draft, not reviewed by a lawyer. Do not rely on it. Official FCCPA gazette and
+  linked explanatory sources inspected on 16 November 2026; current-law, amendments, case law, sector rules,
+  facts and Simplified Chinese display translation have not received human legal review. The 2026 regulations
+  were listed as exposure drafts in the inspected official library; no final version was located, which does
+  not prove that none exists.
+title: Was a risk or liability term brought to attention before commitment?
+area: Consumer protection
+jurisdiction: Nigeria (federal; narrow FCCPA consumer check)
+jurisdiction_code: NG
+description: Checks conspicuous attention and an adequate opportunity to understand listed risk, liability,
+  indemnity or factual-acknowledgement terms under s.128. Passing these notice steps does not validate a term
+  forbidden by s.129 or determine fairness or enforceability.
+sources:
+  - "Federal Competition and Consumer Protection Act 2018 (Act No. 1 of 2019), official gazette hosted by
+    FCCPC; inspected 16 November 2026: https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf;
+    operative provision: s.128; s.129 prohibition caveat; gazette pp.A68–A69."
+  - "FCCPC public consumer-rights guide (secondary explanatory summary, not substituted for gazette text);
+    inspected 16 November 2026:
+    https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/"
+  - "FCCPC regulations library, which listed the 2026 Consumer Protection Regulations as exposure drafts when
+    inspected 16 November 2026: https://fccpc.gov.ng/resources-library/regulations/"
+  - "FCCPC April 2026 exposure notice, not treated as enacted law; inspected 16 November 2026:
+    https://fccpc.gov.ng/wp-content/uploads/2026/04/FCCPC-Consumer-Protection-Exposure-Notice.pdf"
+facts:
+  - id: consumer_transaction
+    label: Nigerian consumer transaction scope
+    kind: choice
+    values:
+      - id: covered
+        label: Within the stated consumer scope
+      - id: outside
+        label: Outside the stated consumer scope
+      - id: uncertain
+        label: Scope is uncertain
+  - id: covered_term
+    label: Listed risk or liability term
+    kind: choice
+    values:
+      - id: confirmed
+        label: A listed term is present
+      - id: absent
+        label: No listed term is present
+      - id: uncertain
+        label: Term classification is uncertain
+  - id: attention_notice
+    label: Conspicuous attention to the term
+    kind: choice
+    values:
+      - id: conspicuous
+        label: Term conspicuously brought to attention
+      - id: inadequate_or_absent
+        label: Attention notice inadequate or absent
+      - id: uncertain
+        label: Conspicuous attention is uncertain
+  - id: opportunity_before_commitment
+    label: Opportunity to understand before commitment
+    kind: choice
+    values:
+      - id: adequate
+        label: Adequate opportunity before commitment or expected payment
+      - id: not_adequate
+        label: No adequate opportunity before commitment or expected payment
+      - id: uncertain
+        label: Timing or opportunity is uncertain
+outcomes:
+  - id: outside
+    label: Outside this narrow check
+    summary: The stated facts do not establish application of this check. Other laws or rights may need review.
+  - id: review
+    label: Needs review
+    summary: A material fact or legal classification is uncertain. A qualified Nigerian lawyer should review it
+      before reliance.
+  - id: not_triggered
+    label: Listed-term notice check not triggered
+    summary: No term in the listed s.128 categories is stated. This does not validate other terms or remove other
+      notice requirements.
+  - id: notice_gap
+    label: Term-attention gap identified
+    summary: The stated listed term was not conspicuously brought to the consumer’s attention as required by s.128.
+  - id: timing_gap
+    label: Pre-commitment opportunity gap identified
+    summary: The stated facts lack an adequate opportunity to understand the term before entry or expected
+      consideration under s.128.
+  - id: notice_steps_present
+    label: Notice steps stated as present
+    summary: Conspicuous attention and an adequate prior opportunity are stated. This does not determine fairness,
+      consent or enforceability, and does not validate a term prohibited by s.129.
+reasons:
+  - id: scope_outside
+    label: Transaction outside the stated scope
+  - id: scope_uncertain
+    label: Consumer scope is not established
+  - id: no_term
+    label: No listed term stated
+  - id: term_unknown
+    label: Listed-term classification is not established
+  - id: attention_missing
+    label: Conspicuous attention missing or inadequate
+  - id: attention_unknown
+    label: Conspicuous attention is not established
+  - id: opportunity_missing
+    label: Adequate prior opportunity missing
+  - id: opportunity_unknown
+    label: Adequate prior opportunity is not established
+  - id: notice_steps
+    label: Conspicuous attention and adequate prior opportunity stated
+rows:
+  - id: scope-outside
+    when: consumer_transaction = outside
+    outcome: outside
+    reason: scope_outside
+    basis: FCCPA 2018, s.2; narrow scope assumption of this draft; sector interaction under ss.104–106 not
+      determined.
+  - id: scope-uncertain
+    when: consumer_transaction = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: FCCPA 2018, s.2; draft safety classification where scope, exemption or sector interaction is unresolved.
+  - id: no-listed-term
+    when: covered_term = absent
+    outcome: not_triggered
+    reason: no_term
+    basis: "FCCPA s.128: enumerated risk/liability, risk assumption, indemnity and acknowledgement categories."
+  - id: term-uncertain
+    when: covered_term = uncertain
+    outcome: review
+    reason: term_unknown
+    basis: FCCPA s.128; draft review classification for disputed category.
+  - id: attention-gap
+    when: attention_notice = inadequate_or_absent
+    outcome: notice_gap
+    reason: attention_missing
+    basis: "FCCPA s.128: term must be conspicuously brought to consumer attention."
+  - id: attention-uncertain
+    when: attention_notice = uncertain
+    outcome: review
+    reason: attention_unknown
+    basis: FCCPA s.128; disputed conspicuousness requires review.
+  - id: opportunity-gap
+    when: opportunity_before_commitment = not_adequate
+    outcome: timing_gap
+    reason: opportunity_missing
+    basis: "FCCPA s.128: adequate opportunity before entry into transaction or expected consideration."
+  - id: opportunity-uncertain
+    when: opportunity_before_commitment = uncertain
+    outcome: review
+    reason: opportunity_unknown
+    basis: FCCPA s.128; disputed timing or adequate opportunity requires review.
+  - id: notice-steps
+    when: always
+    outcome: notice_steps_present
+    reason: notice_steps
+    basis: FCCPA s.128 notice steps only; s.129 may prohibit actual terms irrespective of notice.
+wordings:
+  - id: consumer
+    title: Was a risk or liability term brought to attention before commitment?
+    audience: Consumer or supplier reviewing the stated transaction
+    intro: Answer about the stated facts, not planned future acts. Choose uncertain when evidence or a legal
+      classification is disputed. This draft identifies only the narrow statutory issue described; it does not
+      determine an entire transaction’s legality or guarantee a remedy.
+    questions:
+      - fact: consumer_transaction
+        text: Is this an ordinary commercial supply to a consumer within or affecting Nigeria, with no known exemption
+          or conflicting sector rule?
+        help: This is a scope assumption, not a complete jurisdictional determination. For mixed business purchases,
+          foreign sellers, regulated sectors or disputed consumer status, choose uncertain. Do not enter
+          personal information.
+        answers:
+          covered: Within the stated consumer scope
+          outside: Outside the stated consumer scope
+          uncertain: Scope is uncertain
+      - fact: covered_term
+        text: Does the agreement contain a limitation of supplier risk or liability, consumer assumption of risk,
+          indemnity, or acknowledgement of fact?
+        help: These are the categories addressed by this s.128 notice check. If wording, effect or category is
+          disputed, choose uncertain. Other contractual terms need separate assessment.
+        answers:
+          confirmed: A listed term is present
+          absent: No listed term is present
+          uncertain: Term classification is uncertain
+      - fact: attention_notice
+        text: Was the term conspicuously brought to the consumer’s attention?
+        help: Assess actual presentation rather than merely whether the term exists in a contract. Tiny text, hidden
+          links and disputed scroll or click presentation should be reviewed.
+        answers:
+          conspicuous: Term conspicuously brought to attention
+          inadequate_or_absent: Attention notice inadequate or absent
+          uncertain: Conspicuous attention is uncertain
+      - fact: opportunity_before_commitment
+        text: Was there an adequate opportunity to understand the term before entering the transaction or being
+          expected to provide consideration?
+        help: Notice first shown after payment or commitment does not automatically satisfy timing. Review disputed
+          sequence, language, literacy and the time available. This asks about opportunity, not proven
+          informed consent.
+        answers:
+          adequate: Adequate opportunity before commitment or expected payment
+          not_adequate: No adequate opportunity before commitment or expected payment
+          uncertain: Timing or opportunity is uncertain
+open_points:
+  - id: CURRENT-LAW
+    text: A qualified Nigerian lawyer must verify amendments, final 2026 regulations, notices, case law and sector
+      rules as of actual use. The official library still described the 2026 instruments as exposure drafts
+      when inspected; failure to locate a final version is not proof of absence.
+    affects: []
+  - id: SCOPE
+    text: Confirm s.2 consumer/commercial scope, exemptions, mixed business use, foreign online sellers and
+      ss.104–106 interaction with sector regulators. The scope question is an explicit assumption, not a
+      universal jurisdictional test.
+    affects:
+      - consumer_transaction
+      - scope-outside
+      - scope-uncertain
+  - id: DRAFT-REVIEW
+    text: Review the exact facts, wording, priority rows, claimed basis, outcome labels and Simplified Chinese
+      display translation before practitioner certification. Circuit verification tests consistency with this
+      table, not law, evidence or receipt authenticity.
+    affects: []
+  - id: TERM-VALIDITY
+    text: A positive notice result must not validate unfair or prohibited terms. Review the actual term under
+      s.129 and other law, including indemnities, acknowledgements and negligence exclusions.
+    affects:
+      - covered_term
+      - notice-steps
+  - id: NOTICE-TIMING
+    text: Confirm conspicuousness, clickwrap/scrollwrap, comprehension opportunity, language, literacy and
+      payment-before-contract sequence. Notice sufficiency is a legal classification and does not prove
+      informed consent.
+    affects:
+      - attention_notice
+      - opportunity_before_commitment

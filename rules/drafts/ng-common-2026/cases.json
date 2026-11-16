@@ -1,0 +1,1824 @@
+{
+  "ng-employment-written-particulars": [
+    {
+      "name": "Excluded worker remains outside regardless of documents",
+      "facts": {
+        "coverage": "excluded"
+      },
+      "outcome": "outside",
+      "reason": "scope_outside"
+    },
+    {
+      "name": "Exactly six-month same-terms rehire",
+      "facts": {
+        "coverage": "covered",
+        "rehire": "met"
+      },
+      "outcome": "rehire_exempt",
+      "reason": "rehire_exemption"
+    },
+    {
+      "name": "Complete contract and worker-held copy",
+      "facts": {
+        "coverage": "covered",
+        "rehire": "not_met",
+        "documents": "contract_copy"
+      },
+      "outcome": "documented",
+      "reason": "contract_copy"
+    },
+    {
+      "name": "Contract lacking copy classified missing at deadline",
+      "facts": {
+        "coverage": "covered",
+        "rehire": "not_met",
+        "documents": "missing",
+        "elapsed": "reached"
+      },
+      "outcome": "required",
+      "reason": "deadline_reached"
+    },
+    {
+      "name": "Incomplete particulars before three months",
+      "facts": {
+        "coverage": "covered",
+        "rehire": "not_met",
+        "documents": "missing",
+        "elapsed": "before"
+      },
+      "outcome": "not_due",
+      "reason": "deadline_future"
+    },
+    {
+      "name": "Accessible complete statement",
+      "facts": {
+        "coverage": "covered",
+        "rehire": "not_met",
+        "documents": "statement"
+      },
+      "outcome": "documented",
+      "reason": "statement_complete"
+    },
+    {
+      "name": "Unverified rehire exemption",
+      "facts": {
+        "coverage": "covered",
+        "rehire": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "rehire_uncertain"
+    },
+    {
+      "name": "Missing document and uncertain start date",
+      "facts": {
+        "coverage": "covered",
+        "rehire": "not_met",
+        "documents": "missing",
+        "elapsed": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "date_uncertain"
+    }
+  ],
+  "ng-employment-termination-notice": [
+    {
+      "name": "Exactly three months, oral one-day notice",
+      "facts": {
+        "coverage": "covered",
+        "route": "ordinary",
+        "service": "up_to_three_months",
+        "period": "day_under_week",
+        "count_verified": "met",
+        "writing": "not_met"
+      },
+      "outcome": "floor_met",
+      "reason": "ordinary_floor"
+    },
+    {
+      "name": "Just over three months, one-day notice too short",
+      "facts": {
+        "coverage": "covered",
+        "route": "ordinary",
+        "service": "over_three_under_two",
+        "period": "day_under_week",
+        "count_verified": "met"
+      },
+      "outcome": "short",
+      "reason": "short_notice"
+    },
+    {
+      "name": "Exactly two years, one week too short",
+      "facts": {
+        "coverage": "covered",
+        "route": "ordinary",
+        "service": "two_under_five",
+        "period": "week_under_two",
+        "count_verified": "met"
+      },
+      "outcome": "short",
+      "reason": "short_notice"
+    },
+    {
+      "name": "Exactly five years, two weeks too short",
+      "facts": {
+        "coverage": "covered",
+        "route": "ordinary",
+        "service": "five_or_more",
+        "period": "two_under_month",
+        "count_verified": "met"
+      },
+      "outcome": "short",
+      "reason": "short_notice"
+    },
+    {
+      "name": "One calendar month written at five years",
+      "facts": {
+        "coverage": "covered",
+        "route": "ordinary",
+        "service": "five_or_more",
+        "period": "month_or_more",
+        "count_verified": "met",
+        "writing": "met"
+      },
+      "outcome": "floor_met",
+      "reason": "ordinary_floor"
+    },
+    {
+      "name": "Short service but actual one-week oral notice needs writing",
+      "facts": {
+        "coverage": "covered",
+        "route": "ordinary",
+        "service": "up_to_three_months",
+        "period": "week_under_two",
+        "count_verified": "met",
+        "writing": "not_met"
+      },
+      "outcome": "writing_missing",
+      "reason": "notice_not_written"
+    },
+    {
+      "name": "Giving day not excluded needs recalculation",
+      "facts": {
+        "coverage": "covered",
+        "route": "ordinary",
+        "count_verified": "not_met"
+      },
+      "outcome": "review",
+      "reason": "count_unverified"
+    },
+    {
+      "name": "Payment in lieu route reserved for review",
+      "facts": {
+        "coverage": "covered",
+        "route": "other"
+      },
+      "outcome": "review",
+      "reason": "special_route"
+    }
+  ],
+  "ng-employment-annual-holiday": [
+    {
+      "name": "Adult first year completed",
+      "facts": {
+        "coverage": "covered",
+        "employment": "met",
+        "service": "met",
+        "age": "sixteen_or_more"
+      },
+      "outcome": "six_days",
+      "reason": "adult_worker"
+    },
+    {
+      "name": "Fifteen-year-old apprentice first year",
+      "facts": {
+        "coverage": "covered",
+        "employment": "met",
+        "service": "met",
+        "age": "under_sixteen"
+      },
+      "outcome": "twelve_days",
+      "reason": "young_worker"
+    },
+    {
+      "name": "Exactly sixteen category",
+      "facts": {
+        "coverage": "covered",
+        "employment": "met",
+        "service": "met",
+        "age": "sixteen_or_more"
+      },
+      "outcome": "six_days",
+      "reason": "adult_worker"
+    },
+    {
+      "name": "Eleven months incomplete",
+      "facts": {
+        "coverage": "covered",
+        "employment": "met",
+        "service": "not_met"
+      },
+      "outcome": "not_earned",
+      "reason": "first_year_incomplete"
+    },
+    {
+      "name": "Termination at six months requires separate payment review",
+      "facts": {
+        "coverage": "covered",
+        "employment": "not_met"
+      },
+      "outcome": "review",
+      "reason": "employment_ended"
+    },
+    {
+      "name": "Sixteenth-birthday date unresolved",
+      "facts": {
+        "coverage": "covered",
+        "employment": "met",
+        "service": "met",
+        "age": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "age_uncertain"
+    },
+    {
+      "name": "Scope uncertain",
+      "facts": {
+        "coverage": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "scope_uncertain"
+    },
+    {
+      "name": "Continuous-service proof missing",
+      "facts": {
+        "coverage": "covered",
+        "employment": "met",
+        "service": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "service_uncertain"
+    }
+  ],
+  "ng-employment-paid-sick-day": [
+    {
+      "name": "Twelfth working day qualifying",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "none",
+        "certified": "met",
+        "continuity": "met",
+        "exam": "not_requested",
+        "used_days": "below_twelve"
+      },
+      "outcome": "paid_day",
+      "reason": "qualifying_day"
+    },
+    {
+      "name": "Thirteenth working day outside this annual allowance",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "none",
+        "certified": "met",
+        "continuity": "met",
+        "exam": "consented",
+        "used_days": "twelve_or_more"
+      },
+      "outcome": "quota_used",
+      "reason": "quota_exhausted"
+    },
+    {
+      "name": "Work injury reserved for compensation review",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "present"
+      },
+      "outcome": "review",
+      "reason": "compensation_review"
+    },
+    {
+      "name": "Requested examination refused",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "none",
+        "exam": "refused"
+      },
+      "outcome": "conditions_absent",
+      "reason": "conditions_fail"
+    },
+    {
+      "name": "Medical certification absent",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "none",
+        "certified": "not_met"
+      },
+      "outcome": "conditions_absent",
+      "reason": "conditions_fail"
+    },
+    {
+      "name": "Missing registration or certificate verification",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "none",
+        "certified": "uncertain",
+        "continuity": "met",
+        "exam": "not_requested"
+      },
+      "outcome": "review",
+      "reason": "conditions_uncertain"
+    },
+    {
+      "name": "New calendar year verified count below twelve",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "none",
+        "certified": "met",
+        "continuity": "met",
+        "exam": "consented",
+        "used_days": "below_twelve"
+      },
+      "outcome": "paid_day",
+      "reason": "qualifying_day"
+    },
+    {
+      "name": "All conditions shown but paid-day count unknown",
+      "facts": {
+        "coverage": "covered",
+        "compensation": "none",
+        "certified": "met",
+        "continuity": "met",
+        "exam": "not_requested",
+        "used_days": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "count_unknown"
+    }
+  ],
+  "ng-employment-wage-payment-interval": [
+    {
+      "name": "Exactly one calendar month ordinary schedule",
+      "facts": {
+        "coverage": "covered",
+        "permission": "none",
+        "interval": "within_month"
+      },
+      "outcome": "within",
+      "reason": "interval_within"
+    },
+    {
+      "name": "One calendar month plus one day",
+      "facts": {
+        "coverage": "covered",
+        "permission": "none",
+        "interval": "over_month"
+      },
+      "outcome": "exceeds",
+      "reason": "interval_exceeds"
+    },
+    {
+      "name": "Quarterly salary with no special authorization",
+      "facts": {
+        "coverage": "covered",
+        "permission": "none",
+        "interval": "over_month"
+      },
+      "outcome": "exceeds",
+      "reason": "interval_exceeds"
+    },
+    {
+      "name": "Weekly schedule passes length only",
+      "facts": {
+        "coverage": "covered",
+        "permission": "none",
+        "interval": "within_month"
+      },
+      "outcome": "within",
+      "reason": "interval_within"
+    },
+    {
+      "name": "Prior State Authority consent requires review",
+      "facts": {
+        "coverage": "covered",
+        "permission": "special"
+      },
+      "outcome": "review",
+      "reason": "authorized_review"
+    },
+    {
+      "name": "Authorization existence uncertain",
+      "facts": {
+        "coverage": "covered",
+        "permission": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "authorized_review"
+    },
+    {
+      "name": "Calendar-month schedule unverified",
+      "facts": {
+        "coverage": "covered",
+        "permission": "none",
+        "interval": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "interval_uncertain"
+    },
+    {
+      "name": "Scope excluded regardless of schedule",
+      "facts": {
+        "coverage": "excluded"
+      },
+      "outcome": "outside",
+      "reason": "scope_outside"
+    }
+  ],
+  "ng-employment-wage-fine-loss-deduction": [
+    {
+      "name": "Signed handbook fine without statutory permission",
+      "facts": {
+        "coverage": "covered",
+        "kind": "fine",
+        "permission": "none"
+      },
+      "outcome": "fine_not_shown",
+      "reason": "fine_no_permission"
+    },
+    {
+      "name": "Worker consent is not prior officer consent",
+      "facts": {
+        "coverage": "covered",
+        "kind": "loss",
+        "permission": "none",
+        "officer": "not_met"
+      },
+      "outcome": "authorization_missing",
+      "reason": "officer_missing"
+    },
+    {
+      "name": "Post-deduction authorization is not prior",
+      "facts": {
+        "coverage": "covered",
+        "kind": "loss",
+        "permission": "none",
+        "officer": "not_met"
+      },
+      "outcome": "authorization_missing",
+      "reason": "officer_missing"
+    },
+    {
+      "name": "Loss exception and exactly one-third cap shown",
+      "facts": {
+        "coverage": "covered",
+        "kind": "loss",
+        "permission": "none",
+        "officer": "met",
+        "cause": "met",
+        "reasonable": "met",
+        "cap": "within_third"
+      },
+      "outcome": "exception_shown",
+      "reason": "loss_exception"
+    },
+    {
+      "name": "Aggregate above one third",
+      "facts": {
+        "coverage": "covered",
+        "kind": "loss",
+        "permission": "none",
+        "officer": "met",
+        "cause": "met",
+        "reasonable": "met",
+        "cap": "over_third"
+      },
+      "outcome": "cap_exceeded",
+      "reason": "cap_over"
+    },
+    {
+      "name": "No qualifying misconduct or neglect causation",
+      "facts": {
+        "coverage": "covered",
+        "kind": "loss",
+        "permission": "none",
+        "officer": "met",
+        "cause": "not_met"
+      },
+      "outcome": "conditions_absent",
+      "reason": "loss_conditions_fail"
+    },
+    {
+      "name": "Tax or pension not treated as disciplinary fine",
+      "facts": {
+        "coverage": "covered",
+        "kind": "other"
+      },
+      "outcome": "review",
+      "reason": "other_permission"
+    },
+    {
+      "name": "Reasonableness unresolved",
+      "facts": {
+        "coverage": "covered",
+        "kind": "loss",
+        "permission": "none",
+        "officer": "met",
+        "cause": "met",
+        "reasonable": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "loss_conditions_uncertain"
+    }
+  ],
+  "ng-employment-maternity-pay-floor": [
+    {
+      "name": "Exactly six months and qualifying prenatal certificate",
+      "facts": {
+        "undertaking": "covered",
+        "framework": "ordinary",
+        "absence": "prenatal",
+        "service": "met"
+      },
+      "outcome": "half_pay",
+      "reason": "half_pay_floor"
+    },
+    {
+      "name": "First six post-confinement weeks qualifying",
+      "facts": {
+        "undertaking": "covered",
+        "framework": "ordinary",
+        "absence": "postnatal",
+        "service": "met"
+      },
+      "outcome": "half_pay",
+      "reason": "half_pay_floor"
+    },
+    {
+      "name": "Under six months does not decide maternity leave",
+      "facts": {
+        "undertaking": "covered",
+        "framework": "ordinary",
+        "absence": "prenatal",
+        "service": "not_met"
+      },
+      "outcome": "pay_floor_not_triggered",
+      "reason": "service_short"
+    },
+    {
+      "name": "Extended pregnancy illness requires separate review",
+      "facts": {
+        "undertaking": "covered",
+        "framework": "ordinary",
+        "absence": "other"
+      },
+      "outcome": "review",
+      "reason": "absence_review"
+    },
+    {
+      "name": "Public-service scheme unresolved",
+      "facts": {
+        "undertaking": "covered",
+        "framework": "special"
+      },
+      "outcome": "review",
+      "reason": "framework_review"
+    },
+    {
+      "name": "Undertaking excluded does not deny other rights",
+      "facts": {
+        "undertaking": "excluded"
+      },
+      "outcome": "outside",
+      "reason": "undertaking_outside"
+    },
+    {
+      "name": "Service proof uncertain",
+      "facts": {
+        "undertaking": "covered",
+        "framework": "ordinary",
+        "absence": "postnatal",
+        "service": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "service_unknown"
+    },
+    {
+      "name": "Professional role not mechanically excluded; scope needs verification",
+      "facts": {
+        "undertaking": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "undertaking_uncertain"
+    }
+  ],
+  "consumer-displayed-price-nigeria": [
+    {
+      "name": "Shelf NGN1000, demanded NGN1200",
+      "facts": {
+        "consumer_transaction": "covered",
+        "adequate_display": "confirmed",
+        "charge_comparison": "above"
+      },
+      "outcome": "price_gap",
+      "reason": "charge_above"
+    },
+    {
+      "name": "Concurrent NGN1000 and NGN900, demanded NGN950",
+      "facts": {
+        "consumer_transaction": "covered",
+        "adequate_display": "confirmed",
+        "charge_comparison": "above"
+      },
+      "outcome": "price_gap",
+      "reason": "charge_above"
+    },
+    {
+      "name": "Lowest concurrent NGN900, demanded NGN900",
+      "facts": {
+        "consumer_transaction": "covered",
+        "adequate_display": "confirmed",
+        "charge_comparison": "at_or_below"
+      },
+      "outcome": "no_price_gap",
+      "reason": "comparison_pass"
+    },
+    {
+      "name": "No display cannot be cured by an unrelated comparison",
+      "facts": {
+        "consumer_transaction": "covered",
+        "adequate_display": "absent"
+      },
+      "outcome": "display_gap",
+      "reason": "display_missing"
+    },
+    {
+      "name": "Unlike package sizes make comparison uncertain",
+      "facts": {
+        "consumer_transaction": "covered",
+        "adequate_display": "confirmed",
+        "charge_comparison": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "comparison_unknown"
+    },
+    {
+      "name": "Uncertain display precedes an alleged excess charge",
+      "facts": {
+        "consumer_transaction": "covered",
+        "adequate_display": "uncertain",
+        "charge_comparison": "above"
+      },
+      "outcome": "review",
+      "reason": "display_unknown"
+    },
+    {
+      "name": "Scope uncertainty precedes known price gap",
+      "facts": {
+        "consumer_transaction": "uncertain",
+        "adequate_display": "absent"
+      },
+      "outcome": "review",
+      "reason": "scope_uncertain"
+    },
+    {
+      "name": "Outside consumer scope",
+      "facts": {
+        "consumer_transaction": "outside"
+      },
+      "outcome": "outside",
+      "reason": "scope_outside"
+    }
+  ],
+  "consumer-used-goods-disclosure-nigeria": [
+    {
+      "name": "Refurbished phone with clear affixed refurbished label",
+      "facts": {
+        "consumer_transaction": "covered",
+        "goods_condition": "used_or_reworked",
+        "notice_on_goods": "clear_conspicuous"
+      },
+      "outcome": "notice_present",
+      "reason": "notice_shown"
+    },
+    {
+      "name": "Used item with no condition notice",
+      "facts": {
+        "consumer_transaction": "covered",
+        "goods_condition": "used_or_reworked",
+        "notice_on_goods": "missing_or_inadequate"
+      },
+      "outcome": "notice_gap",
+      "reason": "notice_missing"
+    },
+    {
+      "name": "Genuinely new sealed item makes notice irrelevant",
+      "facts": {
+        "consumer_transaction": "covered",
+        "goods_condition": "new"
+      },
+      "outcome": "not_triggered",
+      "reason": "goods_new"
+    },
+    {
+      "name": "Disputed opened display item condition",
+      "facts": {
+        "consumer_transaction": "covered",
+        "goods_condition": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "condition_unknown"
+    },
+    {
+      "name": "Shelf-only notice whose statutory sufficiency is disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "goods_condition": "used_or_reworked",
+        "notice_on_goods": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "notice_unknown"
+    },
+    {
+      "name": "Uncertain condition cannot be cured by a clear label",
+      "facts": {
+        "consumer_transaction": "covered",
+        "goods_condition": "uncertain",
+        "notice_on_goods": "clear_conspicuous"
+      },
+      "outcome": "review",
+      "reason": "condition_unknown"
+    },
+    {
+      "name": "Outside consumer scope",
+      "facts": {
+        "consumer_transaction": "outside"
+      },
+      "outcome": "outside",
+      "reason": "scope_outside"
+    }
+  ],
+  "consumer-sales-record-nigeria": [
+    {
+      "name": "Normal shop sale, no receipt and no request needed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "impracticability_claim": "absent",
+        "written_record": "missing"
+      },
+      "outcome": "record_gap",
+      "reason": "record_missing"
+    },
+    {
+      "name": "Receipt lists only date and total",
+      "facts": {
+        "consumer_transaction": "covered",
+        "impracticability_claim": "absent",
+        "written_record": "provided",
+        "minimum_details": "incomplete"
+      },
+      "outcome": "details_gap",
+      "reason": "details_missing"
+    },
+    {
+      "name": "Written record with all nine categories",
+      "facts": {
+        "consumer_transaction": "covered",
+        "impracticability_claim": "absent",
+        "written_record": "provided",
+        "minimum_details": "complete"
+      },
+      "outcome": "details_present",
+      "reason": "record_complete"
+    },
+    {
+      "name": "Street-sale impracticability claim needs review",
+      "facts": {
+        "consumer_transaction": "covered",
+        "impracticability_claim": "claimed",
+        "written_record": "missing"
+      },
+      "outcome": "review",
+      "reason": "exception_claimed"
+    },
+    {
+      "name": "Disputed electronic record sufficiency",
+      "facts": {
+        "consumer_transaction": "covered",
+        "impracticability_claim": "absent",
+        "written_record": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "record_unknown"
+    },
+    {
+      "name": "Tax-free field mapping not established",
+      "facts": {
+        "consumer_transaction": "covered",
+        "impracticability_claim": "absent",
+        "written_record": "provided",
+        "minimum_details": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "details_unknown"
+    },
+    {
+      "name": "Uncertain exception precedes a complete record",
+      "facts": {
+        "consumer_transaction": "covered",
+        "impracticability_claim": "uncertain",
+        "written_record": "provided",
+        "minimum_details": "complete"
+      },
+      "outcome": "review",
+      "reason": "exception_claimed"
+    },
+    {
+      "name": "Outside consumer scope",
+      "facts": {
+        "consumer_transaction": "outside"
+      },
+      "outcome": "outside",
+      "reason": "scope_outside"
+    }
+  ],
+  "consumer-booking-cancellation-fee-nigeria": [
+    {
+      "name": "Hospitalised hotel beneficiary unable to attend",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "confirmed",
+        "beneficiary_event": "hospitalisation",
+        "event_prevents_performance": "confirmed"
+      },
+      "outcome": "no_cancellation_fee",
+      "reason": "protected_event"
+    },
+    {
+      "name": "Beneficiary death prevents booked service",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "confirmed",
+        "beneficiary_event": "death",
+        "event_prevents_performance": "confirmed"
+      },
+      "outcome": "no_cancellation_fee",
+      "reason": "protected_event"
+    },
+    {
+      "name": "Change of mind does not approve an ordinary cancellation fee",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "confirmed",
+        "beneficiary_event": "neither"
+      },
+      "outcome": "other_cancellation_review",
+      "reason": "no_event"
+    },
+    {
+      "name": "Payer or beneficiary identity disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "confirmed",
+        "beneficiary_event": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "event_unknown"
+    },
+    {
+      "name": "Event occurred but did not prevent performance",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "confirmed",
+        "beneficiary_event": "hospitalisation",
+        "event_prevents_performance": "absent"
+      },
+      "outcome": "other_cancellation_review",
+      "reason": "no_cause"
+    },
+    {
+      "name": "Partial-group causal inability disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "confirmed",
+        "beneficiary_event": "hospitalisation",
+        "event_prevents_performance": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "cause_unknown"
+    },
+    {
+      "name": "No advance arrangement makes event irrelevant",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "absent"
+      },
+      "outcome": "outside",
+      "reason": "no_advance"
+    },
+    {
+      "name": "Advance arrangement disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "advance_booking_or_order": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "advance_unknown"
+    }
+  ],
+  "consumer-unexamined-goods-return-nigeria": [
+    {
+      "name": "Wrong online model, no inspection and prompt rejection accepted reasonable",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "none",
+        "mismatch": "confirmed",
+        "rejection_time": "reasonable"
+      },
+      "outcome": "return_refund_route",
+      "reason": "return_conditions"
+    },
+    {
+      "name": "Same model, pure change of mind",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "none",
+        "mismatch": "absent"
+      },
+      "outcome": "other_return_rights",
+      "reason": "no_mismatch"
+    },
+    {
+      "name": "Prior inspection opportunity routes to review of other rights",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "had_opportunity"
+      },
+      "outcome": "other_return_rights",
+      "reason": "prior_examination"
+    },
+    {
+      "name": "Consumer had inspection opportunity but chose not to examine; this route not established",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "had_opportunity",
+        "mismatch": "confirmed",
+        "rejection_time": "reasonable"
+      },
+      "outcome": "other_return_rights",
+      "reason": "prior_examination"
+    },
+    {
+      "name": "Three-week rejection reasonableness disputed, no invented cutoff",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "none",
+        "mismatch": "confirmed",
+        "rejection_time": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "time_unknown"
+    },
+    {
+      "name": "Legally classified late rejection preserves possible other rights",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "none",
+        "mismatch": "confirmed",
+        "rejection_time": "not_reasonable"
+      },
+      "outcome": "other_return_rights",
+      "reason": "late_rejection"
+    },
+    {
+      "name": "Online-photo examination equivalence disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "examination_unknown"
+    },
+    {
+      "name": "Order not delivered",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "absent"
+      },
+      "outcome": "outside",
+      "reason": "no_delivery"
+    },
+    {
+      "name": "Mismatch disputed before timing matters",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "opportunity_before_delivery": "none",
+        "mismatch": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "mismatch_unknown"
+    }
+  ],
+  "consumer-risk-term-notice-nigeria": [
+    {
+      "name": "Highlighted indemnity, adequate pre-payment opportunity",
+      "facts": {
+        "consumer_transaction": "covered",
+        "covered_term": "confirmed",
+        "attention_notice": "conspicuous",
+        "opportunity_before_commitment": "adequate"
+      },
+      "outcome": "notice_steps_present",
+      "reason": "notice_steps"
+    },
+    {
+      "name": "Indemnity highlighted only after payment",
+      "facts": {
+        "consumer_transaction": "covered",
+        "covered_term": "confirmed",
+        "attention_notice": "conspicuous",
+        "opportunity_before_commitment": "not_adequate"
+      },
+      "outcome": "timing_gap",
+      "reason": "opportunity_missing"
+    },
+    {
+      "name": "Hidden risk term despite available reading time",
+      "facts": {
+        "consumer_transaction": "covered",
+        "covered_term": "confirmed",
+        "attention_notice": "inadequate_or_absent",
+        "opportunity_before_commitment": "adequate"
+      },
+      "outcome": "notice_gap",
+      "reason": "attention_missing"
+    },
+    {
+      "name": "Ordinary agreement with no listed term",
+      "facts": {
+        "consumer_transaction": "covered",
+        "covered_term": "absent"
+      },
+      "outcome": "not_triggered",
+      "reason": "no_term"
+    },
+    {
+      "name": "Tiny-print conspicuousness disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "covered_term": "confirmed",
+        "attention_notice": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "attention_unknown"
+    },
+    {
+      "name": "Pre-payment reading opportunity disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "covered_term": "confirmed",
+        "attention_notice": "conspicuous",
+        "opportunity_before_commitment": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "opportunity_unknown"
+    },
+    {
+      "name": "Listed-term category disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "covered_term": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "term_unknown"
+    },
+    {
+      "name": "Outside consumer scope",
+      "facts": {
+        "consumer_transaction": "outside"
+      },
+      "outcome": "outside",
+      "reason": "scope_outside"
+    }
+  ],
+  "consumer-defective-goods-return-nigeria": [
+    {
+      "name": "Defective appliance returned after two months",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "fails_general_standards": "confirmed",
+        "return_within_three_months": "confirmed"
+      },
+      "outcome": "return_remedy_route",
+      "reason": "route_conditions"
+    },
+    {
+      "name": "Defective appliance returned after four months, other rights preserved",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "fails_general_standards": "confirmed",
+        "return_within_three_months": "absent"
+      },
+      "outcome": "other_remedies",
+      "reason": "outside_period"
+    },
+    {
+      "name": "Calendar-month boundary date disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "fails_general_standards": "confirmed",
+        "return_within_three_months": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "period_unknown"
+    },
+    {
+      "name": "Consumer-caused damage or defect cause disputed",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "fails_general_standards": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "failure_unknown"
+    },
+    {
+      "name": "Change of mind without general-standards failure",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "confirmed",
+        "fails_general_standards": "absent"
+      },
+      "outcome": "other_remedies",
+      "reason": "no_failure"
+    },
+    {
+      "name": "Goods not delivered",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "absent"
+      },
+      "outcome": "outside",
+      "reason": "no_delivery"
+    },
+    {
+      "name": "Delivery disputed before defect assessment",
+      "facts": {
+        "consumer_transaction": "covered",
+        "delivered_goods": "uncertain"
+      },
+      "outcome": "review",
+      "reason": "delivery_unknown"
+    },
+    {
+      "name": "Scope outside goods consumer check",
+      "facts": {
+        "consumer_transaction": "outside"
+      },
+      "outcome": "outside",
+      "reason": "scope_outside"
+    }
+  ],
+  "nigeria-single-founder-private-company": [
+    {
+      "name": "Exactly 18 and no checked bar",
+      "facts": {
+        "company_type": "private_shares",
+        "founder": "one_nigerian_individual",
+        "age": "adult",
+        "unlawful_purpose": "absent",
+        "court_finding": "absent",
+        "bankrupt": "absent",
+        "director_disqualified": "absent"
+      },
+      "outcome": "route_available",
+      "reason": "single_private"
+    },
+    {
+      "name": "17-year-old sole subscriber",
+      "facts": {
+        "company_type": "private_shares",
+        "founder": "one_nigerian_individual",
+        "age": "minor",
+        "unlawful_purpose": "absent",
+        "court_finding": "absent",
+        "bankrupt": "absent",
+        "director_disqualified": "absent"
+      },
+      "outcome": "route_unavailable",
+      "reason": "minor"
+    },
+    {
+      "name": "Public share company sole route",
+      "facts": {
+        "company_type": "public_shares",
+        "founder": "one_nigerian_individual",
+        "age": "adult",
+        "unlawful_purpose": "absent",
+        "court_finding": "absent",
+        "bankrupt": "absent",
+        "director_disqualified": "absent"
+      },
+      "outcome": "route_unavailable",
+      "reason": "public_type"
+    },
+    {
+      "name": "Foreign founder excluded",
+      "facts": {
+        "company_type": "private_shares",
+        "founder": "other",
+        "age": "adult",
+        "unlawful_purpose": "absent",
+        "court_finding": "absent",
+        "bankrupt": "absent",
+        "director_disqualified": "absent"
+      },
+      "outcome": "review",
+      "reason": "scope"
+    },
+    {
+      "name": "Unknown court-order status",
+      "facts": {
+        "company_type": "private_shares",
+        "founder": "one_nigerian_individual",
+        "age": "adult",
+        "unlawful_purpose": "absent",
+        "court_finding": "unknown",
+        "bankrupt": "absent",
+        "director_disqualified": "absent"
+      },
+      "outcome": "review",
+      "reason": "missing"
+    },
+    {
+      "name": "Undischarged bankrupt",
+      "facts": {
+        "company_type": "private_shares",
+        "founder": "one_nigerian_individual",
+        "age": "adult",
+        "unlawful_purpose": "absent",
+        "court_finding": "absent",
+        "bankrupt": "present",
+        "director_disqualified": "absent"
+      },
+      "outcome": "route_unavailable",
+      "reason": "bankruptcy"
+    },
+    {
+      "name": "Confirmed current director disqualification",
+      "facts": {
+        "company_type": "private_shares",
+        "founder": "one_nigerian_individual",
+        "age": "adult",
+        "unlawful_purpose": "absent",
+        "court_finding": "absent",
+        "bankrupt": "absent",
+        "director_disqualified": "present"
+      },
+      "outcome": "route_unavailable",
+      "reason": "director_bar"
+    },
+    {
+      "name": "Known unlawful purpose wins before unknown age",
+      "facts": {
+        "company_type": "private_shares",
+        "founder": "one_nigerian_individual",
+        "age": "unknown",
+        "unlawful_purpose": "present",
+        "court_finding": "absent",
+        "bankrupt": "absent",
+        "director_disqualified": "absent"
+      },
+      "outcome": "route_unavailable",
+      "reason": "unlawful"
+    }
+  ],
+  "nigeria-cama-minimum-issued-capital": [
+    {
+      "name": "Private ₦99,999",
+      "facts": {
+        "scope": "in_scope",
+        "company_type": "private_shares",
+        "issued_capital": "below100000"
+      },
+      "outcome": "floor_not_met",
+      "reason": "private_short"
+    },
+    {
+      "name": "Private exactly ₦100,000",
+      "facts": {
+        "scope": "in_scope",
+        "company_type": "private_shares",
+        "issued_capital": "from100000_below2000000"
+      },
+      "outcome": "floor_met",
+      "reason": "basic_threshold"
+    },
+    {
+      "name": "Public ₦1,999,999",
+      "facts": {
+        "scope": "in_scope",
+        "company_type": "public_shares",
+        "issued_capital": "from100000_below2000000"
+      },
+      "outcome": "floor_not_met",
+      "reason": "public_short"
+    },
+    {
+      "name": "Public exactly ₦2,000,000",
+      "facts": {
+        "scope": "in_scope",
+        "company_type": "public_shares",
+        "issued_capital": "at_least2000000"
+      },
+      "outcome": "floor_met",
+      "reason": "basic_threshold"
+    },
+    {
+      "name": "Regulated sector despite high capital",
+      "facts": {
+        "scope": "outside",
+        "company_type": "private_shares",
+        "issued_capital": "at_least2000000"
+      },
+      "outcome": "review",
+      "reason": "scope"
+    },
+    {
+      "name": "Unknown issued capital",
+      "facts": {
+        "scope": "in_scope",
+        "company_type": "private_shares",
+        "issued_capital": "unknown"
+      },
+      "outcome": "review",
+      "reason": "unknown_capital"
+    },
+    {
+      "name": "Guarantee or unlimited excluded",
+      "facts": {
+        "scope": "in_scope",
+        "company_type": "other",
+        "issued_capital": "from100000_below2000000"
+      },
+      "outcome": "review",
+      "reason": "scope"
+    }
+  ],
+  "nigeria-direct-marketing-objection": [
+    {
+      "name": "Accepted unsubscribe request",
+      "facts": {
+        "scope": "in_scope",
+        "direct_marketing": "present",
+        "objection": "present"
+      },
+      "outcome": "stop_marketing",
+      "reason": "objection_received"
+    },
+    {
+      "name": "Objection to marketing-related profiling",
+      "facts": {
+        "scope": "in_scope",
+        "direct_marketing": "present",
+        "objection": "present"
+      },
+      "outcome": "stop_marketing",
+      "reason": "objection_received"
+    },
+    {
+      "name": "No objection does not authorise marketing",
+      "facts": {
+        "scope": "in_scope",
+        "direct_marketing": "present",
+        "objection": "absent"
+      },
+      "outcome": "no_objection_trigger",
+      "reason": "no_received_objection"
+    },
+    {
+      "name": "Non-marketing retention purpose",
+      "facts": {
+        "scope": "in_scope",
+        "direct_marketing": "absent",
+        "objection": "present"
+      },
+      "outcome": "other_purpose",
+      "reason": "not_marketing"
+    },
+    {
+      "name": "Disputed receipt",
+      "facts": {
+        "scope": "in_scope",
+        "direct_marketing": "present",
+        "objection": "unknown"
+      },
+      "outcome": "review",
+      "reason": "unknown"
+    },
+    {
+      "name": "Uncertain marketing classification",
+      "facts": {
+        "scope": "in_scope",
+        "direct_marketing": "unknown",
+        "objection": "present"
+      },
+      "outcome": "review",
+      "reason": "unknown"
+    },
+    {
+      "name": "Special statutory context",
+      "facts": {
+        "scope": "outside",
+        "direct_marketing": "present",
+        "objection": "present"
+      },
+      "outcome": "review",
+      "reason": "scope"
+    }
+  ],
+  "nigeria-express-consent-formal-checks": [
+    {
+      "name": "Recorded oral affirmative agreement can meet listed checks",
+      "facts": {
+        "scope": "in_scope",
+        "affirmative_proof": "present",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "present",
+        "withdrawn": "absent",
+        "withdrawal_easy": "present",
+        "freedom_concern": "absent"
+      },
+      "outcome": "checks_met",
+      "reason": "limited_checks"
+    },
+    {
+      "name": "Pre-ticked box or silence fails affirmative check",
+      "facts": {
+        "scope": "in_scope",
+        "affirmative_proof": "absent",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "present",
+        "withdrawn": "absent",
+        "withdrawal_easy": "present",
+        "freedom_concern": "absent"
+      },
+      "outcome": "checked_defect",
+      "reason": "affirmative"
+    },
+    {
+      "name": "Withdrawal blocks future reliance",
+      "facts": {
+        "scope": "in_scope",
+        "affirmative_proof": "present",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "present",
+        "withdrawn": "present",
+        "withdrawal_easy": "present",
+        "freedom_concern": "absent"
+      },
+      "outcome": "cannot_rely",
+      "reason": "withdrawn"
+    },
+    {
+      "name": "No advance withdrawal notice",
+      "facts": {
+        "scope": "in_scope",
+        "affirmative_proof": "present",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "absent",
+        "withdrawn": "absent",
+        "withdrawal_easy": "present",
+        "freedom_concern": "absent"
+      },
+      "outcome": "checked_defect",
+      "reason": "withdrawal_notice"
+    },
+    {
+      "name": "Withdrawal harder than giving consent",
+      "facts": {
+        "scope": "in_scope",
+        "affirmative_proof": "present",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "present",
+        "withdrawn": "absent",
+        "withdrawal_easy": "absent",
+        "freedom_concern": "absent"
+      },
+      "outcome": "checked_defect",
+      "reason": "withdrawal_ease"
+    },
+    {
+      "name": "Unnecessary service conditioning needs assessment",
+      "facts": {
+        "scope": "in_scope",
+        "affirmative_proof": "present",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "present",
+        "withdrawn": "absent",
+        "withdrawal_easy": "present",
+        "freedom_concern": "present"
+      },
+      "outcome": "review",
+      "reason": "freedom"
+    },
+    {
+      "name": "Unknown proof sufficiency",
+      "facts": {
+        "scope": "in_scope",
+        "affirmative_proof": "unknown",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "present",
+        "withdrawn": "absent",
+        "withdrawal_easy": "present",
+        "freedom_concern": "absent"
+      },
+      "outcome": "review",
+      "reason": "unknown"
+    },
+    {
+      "name": "Implied or child consent outside scope",
+      "facts": {
+        "scope": "outside",
+        "affirmative_proof": "present",
+        "informed_specific": "present",
+        "clear_request": "present",
+        "withdrawal_info": "present",
+        "withdrawn": "absent",
+        "withdrawal_easy": "present",
+        "freedom_concern": "absent"
+      },
+      "outcome": "review",
+      "reason": "scope"
+    }
+  ],
+  "nigeria-planned-processing-dpia": [
+    {
+      "name": "All screened triggers absent",
+      "facts": {
+        "scope": "in_scope",
+        "people_monitoring": "absent",
+        "listed_services": "absent",
+        "technology_transfer": "absent",
+        "high_risk": "absent"
+      },
+      "outcome": "no_trigger_identified",
+      "reason": "limited_absence"
+    },
+    {
+      "name": "Ecommerce even if self-assessed low risk",
+      "facts": {
+        "scope": "in_scope",
+        "people_monitoring": "absent",
+        "listed_services": "present",
+        "technology_transfer": "absent",
+        "high_risk": "absent"
+      },
+      "outcome": "dpia_before_processing",
+      "reason": "services_list"
+    },
+    {
+      "name": "Cross-border transfer",
+      "facts": {
+        "scope": "in_scope",
+        "people_monitoring": "absent",
+        "listed_services": "absent",
+        "technology_transfer": "present",
+        "high_risk": "absent"
+      },
+      "outcome": "dpia_before_processing",
+      "reason": "technology_list"
+    },
+    {
+      "name": "Profiling trigger",
+      "facts": {
+        "scope": "in_scope",
+        "people_monitoring": "present",
+        "listed_services": "absent",
+        "technology_transfer": "absent",
+        "high_risk": "absent"
+      },
+      "outcome": "dpia_before_processing",
+      "reason": "monitoring_list"
+    },
+    {
+      "name": "New processing technique Article 28(2)",
+      "facts": {
+        "scope": "in_scope",
+        "people_monitoring": "absent",
+        "listed_services": "absent",
+        "technology_transfer": "present",
+        "high_risk": "absent"
+      },
+      "outcome": "dpia_before_processing",
+      "reason": "technology_list"
+    },
+    {
+      "name": "High risk outside listed categories",
+      "facts": {
+        "scope": "in_scope",
+        "people_monitoring": "absent",
+        "listed_services": "absent",
+        "technology_transfer": "absent",
+        "high_risk": "present"
+      },
+      "outcome": "dpia_before_processing",
+      "reason": "likely_high_risk"
+    },
+    {
+      "name": "Known service trigger despite another unknown",
+      "facts": {
+        "scope": "in_scope",
+        "people_monitoring": "absent",
+        "listed_services": "present",
+        "technology_transfer": "unknown",
+        "high_risk": "absent"
+      },
+      "outcome": "dpia_before_processing",
+      "reason": "services_list"
+    },
+    {
+      "name": "Legacy processing outside planned scope",
+      "facts": {
+        "scope": "outside",
+        "people_monitoring": "absent",
+        "listed_services": "absent",
+        "technology_transfer": "absent",
+        "high_risk": "absent"
+      },
+      "outcome": "review",
+      "reason": "scope"
+    }
+  ],
+  "nigeria-personal-data-breach-notification": [
+    {
+      "name": "71 hours 59 minutes after awareness",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "notify_by72",
+      "reason": "within_clock"
+    },
+    {
+      "name": "Exactly72hours deadline reached",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "at_least72"
+      },
+      "outcome": "notify_now",
+      "reason": "deadline"
+    },
+    {
+      "name": "72hours1minute deadline passed",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "at_least72"
+      },
+      "outcome": "notify_now",
+      "reason": "deadline"
+    },
+    {
+      "name": "Processor has no72hour engager grace",
+      "facts": {
+        "scope": "in_scope",
+        "role": "processor",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "notify_engager",
+      "reason": "processor"
+    },
+    {
+      "name": "Containment override despite prior report",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "present",
+        "containment_need": "present",
+        "rights_risk": "likely",
+        "commission_notified": "present",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "immediate_authorities",
+      "reason": "containment"
+    },
+    {
+      "name": "Reported does not prove compliance",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "present",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "reported_unvalidated",
+      "reason": "already_reported"
+    },
+    {
+      "name": "Assessed risk not likely retains other duties",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "not_likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "no_commission_trigger",
+      "reason": "risk_not_likely"
+    },
+    {
+      "name": "Unknown awareness clock",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "unknown"
+      },
+      "outcome": "urgent_review",
+      "reason": "clock_unknown"
+    },
+    {
+      "name": "Dual role keeps engager reminder",
+      "facts": {
+        "scope": "in_scope",
+        "role": "dual",
+        "breach_confirmed": "present",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "notify_by72",
+      "reason": "within_clock"
+    },
+    {
+      "name": "Unconfirmed incident still requires assessment",
+      "facts": {
+        "scope": "in_scope",
+        "role": "controller",
+        "breach_confirmed": "unknown",
+        "containment_need": "absent",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "urgent_review",
+      "reason": "incident"
+    },
+    {
+      "name": "Unknown role with a containment concern",
+      "facts": {
+        "scope": "in_scope",
+        "role": "unknown",
+        "breach_confirmed": "present",
+        "containment_need": "present",
+        "rights_risk": "likely",
+        "commission_notified": "absent",
+        "elapsed_awareness": "under72"
+      },
+      "outcome": "urgent_review",
+      "reason": "role_or_containment"
+    }
+  ]
+}

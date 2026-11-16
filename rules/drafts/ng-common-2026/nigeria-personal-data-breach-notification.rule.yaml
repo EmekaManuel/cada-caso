@@ -1,0 +1,345 @@
+format: rule/1
+id: nigeria-personal-data-breach-notification
+status: draft
+status_note: Unreviewed hackathon draft — not reviewed by a lawyer. NDPA 2023 and GAID 2025
+  statutory/regulatory text inspected on 16 November 2026; later amendments, operative-date details
+  and current guidance remain unverified. Narrow screening only; no complete privacy-compliance or
+  legal certification.
+title: "Nigeria: what personal-data breach notification step is identified?"
+area: Privacy and data protection
+jurisdiction: Nigeria — federal law; narrow scope stated below
+jurisdiction_code: NG
+description: Screens ordinary NDPA/GAID commercial incidents for processor-engager notice, immediate
+  containment information and the controller’s 72-hour NDPC notice trigger. It does not decide
+  affected-person notice, report adequacy, incident response or other regulator/contract deadlines.
+sources:
+  - https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf — NDPA 2023
+    ss40(1)-(9),2-3; official PDF pp7–8,25–27 inspected 16 November 2026.
+  - https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf — GAID 2025
+    Art33(1)-(5); official PDF pp37–39 inspected 16 November 2026.
+facts:
+  - id: scope
+    label: Ordinary breach-processing scope
+    kind: choice
+    values:
+      - id: in_scope
+        label: Confirmed within this narrow scope
+      - id: outside
+        label: Outside this scope or special circumstances
+      - id: unknown
+        label: Unknown / needs review
+  - id: role
+    label: Role for the breached processing
+    kind: choice
+    values:
+      - id: controller
+        label: Controller only
+      - id: processor
+        label: Processor only
+      - id: dual
+        label: Both controller and processor
+      - id: unknown
+        label: Unknown / needs review
+    note: Determine the role for the actual purposes/means and engager relationship, not just the
+      organisation’s usual title. Dual-role results also preserve immediate engager-notice duties.
+  - id: breach_confirmed
+    label: Actual personal-data breach confirmed
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: If uncertain, investigate immediately; this screen does not classify the security incident or
+      dismiss imminent-breach containment duties.
+  - id: containment_need
+    label: Immediate authorities information may aid containment
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: This can require immediate information notwithstanding the usual clock. An existing NDPC
+      report does not necessarily fulfil information duties to every relevant authority.
+  - id: rights_risk
+    label: Likely risk to rights and freedoms
+    kind: choice
+    values:
+      - id: likely
+        label: Likely risk established
+      - id: not_likely
+        label: Risk assessed as not likely
+      - id: unknown
+        label: Unknown / needs urgent review
+    note: The Commission trigger is likely risk, not only high risk. Encryption is a risk-assessment
+      factor, not a universal exemption. Affected-person high-risk notice needs separate assessment.
+  - id: commission_notified
+    label: NDPC notification already made
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: A yes answer records a report only; it does not validate timeliness, required content or
+      follow-up phases.
+  - id: elapsed_awareness
+    label: Time since controller awareness
+    kind: choice
+    values:
+      - id: under72
+        label: Less than 72 hours
+      - id: at_least72
+        label: 72 hours or more
+      - id: unknown
+        label: Unknown / needs urgent review
+    note: Count elapsed hours from awareness, not discovery by an unrelated party or when the breach
+      first occurred. Exactly 72 hours means deadline reached; later means passed. No processor
+      72-hour grace is implied.
+outcomes:
+  - id: urgent_review
+    label: Urgent incident, scope or notification review
+    summary: Investigate and obtain prompt lawyer/DPO advice. This draft cannot dismiss notification or
+      imminent-breach containment duties on uncertain or out-of-scope facts.
+  - id: immediate_authorities
+    label: Provide immediate containment information to relevant authorities
+    summary: Provide the GAID containment information immediately to relevant authorities including
+      NDPC. Also assess engager notice, affected-person notice, records, incident response and
+      additional reports.
+  - id: notify_engager
+    label: Notify the engaging controller/processor on awareness
+    summary: A processor must notify its engager on becoming aware and respond to information requests.
+      There is no 72-hour grace for that duty. Records, containment and other notices remain to be
+      assessed.
+  - id: no_commission_trigger
+    label: No section 40(2) Commission trigger identified
+    summary: On the assessed not-likely-risk fact, this screen identifies no section 40(2) trigger. Keep
+      breach records and assess other notices and containment; dual-role operators must also notify
+      their engager on awareness.
+  - id: reported_unvalidated
+    label: NDPC report recorded; compliance not validated
+    summary: A report is recorded, but its timing, content and follow-up are unvalidated. Keep records,
+      assess affected-person/other-authority notices, and preserve dual-role engager duties.
+  - id: notify_by72
+    label: Notify NDPC within 72 hours of awareness
+    summary: The likely-risk controller notice must reach NDPC within 72 hours of awareness. Do not
+      delay an immediate duty. Keep records, assess other notices, and notify the engager on
+      awareness if also a processor.
+  - id: notify_now
+    label: Notify NDPC immediately; deadline reached or passed
+    summary: The 72-hour point has been reached or passed on the supplied clock and no NDPC report is
+      established. Notify immediately, assess completeness and further notices, keep records, and
+      preserve dual-role engager duties.
+reasons:
+  - id: scope
+    label: Scope is special or unknown
+    explanation: An out-of-scope result cannot dismiss legal or contractual incident duties.
+  - id: incident
+    label: Actual personal-data breach is not confirmed
+    explanation: Investigate the incident and possible imminent-breach containment; no breach-free
+      certification is given.
+  - id: containment
+    label: Immediate information may assist containment
+    explanation: GAID Article 33(4) can require immediate relevant-authority information notwithstanding
+      stated notification time.
+  - id: processor
+    label: Processor notification is due on awareness
+    explanation: NDPA section 40(1) requires engaging-party notice and responses, not a 72-hour waiting period.
+  - id: role_or_containment
+    label: Role or immediate-containment need is unknown
+    explanation: The proper recipient and urgency cannot be determined without these facts.
+  - id: risk_unknown
+    label: Likely-risk assessment is unresolved
+    explanation: Unknown risk cannot be treated as below the Commission trigger.
+  - id: risk_not_likely
+    label: Assessment does not establish likely rights risk
+    explanation: The section 40(2) likely-risk condition is not established; records and separate duties remain.
+  - id: already_reported
+    label: A report is recorded only
+    explanation: Notification status does not prove timeliness, content, follow-up or other notices.
+  - id: clock_unknown
+    label: Reporting status or awareness clock is unknown
+    explanation: Resolve the report and clock urgently; do not use uncertainty to defer an actual duty.
+  - id: within_clock
+    label: Likely-risk controller breach is still below 72 hours
+    explanation: Section 40(2) requires Commission notice within 72 hours from awareness.
+  - id: deadline
+    label: The 72-hour point is reached or passed
+    explanation: Exactly 72 hours is the deadline point; later is beyond it. Both call for immediate
+      action where no report is established.
+rows:
+  - id: SCOPE
+    when: scope != in_scope
+    outcome: urgent_review
+    reason: scope
+    basis: NDPA 2023 ss2-3,40; ordinary scope deliberately limited; uncertain/exempt contexts require
+      separate legal review.
+  - id: INCIDENT
+    when: breach_confirmed != present
+    outcome: urgent_review
+    reason: incident
+    basis: NDPA 2023 s40 concerns actual personal-data breaches; GAID 2025 Art33(4) imminent-breach
+      containment may still require action. Incident assessment is outside this draft.
+  - id: CONTAINMENT
+    when: containment_need = present and role != unknown
+    outcome: immediate_authorities
+    reason: containment
+    basis: "GAID 2025 Art33(4): immediate information to relevant authorities including NDPC by a
+      confirmed controller/processor when it may assist containment, notwithstanding stated time.
+      NDPA s40(1),(8) duties remain."
+  - id: PROCESSOR
+    when: role = processor
+    outcome: notify_engager
+    reason: processor
+    basis: "NDPA 2023 s40(1): processor notifies engager on awareness and responds to information
+      requests. GAID Art33(4) containment separately preserved."
+  - id: ROLE_OR_CONTAINMENT
+    when: role = unknown or containment_need = unknown
+    outcome: urgent_review
+    reason: role_or_containment
+    basis: NDPA 2023 s40(1)-(2),GAID 2025 Art33(4); unresolved role/containment facts routed to urgent
+      review.
+  - id: RISK_UNKNOWN
+    when: rights_risk = unknown
+    outcome: urgent_review
+    reason: risk_unknown
+    basis: NDPA 2023 s40(2),(7); unknown risk cannot establish absence of the likely-risk trigger.
+  - id: NO_RISK_TRIGGER
+    when: rights_risk = not_likely
+    outcome: no_commission_trigger
+    reason: risk_not_likely
+    basis: NDPA 2023 s40(2) likely-risk trigger not established; s40(1),(3),(8) and GAID Art33 other
+      duties unassessed/preserved.
+  - id: REPORTED
+    when: commission_notified = present
+    outcome: reported_unvalidated
+    reason: already_reported
+    basis: "NDPA 2023 s40(2),(4),(8)-(9): reporting status alone does not prove
+      timing/content/completeness."
+  - id: CLOCK_UNKNOWN
+    when: commission_notified = unknown or elapsed_awareness = unknown
+    outcome: urgent_review
+    reason: clock_unknown
+    basis: NDPA 2023 s40(2) awareness-based 72-hour clock and reporting facts must be established;
+      urgent-review policy.
+  - id: UNDER72
+    when: elapsed_awareness = under72
+    outcome: notify_by72
+    reason: within_clock
+    basis: NDPA 2023 s40(2); likely-risk unreported controller/dual-role case after scope/containment
+      checks, with s40(1) dual-role duties preserved.
+  - id: DEADLINE
+    when: always
+    outcome: notify_now
+    reason: deadline
+    basis: "NDPA 2023 s40(2): remaining likely-risk unreported controller/dual-role case at least72hours
+      from awareness. Exact72 boundary is reached, not categorically labelled overdue."
+wordings:
+  - id: plain
+    title: "Nigeria: what personal-data breach notification step is identified?"
+    audience: An incident-response operator and Nigerian lawyer/DPO
+    intro: Screens ordinary NDPA/GAID commercial incidents for processor-engager notice, immediate
+      containment information and the controller’s 72-hour NDPC notice trigger. It does not decide
+      affected-person notice, report adequacy, incident response or other regulator/contract
+      deadlines.
+    questions:
+      - fact: scope
+        text: Is the incident within ordinary commercial NDPA/GAID-covered Nigeria-connected personal-data
+          processing without a claimed exemption?
+        answers:
+          in_scope: Confirmed within this narrow scope
+          outside: Outside this scope or special circumstances
+          unknown: Unknown / needs review
+      - fact: role
+        text: What is your organisation’s role for this particular processing?
+        help: Determine the role for the actual purposes/means and engager relationship, not just the
+          organisation’s usual title. Dual-role results also preserve immediate engager-notice
+          duties.
+        answers:
+          controller: Controller only
+          processor: Processor only
+          dual: Both controller and processor
+          unknown: Unknown / needs review
+      - fact: breach_confirmed
+        text: Has an actual personal-data breach been confirmed?
+        help: If uncertain, investigate immediately; this screen does not classify the security incident or
+          dismiss imminent-breach containment duties.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: containment_need
+        text: May immediate breach information to NDPC/relevant authorities help national, sectoral,
+          individual or public containment under GAID Article 33(4)?
+        help: This can require immediate information notwithstanding the usual clock. An existing NDPC
+          report does not necessarily fulfil information duties to every relevant authority.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: rights_risk
+        text: Is the breach likely to result in a risk to individuals’ rights and freedoms?
+        help: The Commission trigger is likely risk, not only high risk. Encryption is a risk-assessment
+          factor, not a universal exemption. Affected-person high-risk notice needs separate
+          assessment.
+        answers:
+          likely: Likely risk established
+          not_likely: Risk assessed as not likely
+          unknown: Unknown / needs urgent review
+      - fact: commission_notified
+        text: Has NDPC already been notified of this breach?
+        help: A yes answer records a report only; it does not validate timeliness, required content or
+          follow-up phases.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: elapsed_awareness
+        text: How much time has elapsed since the controller became aware of the breach?
+        help: Count elapsed hours from awareness, not discovery by an unrelated party or when the breach
+          first occurred. Exactly 72 hours means deadline reached; later means passed. No processor
+          72-hour grace is implied.
+        answers:
+          under72: Less than 72 hours
+          at_least72: 72 hours or more
+          unknown: Unknown / needs urgent review
+open_points:
+  - id: OP1
+    text: A lawyer/DPO must determine actual breach, awareness time, likely risk, role and report
+      completeness; encryption alone is not an automatic exemption.
+    affects:
+      - breach_confirmed
+      - rights_risk
+      - role
+      - elapsed_awareness
+      - commission_notified
+  - id: OP2
+    text: Resolve the apparent GAID Article 33(3) affected-person notice breadth and reference to
+      NDPA40(2), compared with NDPA40(3) high-risk threshold. This draft gives no exemption from
+      affected-person notice.
+    affects:
+      - SCOPE
+      - NO_RISK_TRIGGER
+      - REPORTED
+  - id: OP3
+    text: Approve containment override and processor/dual-role reminders; an engager notice does not
+      settle whether NDPC or another authority also requires immediate information.
+    affects:
+      - CONTAINMENT
+      - PROCESSOR
+      - role
+      - containment_need
+  - id: OP4
+    text: Verify current GAID guidance, notification channels, staged reports and other
+      regulator/contract deadlines. Exactly72hours is reached; later is passed.
+    affects:
+      - elapsed_awareness
+      - DEADLINE
+      - CLOCK_UNKNOWN

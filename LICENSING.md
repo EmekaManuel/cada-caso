@@ -5,7 +5,7 @@ Three different things live in this repository, and each has its own terms.
 | What | Where | Licence |
 |---|---|---|
 | **Code** | `engine/`, `contracts/src`, `contracts/test`, `contracts/script`, `web/` (source and build scripts), `scripts/`, `spike/`, `package.json` | **MIT**. Full text in [LICENSE](LICENSE). |
-| **Rule files and documentation** | `rules/` (rule definitions, drafts and fixtures), `docs/` (except `docs/licenses/`), this file and `README.md`, and the certified rule documents published with the site (`docs/<ruleHash>.json` on the site) | **CC BY 4.0**. Full text in [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt). Reuse is free with attribution to Cada Caso. |
+| **Rule files and documentation** | `rules/` (rule definitions, drafts and fixtures), `docs/` (except `docs/licenses/`), `reports/`, `research_notes/`, this file and `README.md`, and the certified rule documents published with the site (`docs/<ruleHash>.json` on the site) | **CC BY 4.0**. Full text in [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt). Reuse is free with attribution to Cada Caso. |
 | **Name and brand** | The names "Cada Caso" and "CASO", and every file in `brand/` (logo, mark, avatar, banners, favicon, brand guide) | **Not licensed for reuse.** All rights reserved. |
 
 ## What the rule licence does not do

@@ -46,6 +46,7 @@ export const uiZh: Record<string, string> = {
   'Check this rule yourself': '自行核查此规则',
   'See every case this rule decides, row by row (opens in a new tab)': '逐行查看此规则判定的所有情况（在新标签页打开）',
   'Sources for this rule': '此规则的来源',
+  'Draft research and review notes': '草案研究与审阅说明',
   'Reading the checker from the chain…': '正在从链上读取核查电路…',
   'Cases checked': '已核查的情况',
   'Passed. The checker on the chain gives the same answer as the signed rule for every possible input.': '核查通过。对于每一种可能输入，链上核查电路与已签署规则的结果一致。',

@@ -1,0 +1,194 @@
+# AI-GENERATED DRAFT — not reviewed by a lawyer.
+# Chinese translations are display-only and have not received human review.
+format: rule/1
+id: consumer-used-goods-disclosure-nigeria
+status: draft
+status_note: AI-generated draft, not reviewed by a lawyer. Do not rely on it. Official FCCPA gazette and
+  linked explanatory sources inspected on 16 November 2026; current-law, amendments, case law, sector rules,
+  facts and Simplified Chinese display translation have not received human legal review. The 2026 regulations
+  were listed as exposure drafts in the inspected official library; no final version was located, which does
+  not prove that none exists.
+title: Was used or reconditioned status disclosed on the goods?
+area: Consumer protection
+jurisdiction: Nigeria (federal; narrow FCCPA consumer check)
+jurisdiction_code: NG
+description: Checks the clear, conspicuous condition notice required by s.117 for used, second-hand,
+  reconditioned, rebuilt or remade goods. A notice result does not establish quality, warranty rights or
+  ownership.
+sources:
+  - "Federal Competition and Consumer Protection Act 2018 (Act No. 1 of 2019), official gazette hosted by
+    FCCPC; inspected 16 November 2026: https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf;
+    operative provision: s.117, gazette p.A62."
+  - "FCCPC public consumer-rights guide (secondary explanatory summary, not substituted for gazette text);
+    inspected 16 November 2026:
+    https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/"
+  - "FCCPC regulations library, which listed the 2026 Consumer Protection Regulations as exposure drafts when
+    inspected 16 November 2026: https://fccpc.gov.ng/resources-library/regulations/"
+  - "FCCPC April 2026 exposure notice, not treated as enacted law; inspected 16 November 2026:
+    https://fccpc.gov.ng/wp-content/uploads/2026/04/FCCPC-Consumer-Protection-Exposure-Notice.pdf"
+facts:
+  - id: consumer_transaction
+    label: Nigerian consumer transaction scope
+    kind: choice
+    values:
+      - id: covered
+        label: Within the stated consumer scope
+      - id: outside
+        label: Outside the stated consumer scope
+      - id: uncertain
+        label: Scope is uncertain
+  - id: goods_condition
+    label: Condition of offered or supplied goods
+    kind: choice
+    values:
+      - id: used_or_reworked
+        label: Used, second-hand or reworked goods
+      - id: new
+        label: Genuinely new goods
+      - id: uncertain
+        label: Goods condition is uncertain
+  - id: notice_on_goods
+    label: Condition notice on goods
+    kind: choice
+    values:
+      - id: clear_conspicuous
+        label: Clear and conspicuous notice on the goods
+      - id: missing_or_inadequate
+        label: Notice missing or inadequate
+      - id: uncertain
+        label: Notice form or visibility is uncertain
+outcomes:
+  - id: outside
+    label: Outside this narrow check
+    summary: The stated facts do not establish application of this check. Other laws or rights may need review.
+  - id: review
+    label: Needs review
+    summary: A material fact or legal classification is uncertain. A qualified Nigerian lawyer should review it
+      before reliance.
+  - id: not_triggered
+    label: Used-goods notice check not triggered
+    summary: On the stated genuine-new condition, s.117’s used or reworked goods notice requirement is not
+      triggered. Other product obligations still need their own assessment.
+  - id: notice_gap
+    label: Condition-notice gap identified
+    summary: The stated used or reworked goods lack a clear, conspicuous notice on the goods under s.117.
+  - id: notice_present
+    label: Condition notice stated as present
+    summary: A clear, conspicuous notice on the stated used or reworked goods is reported. This identifies the
+      notice step only, not overall product compliance.
+reasons:
+  - id: scope_outside
+    label: Transaction outside the stated scope
+  - id: scope_uncertain
+    label: Consumer scope is not established
+  - id: goods_new
+    label: Goods stated to be genuinely new
+  - id: condition_unknown
+    label: Used or reworked condition is not established
+  - id: notice_missing
+    label: Required condition notice missing or inadequate
+  - id: notice_unknown
+    label: Notice on goods is not established
+  - id: notice_shown
+    label: Clear, conspicuous condition notice stated
+rows:
+  - id: scope-outside
+    when: consumer_transaction = outside
+    outcome: outside
+    reason: scope_outside
+    basis: FCCPA 2018, s.2; narrow scope assumption of this draft; sector interaction under ss.104–106 not
+      determined.
+  - id: scope-uncertain
+    when: consumer_transaction = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: FCCPA 2018, s.2; draft safety classification where scope, exemption or sector interaction is unresolved.
+  - id: new-goods
+    when: goods_condition = new
+    outcome: not_triggered
+    reason: goods_new
+    basis: "FCCPA s.117: notice requirement applies to goods used, second-hand, reconditioned, rebuilt or remade."
+  - id: condition-uncertain
+    when: goods_condition = uncertain
+    outcome: review
+    reason: condition_unknown
+    basis: FCCPA s.117; draft review classification for disputed goods condition.
+  - id: notice-gap
+    when: notice_on_goods = missing_or_inadequate
+    outcome: notice_gap
+    reason: notice_missing
+    basis: "FCCPA s.117: conspicuous, clear notice on the goods stating their condition."
+  - id: notice-uncertain
+    when: notice_on_goods = uncertain
+    outcome: review
+    reason: notice_unknown
+    basis: FCCPA s.117; draft review classification for disputed notice sufficiency.
+  - id: notice-present
+    when: always
+    outcome: notice_present
+    reason: notice_shown
+    basis: FCCPA s.117, limited to the stated condition notice.
+wordings:
+  - id: consumer
+    title: Was used or reconditioned status disclosed on the goods?
+    audience: Consumer or supplier reviewing the stated transaction
+    intro: Answer about the stated facts, not planned future acts. Choose uncertain when evidence or a legal
+      classification is disputed. This draft identifies only the narrow statutory issue described; it does not
+      determine an entire transaction’s legality or guarantee a remedy.
+    questions:
+      - fact: consumer_transaction
+        text: Is this an ordinary commercial supply to a consumer within or affecting Nigeria, with no known exemption
+          or conflicting sector rule?
+        help: This is a scope assumption, not a complete jurisdictional determination. For mixed business purchases,
+          foreign sellers, regulated sectors or disputed consumer status, choose uncertain. Do not enter
+          personal information.
+        answers:
+          covered: Within the stated consumer scope
+          outside: Outside the stated consumer scope
+          uncertain: Scope is uncertain
+      - fact: goods_condition
+        text: Are the goods used, second-hand, reconditioned, rebuilt or remade, or genuinely new?
+        help: Use evidence about the goods offered, agreed to be supplied or supplied. A seller calling an opened or
+          display item new does not resolve a dispute about its condition.
+        answers:
+          used_or_reworked: Used, second-hand or reworked goods
+          new: Genuinely new goods
+          uncertain: Goods condition is uncertain
+      - fact: notice_on_goods
+        text: Is there a conspicuous, clear notice on the goods stating their used or reworked condition?
+        help: Do not automatically equate a verbal statement, shelf card or online description with notice on the
+          goods. If the legal sufficiency of the notice location or visibility is disputed, choose uncertain.
+        answers:
+          clear_conspicuous: Clear and conspicuous notice on the goods
+          missing_or_inadequate: Notice missing or inadequate
+          uncertain: Notice form or visibility is uncertain
+open_points:
+  - id: CURRENT-LAW
+    text: A qualified Nigerian lawyer must verify amendments, final 2026 regulations, notices, case law and sector
+      rules as of actual use. The official library still described the 2026 instruments as exposure drafts
+      when inspected; failure to locate a final version is not proof of absence.
+    affects: []
+  - id: SCOPE
+    text: Confirm s.2 consumer/commercial scope, exemptions, mixed business use, foreign online sellers and
+      ss.104–106 interaction with sector regulators. The scope question is an explicit assumption, not a
+      universal jurisdictional test.
+    affects:
+      - consumer_transaction
+      - scope-outside
+      - scope-uncertain
+  - id: DRAFT-REVIEW
+    text: Review the exact facts, wording, priority rows, claimed basis, outcome labels and Simplified Chinese
+      display translation before practitioner certification. Circuit verification tests consistency with this
+      table, not law, evidence or receipt authenticity.
+    affects: []
+  - id: NOTICE-FORM
+    text: Confirm whether packaging, shelf cards and online listings can satisfy notice on the goods and how
+      conspicuousness is assessed. Do not treat verbal-only disclosure as automatically sufficient.
+    affects:
+      - notice_on_goods
+  - id: CONDITION
+    text: Confirm treatment of merely opened, returned or displayed goods and evidence contradicting a seller’s
+      assertion that goods are new. Quality, title and warranty remain separate.
+    affects:
+      - goods_condition
+      - new-goods

@@ -1,0 +1,272 @@
+# AI-authored publisher draft: not reviewed by a lawyer. Sources and open points require human review.
+format: rule/1
+id: ng-employment-termination-notice
+status: draft
+status_note: AI-authored publisher draft; not reviewed by a lawyer. Researched on 16 November 2026
+  for human Nigerian lawyer review. Narrow statutory test only; not legal advice or lawyer
+  certification. Current law, factual classifications and open points need review.
+title: Does ordinary termination notice meet the Labour Act period and writing requirements?
+area: Employment — narrow statutory duties
+jurisdiction: Nigeria (federal; Labour Act statutory scope)
+jurisdiction_code: NG
+description: Checks ordinary notice length and written form under s11, excluding the giving day. A
+  passing result does not decide dismissal reasons, procedural fairness, greater contract rights,
+  final wages or payment in lieu.
+sources:
+  - "Labour Act Cap L1 LFN 2004, s11(2)–(9), s9(7), inspected text:
+    https://www.placng.org/lawsofnigeria/laws/L1.pdf"
+  - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
+    savings/exemptions and definitions), inspected government copy:
+    https://nelex.gov.ng/documents/LABOUR_ACT.pdf"
+facts:
+  - id: coverage
+    label: Part I statutory coverage
+    kind: choice
+    values:
+      - id: covered
+        label: Covered by this provision
+      - id: excluded
+        label: Excluded from this provision
+      - id: uncertain
+        label: Not sure
+  - id: route
+    label: Termination route
+    kind: choice
+    values:
+      - id: ordinary
+        label: Ordinary notice route confirmed
+      - id: other
+        label: A different or special route applies
+      - id: uncertain
+        label: Not sure
+  - id: service
+    label: Continuous contract duration
+    kind: choice
+    values:
+      - id: up_to_three_months
+        label: Three months or less
+      - id: over_three_under_two
+        label: More than three months but less than two years
+      - id: two_under_five
+        label: Two years to less than five years
+      - id: five_or_more
+        label: Five years or more
+      - id: uncertain
+        label: Not sure
+  - id: period
+    label: Actual notice period
+    kind: choice
+    values:
+      - id: below_day
+        label: Less than one day
+      - id: day_under_week
+        label: At least one day but less than one week
+      - id: week_under_two
+        label: At least one week but less than two weeks
+      - id: two_under_month
+        label: At least two weeks but less than one calendar month
+      - id: month_or_more
+        label: At least one calendar month
+      - id: uncertain
+        label: Not sure
+  - id: count_verified
+    label: Giving day excluded from the count
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: writing
+    label: Written notice
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+outcomes:
+  - id: outside
+    label: Outside this narrow rule
+    summary: This provision has been classified as inapplicable. This result does not decide rights
+      under other laws or employment terms.
+  - id: review
+    label: Human lawyer review needed
+    summary: A material condition, legal classification or separate framework remains unresolved. No
+      positive statutory conclusion is made.
+  - id: short
+    label: Notice shorter than the statutory minimum
+    summary: The stated notice period is below the s11(2) minimum for the verified service band. Other
+      termination routes and contractual terms are separate.
+  - id: writing_missing
+    label: Written form required but not established
+    summary: The actual notice is at least one week and is stated not to be written. Section 11(3)
+      requires writing for that period.
+  - id: floor_met
+    label: Statutory notice period and form shown
+    summary: Only the stated s11 notice period and writing conditions are shown. This does not certify
+      the dismissal or all employment-law duties.
+reasons:
+  - id: scope_outside
+    label: This Part I provision is classified as inapplicable
+  - id: scope_uncertain
+    label: Statutory coverage has not been verified
+  - id: special_route
+    label: Different or unresolved termination route
+  - id: count_unverified
+    label: Giving-day exclusion or date count not established
+  - id: duration_uncertain
+    label: Service band or actual notice duration unknown
+  - id: short_notice
+    label: Actual notice is below the service-band minimum
+  - id: notice_not_written
+    label: Actual notice of at least one week is not written
+  - id: writing_uncertain
+    label: Required written notice has not been verified
+  - id: ordinary_floor
+    label: Ordinary notice period and required form shown
+rows:
+  - id: scope_outside
+    when: coverage = excluded
+    outcome: outside
+    reason: scope_outside
+    basis: Labour Act ss22, 86, 89 and 91; other-law rights preserved by s89(1).
+  - id: scope_uncertain
+    when: coverage = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: Labour Act ss22, 86, 89 and 91; unresolved coverage is reserved for human review.
+  - id: special_route
+    when: route != ordinary
+    outcome: review
+    reason: special_route
+    basis: Labour Act ss9(7), 11(5)–(9); statutory/contractual special routes require separate review.
+  - id: count_unverified
+    when: count_verified != met
+    outcome: review
+    reason: count_unverified
+    basis: Labour Act s11(4).
+  - id: duration_uncertain
+    when: service = uncertain or period = uncertain
+    outcome: review
+    reason: duration_uncertain
+    basis: Labour Act s11(2)–(4).
+  - id: short_notice
+    when: period = below_day or (service = over_three_under_two and period = day_under_week) or (service
+      = two_under_five and period in [day_under_week, week_under_two]) or (service = five_or_more
+      and period in [day_under_week, week_under_two, two_under_month])
+    outcome: short
+    reason: short_notice
+    basis: "Labour Act s11(2): <=3 months one day; >3 months and <2 years one week; >=2 and <5 years two
+      weeks; >=5 years one month."
+  - id: notice_not_written
+    when: period in [week_under_two, two_under_month, month_or_more] and writing = not_met
+    outcome: writing_missing
+    reason: notice_not_written
+    basis: Labour Act s11(3), keyed to actual notice period, not just minimum service band.
+  - id: writing_uncertain
+    when: period in [week_under_two, two_under_month, month_or_more] and writing = uncertain
+    outcome: review
+    reason: writing_uncertain
+    basis: Labour Act s11(3).
+  - id: ordinary_floor
+    when: always
+    outcome: floor_met
+    reason: ordinary_floor
+    basis: Labour Act s11(2)–(4) only; other duties and better contractual rights are not decided.
+wordings:
+  - id: workplace
+    title: For the workplace
+    audience: Workers, employers and their human legal reviewer
+    intro: Publisher draft, not reviewed by a lawyer. Choose Not sure when a date, classification or
+      condition has not been verified. The result addresses only the stated statutory question.
+    questions:
+      - fact: coverage
+        text: Has coverage by this Labour Act Part I provision been verified?
+        help: Confirm the relevant Part I provision applies to manual/clerical work after checking Labour
+          Act ss22, 86, 89 and 91. Exclusions include administrative, executive, technical or
+          professional functions; work outside the employer’s business; employer family; specified
+          outside agents/travellers and outworkers; shipping/aviation employment; serving armed
+          forces/police; co-operation agreements and relevant exemption orders. Public employment
+          alone does not decide coverage. Other legal rights may apply.
+        answers:
+          covered: Covered by this provision
+          excluded: Excluded from this provision
+          uncertain: Not sure
+      - fact: route
+        text: Is this ordinary notice, rather than expiry, misconduct, waiver, payment in lieu or a special
+          statutory framework?
+        answers:
+          ordinary: Ordinary notice route confirmed
+          other: A different or special route applies
+          uncertain: Not sure
+      - fact: service
+        text: What is the verified contract duration for the statutory notice band?
+        help: Do not round service. Exactly three months stays in the one-day band; exactly two years
+          requires two weeks; exactly five years requires one calendar month. The reviewer must
+          verify the date on which service is measured.
+        answers:
+          up_to_three_months: Three months or less
+          over_three_under_two: More than three months but less than two years
+          two_under_five: Two years to less than five years
+          five_or_more: Five years or more
+          uncertain: Not sure
+      - fact: period
+        text: What is the actual notice period after excluding the day notice is given?
+        help: Use verified calendar dates. A calendar month is not always thirty days. This question
+          concerns notice actually given, not merely a proposed future notice.
+        answers:
+          below_day: Less than one day
+          day_under_week: At least one day but less than one week
+          week_under_two: At least one week but less than two weeks
+          two_under_month: At least two weeks but less than one calendar month
+          month_or_more: At least one calendar month
+          uncertain: Not sure
+      - fact: count_verified
+        text: Has the notice count been verified to exclude the day notice is given?
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: writing
+        text: Was the notice given in writing?
+        help: Every actual notice period of one week or more must be in writing, even if the worker’s short
+          service would only require a one-day minimum. Contract terms may also require writing for
+          shorter notice.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+open_points:
+  - id: OP1
+    text: Human lawyer must verify current applicable Labour Act text, amendments, subsidiary/exemption
+      orders and Part I coverage. Government copies and 2026 corroboration do not establish a
+      complete Gazette audit.
+    affects:
+      - coverage
+  - id: OP2
+    text: Verify service measuring date, notice receipt/service evidence and calendar-month calculations.
+    affects:
+      - service
+      - period
+      - count_verified
+  - id: OP3
+    text: Review greater contractual/collective notice rights and special statutory/public-service
+      routes.
+    affects:
+      - route
+  - id: OP4
+    text: Dismissal grounds, discrimination, union rights, redundancy, maternity protection and
+      procedural fairness remain separate.
+    affects: []
+  - id: OP5
+    text: Payment in lieu, waiver, final wages and s11(8) absence during notice are not tested.
+    affects: []
+  - id: OP6
+    text: Verify writing even for <=3 months service if actual notice is >=one week.
+    affects:
+      - writing

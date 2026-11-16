@@ -97,6 +97,8 @@ async function rulePage(ruleId: Hex) {
   }
   const doc = r.doc;
   head.push(h('h1', { class: 'rule-title' }, doc.title), h('p', { class: 'mute' }, `${doc.jurisdiction} · rule in force from ${when(c.effectiveDate)}`));
+  if (doc.description) head.push(h('p', { class: 'lede' }, doc.description));
+  if (doc.draft && doc.statusNote) head.push(h('details', { class: 'rule-details' }, h('summary', {}, 'Draft research and review notes'), h('p', { class: 'mute', 'data-signed-original': '', lang: 'en' }, doc.statusNote)));
   if (c.supersededEffective > 0n) head.push(note('warn', `This rule was replaced from ${when(c.supersededEffective)}. `, c.successor !== `0x${'0'.repeat(64)}` ? h('a', { href: `#/rule/${c.successor}` }, 'See the newer rule.') : null));
   if (c.paused) head.push(note('warn', `${cap(recordNoun(c.signerKind))}s for this rule are paused: ${c.pauseReason}`));
   if (!c.signerApproved) head.push(note('warn', `${c.signerKind === 'publisher' ? 'The publisher' : 'The lawyer who certified this'} (${c.signerName}) is no longer on the approved list. The checker still works; ${recordNoun(c.signerKind)}s are not on sale.`));
@@ -174,6 +176,7 @@ function runQuestionnaire(r: LoadedRule, wi: number, host: HTMLElement) {
       const qu = w.questions.find((x) => doc.facts.findIndex((ff) => ff.id === x.fact) === f)!;
       const fact = doc.facts[f]!;
       kids.push(
+        w.intro ? h('p', { class: 'mute' }, w.intro) : null,
         h('p', { class: 'question-progress' }, `Question ${done + 1} of at most ${total} · Stops when the answer is settled`),
         h('div', { class: 'question-line', 'aria-hidden': 'true' }, h('span', { style: `width:${done / total * 100}%` })),
         h('section', { class: 'question' }, h('h2', { class: 'question-text', tabindex: '-1' }, qu.text), qu.help ? h('p', { class: 'mute' }, qu.help) : null,
@@ -190,6 +193,7 @@ function resultView(r: LoadedRule, wi: number, answers: (number | undefined)[]):
   const fin = q.finish(answers);
   const oc = fin.word & ((1 << L.outcomeBits) - 1), rs = fin.word >>> L.outcomeBits;
   const outcome = doc.outcomes[oc], reason = doc.reasons[rs];
+  const summary = outcomeSummary(doc, wi, oc);
   const chainLine = h('p', { class: 'mute' }, 'Confirming with the chain…');
   (async () => {
     try {
@@ -201,6 +205,7 @@ function resultView(r: LoadedRule, wi: number, answers: (number | undefined)[]):
   const kids: Kid[] = [
     h('section', { class: 'result' }, draftBanner(c), h('p', { class: 'eyebrow' }, 'Your result'), h('h2', { class: 'outcome', tabindex: '-1' }, outcome?.label ?? 'Result'),
       h('p', { class: 'result-reason' }, h('strong', {}, 'Why: '), reason?.label ? reason.label.replace(/[.!?]?$/, '.') : ''),
+      summary ? h('p', {}, summary) : null,
       h('p', { class: 'mute' }, 'Covers only these answers and this rule; it is not legal advice on your situation.'), chainLine,
       c.signerKind === 'publisher' ? h('p', { class: 'mute' }, 'A record of this result is not a certificate.') : null,
       h('div', { class: 'result-actions' }, h('button', { onclick: () => openVerification(r) }, 'Check this rule yourself'),
@@ -288,7 +293,8 @@ async function certPage(id: bigint) {
   const cw = await chain.evalOnChain(r.chain.processor, r.chain.circuitId, r.chain.nIn, c.input);
   const consistent = cw === c.result && chk.ok && chk.word === c.result;
   kids.push(note(consistent ? 'ok' : 'bad', consistent ? '✔ Re-checked just now: the checker on the chain, run on these answers, gives the recorded result, and the questions that were asked are enough to settle it.' : `✘ This ${noun} does not re-check. Do not rely on it.`));
-  kids.push(h('section', { class: 'letter-outcome' }, h('h2', {}, doc.outcomes[outcome]?.label ?? ''), h('p', {}, h('strong', {}, 'Why: '), doc.reasons[reason]?.label ?? '')));
+  const summary = outcomeSummary(doc, c.wording, outcome);
+  kids.push(h('section', { class: 'letter-outcome' }, h('h2', {}, doc.outcomes[outcome]?.label ?? ''), h('p', {}, h('strong', {}, 'Why: '), doc.reasons[reason]?.label ?? ''), summary ? h('p', { class: 'mute' }, summary) : null));
   if (ruleSuperseded) kids.push(note('warn', `The rule behind this ${noun} has since been replaced by a newer one. The ${noun} shows what the rule said when it was issued.`));
   kids.push(note(signerApproved ? 'ok' : 'warn', signerApproved ? `${signerKind === 'publisher' ? 'The publisher' : 'The lawyer who certified the rule'} (${r.chain.signerName}) is still on the approved list today.` : `${signerKind === 'publisher' ? 'The publisher' : 'The lawyer who certified the rule'} (${r.chain.signerName}) is no longer on the approved list. The ${noun} stays; the checker marks it.`));
   kids.push(h('dl', {}, h('dt', {}, 'Rule'), h('dd', {}, h('a', { href: `#/rule/${c.ruleId}` }, doc.title)), h('dt', {}, 'Issued'), h('dd', {}, when(c.issuedAt)), h('dt', {}, 'Issued by (wallet)'), h('dd', {}, mono(c.issuer)),

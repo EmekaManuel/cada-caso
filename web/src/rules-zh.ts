@@ -1,5 +1,7 @@
+import commonRulesZh from '../../rules/drafts/ng-common-2026/translations.json' with { type: 'json' };
 /** Auxiliary translations of the current example rules. English signed documents remain authoritative. */
 export const rulesZh: Record<string, string> = {
+  ...commonRulesZh,
   'Yes': '是', 'No': '否', 'None': '无',
   'OUT': '不在适用范围（OUT）', 'OUTSIDE': '不在适用范围（OUTSIDE）',
   'NOT-REQUIRED': '无需（NOT-REQUIRED）',
@@ -102,7 +104,24 @@ export const rulesZh: Record<string, string> = {
   'must be unambiguous': '须明确无歧义', 'service provisions': '送达规定', 'agreed period binds': '约定期限具有约束力',
   'Draft: at will 1 week; monthly 1 month; quarterly 3 months; half-yearly 3 months; yearly 6 months.': '草案：随意租赁1周；按月租赁1个月；按季度租赁3个月；按半年租赁3个月；按年租赁6个月。',
   'None given in the draft. This is the catch-all row; see open points 14 and C3.': '草案未提供依据。此为兜底行；参见待解决点14及C3。',
+  'On the facts you gave, the Nigeria Data Protection Act does not apply to this processing, so no registration arises under it.': '根据您提供的事实，《尼日利亚数据保护法》不适用于此处理活动，因此不会产生该法规定的登记义务。',
+  "On the facts you gave, your organisation is not a data controller or processor of major importance and is not required to register. The Act's other duties still apply.": '根据您提供的事实，您的组织不属于具有重大重要性的数据控制者或处理者，无需登记。该法规定的其他义务仍然适用。',
+  'On the facts you gave, your organisation must register at the Ultra-High Level.': '根据您提供的事实，您的组织必须登记为超高等级。',
+  'On the facts you gave, your organisation must register at the Extra-High Level.': '根据您提供的事实，您的组织必须登记为特高等级。',
+  'On the facts you gave, your organisation must register at the Ordinary-High Level.': '根据您提供的事实，您的组织必须登记为普通高等级。',
+  'This check does not cover your premises. A different law applies.': '本核查不涵盖您的房产，应适用其他法律。',
+  'This check does not cover these premises. A different law applies.': '本核查不涵盖该房产，应适用其他法律。',
+  'The law does not require a notice to quit in your situation. The landlord needs only a 7-day notice of intention to recover possession before going to court, so a flaw in the notice to quit is unlikely to protect you.': '在您的情况下，法律不要求终止租赁通知。房东在起诉前仅须发出7天的拟收回占有通知，因此终止租赁通知的缺陷可能无法对您起保护作用。',
+  "On the facts you gave, this notice does not appear to meet the law's requirements. A landlord relying on it risks having the court case struck out.": '根据您提供的事实，此通知似乎不符合法律要求。房东依赖此通知起诉，可能面临案件被撤销的风险。',
+  "On the facts you gave, this notice appears to meet the law's requirements. The landlord must still serve a 7-day notice after it expires and obtain a court order. Nobody may remove you without one.": '根据您提供的事实，此通知表面符合法律要求。房东在其期满后仍须送达7天通知，并取得法院命令。没有法院命令，任何人均不得将您驱离。',
+  "On the facts you gave, this notice appears to meet the law's requirements. After it expires, a 7-day notice of intention to recover possession and a court order are still required. Removing a tenant without a court order is unlawful.": '根据您提供的事实，此通知表面符合法律要求。期满后仍须发出7天的拟收回占有通知，并取得法院命令。没有法院命令，驱离租客属于违法行为。',
+  "On the facts you gave, this notice does not appear to meet the law's requirements. A claim based on it risks being struck out. Correct the point shown and serve a fresh notice.": '根据您提供的事实，此通知似乎不符合法律要求。依赖此通知的诉讼可能被撤销。应修正所指出的问题并重新送达通知。',
+  'The law does not require a notice to quit in this situation. A 7-day notice of intention to recover possession is still required before going to court.': '在此情况下，法律不要求终止租赁通知。但在起诉前仍须发出7天的拟收回占有通知。',
   // Fictional library fixture, used to demonstrate both wordings and lawyer/publisher distinctions.
+  'For the librarian checking a fee': '供核查费用的图书馆管理员使用',
+  'For the member who was sent the fee': '供收到费用通知的会员使用',
+  'Answer from the borrowing record and the library calendar.': '根据借阅记录和图书馆日历回答。',
+  'Answer from your own memory and your borrowing receipt.': '根据您的记忆和借阅凭据回答。',
   'May this library late fee be charged?': '可以收取这笔图书馆逾期费用吗？',
   'Checks whether a late fee on an overdue library item may be charged under an invented lending policy.': '根据虚构的借阅政策，核查是否可以对逾期借阅物品收取费用。',
   'A fictional municipal library (not a real place)': '虚构的市立图书馆（并非真实机构）',

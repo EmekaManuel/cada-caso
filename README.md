@@ -65,6 +65,7 @@ Our rules use no REF instructions, so evaluation does not depend on looking up a
 | Site-host circuit ID | **not yet deployed** | Add after the tape-out receipt |
 | NDPC rule circuit ID | **not yet deployed** | Publisher draft publication authorized; awaiting funding and confirmed deployment addresses |
 | Lagos rule circuit ID | **not yet deployed** | Publisher draft publication authorized; awaiting funding and confirmed deployment addresses |
+| Twenty new Nigerian rule circuit IDs | **not yet deployed** | Complete batch published and verified only on a local fork; human review pending |
 | Sign-off registry | **not yet deployed** | Add after deployment |
 | Certificate desk | **not yet deployed** | Add after deployment |
 | Site container | **not yet deployed** | Add after opening |
@@ -95,7 +96,7 @@ The platform share and treasury are fixed at desk deployment; the production des
 ## Honest status
 
 - **Live today:** the external TapeOut/DeWEB infrastructure on X Layer. Cada Caso's engine, contracts and frontend are built and tested locally and on forks; the Cada Caso service is **not yet deployed** on mainnet.
-- **Legal placeholders:** Lagos notice-to-quit and NDPC registration are **AI-drafted and pending legal review**. The owner is a non-lawyer publisher. The local NDPC demo is published by **Test Publisher (fork only)**; the library rule is an invented test policy signed by **Test Lawyer (fork only)**. No real lawyer certification is claimed. Both drafts keep the signed label “Draft rule, not reviewed by a lawyer. Do not rely on it.” on every rule/result/record view and in `check()`. The production signing path is `--publish-draft --as publisher`.
+- **Legal drafts:** Lagos notice-to-quit, NDPC registration and the **20 new Nigerian drafts** are AI-drafted and pending legal review. The owner is a non-lawyer publisher. Local draft demos use **Test Publisher (fork only)**; the library rule is an invented test policy signed by **Test Lawyer (fork only)**. No real lawyer certification is claimed. All drafts keep the signed label “Draft rule, not reviewed by a lawyer. Do not rely on it.” on every rule/result/record view and in `check()`. The production signing path is `--publish-draft --as publisher`.
 - **Labels stay explicit:** a publisher's statement is **“Published by <name>. Not certified by a lawyer.”** A practitioner’s is **“Certified by <name>, <enrolment>.”** They occupy the same place and size. Publisher purchases are **records**, including on the printed document.
 - **Immutable scope:** taped-out rule logic and our registry/desk contract code have no upgrade path. The **TapeOut factory is upgradeable**. The registry asks it whether a processor is valid at registration; evaluation, issuance and withdrawal use the processor. TapeKit's pinned factory implementation differs from the implementation read on chain; site display uses separate store pins.
 - **Admin powers:** approve/revoke signers, pause/unpause sales of an individual rule with a recorded reason, and hand over the admin role in two steps. The admin cannot edit rules or certificates, change the platform share, or take another party's balance. A multisignature handover is a plan, not a completed safeguard.
@@ -120,6 +121,26 @@ The questionnaire derives skip logic from the verified circuit table and stores 
 The certificate page re-evaluates the result and checks that the asked answers settle both outcome and reason.
 
 For depth: [rule format](docs/RULE-FORMAT.md), [table digest](docs/TABLE-DIGEST.md), [contracts and consumer checks](docs/CONTRACTS.md), [protocol evidence](docs/TAPEOUT.md), [decisions](docs/DECISIONS.md), [processor parameters and story](docs/PROCESSOR-PROPOSAL.md).
+
+## Twenty Nigerian drafts for human review
+
+The [new draft catalog](rules/drafts/ng-common-2026/) adds seven consumer matters (prices, used goods, receipts, cancellation, returns and risk terms), seven employment matters (particulars, notice, holidays, sick leave, wages, deductions and maternity pay), and six business/privacy matters (company formation/capital, marketing objections, consent, DPIAs and breach notices). These are narrow federal checks, with disputed facts and excluded matters routed to review. They are additional to the Lagos and NDPC-registration drafts.
+
+The [lawyer review guide](reports/Common%20Nigerian%20legal%20rule%20drafts.md) links all 20 sources and identifies the statute provisions, scope limits and unresolved questions. Each YAML has open points; each compiled every-case document exposes the priority table and claimed basis. Chinese display translations cover all new questions and result explanations. English remains the signed original.
+
+```sh
+npm run rules:build                 # compile all 20; compare every circuit input with its draft table
+npm run rules:fork                  # publish/sign/register and issue records ONLY on a local fork
+npm run rules:pack                  # shareable lawyer pack under build/ng-common-2026/
+```
+
+The build checks all **139,328 input encodings** across **1,385 NAND gates**. The independent examples cover 161 boundary/exception cases, including all valid completions of omitted facts. These are implementation checks, not legal validation. Mainnet publication remains pending.
+
+The complete local fork rehearsal passed for all 20 signatures, registrations, public verifications, record issues and rechecks. Browser checks cover all 20 English/Chinese index titles, phone/desktop fit, and sample scope notes, questionnaire introductions, result/record explanations and printed draft warnings.
+
+At the planned 0.005 BEM mint price and the fork-read 0.01 BEM protocol fee per mint, this batch alone needed **0.695 BEM held at the peak**, spent **0.20 BEM net**, and paid **0.026 OKB in tape-out fees before gas**. Adding the existing host/NDPC/Lagos sequence gives a calculated **0.825 BEM peak** and **0.0299 OKB tape-out fees**, excluding hosting, contract deployment and all gas. Funding must be re-quoted and approved before mainnet signing; the earlier 0.8 BEM planning figure covered the original three-circuit sequence.
+
+To explore the 20-rule fork manually, run `npm run rules:fork; read -r keep_fixture_open` in one terminal, serve `web/dist` from another, then open `http://localhost:8080`. The fork uses test accounts and explicitly labelled draft records.
 
 ## Run locally and run the tests
 
@@ -149,7 +170,7 @@ It uses throwaway test accounts. It does not spend real funds or sign with a rea
 
 The frontend supports English and Simplified Chinese (简体中文), selectable in the header. English is the default; an explicit choice is saved in this browser when storage is available. Switching preserves answers, results, verification progress and any entered reference. Translations ship with the static app; no translation service receives user data.
 
-Chinese rule wording is an unsigned auxiliary translation of the current examples. Verification always uses the original signed English document. Every Chinese rule/record view states this; draft views and printouts retain the exact signed English warning alongside its Chinese translation. Unknown rule content, original source citations and technical details remain in English. Add new display translations in `web/src/rules-zh.ts`; do not edit signed documents to localize them.
+Chinese rule wording is an unsigned auxiliary translation of the current examples and the 20 new drafts. Verification always uses the original signed English document. Every Chinese rule/record view states this; draft views and printouts retain the exact signed English warning alongside its Chinese translation. Unknown rule content, original source citations and research notes remain in English. Add display translations in `web/src/rules-zh.ts` or the imported draft dictionary; do not edit signed documents to localize them.
 
 `node web/test-i18n.ts` checks current questionnaire coverage and translation boundaries. `node web/test-i18n-ui.mjs --screenshots` exercises language switching, payment arguments, records, printing and phone/desktop layout against the local fixture; Chinese screenshots are saved under `/private/tmp/cada-caso-zh/`. The complete local suite also tests Chinese tamper refusal and the no-wallet path.
 
@@ -157,24 +178,25 @@ Verified on 16 November 2026:
 
 | Check | Passed |
 |---|---:|
-| Node engine/tool tests, including exhaustive 24-bit input coverage | 67 |
-| Foundry contract tests, including a 256-run fee-split fuzz test | 59 |
+| Node engine/tool tests, including the 20-rule batch and exhaustive 24-bit input coverage | 231 |
+| Foundry contract tests, including a 256-run fee-split fuzz test (prior contract verification) | 60 |
 | Web model checks | 9 |
 | Browser: tampered document / no-wallet / full payment journey with screenshots | 10 / 25 / 52 |
 | Mirror equality and negative checks | 3 |
 | End-to-end signing, registration and public verification | 13 |
+| New Nigerian batch: signature, registration, public verification, record and recheck journeys | 20 |
 
 All listed checks passed with no skipped engine/contract tests and no errors in the full browser journey.
 [Phone and desktop screenshots](docs/screenshots/README.md) cover home, a question, a result, verification in progress, payment and a certificate.
 The certificate print stylesheet preserves the test label and fits the fixture on one A4 page.
 
-Current minified JavaScript: **348,703 bytes** (**115,005 bytes gzip**). HTML: 16,694 bytes; CSS: 10,444 bytes.
+Current minified JavaScript: **524,686 bytes** (**157,392 bytes gzip**). HTML: 16,694 bytes; CSS: 10,444 bytes.
 Licence notices, local SVGs, configuration and published rule documents are separate static files. Sizes are reported by `npm run web:build`.
 
 ## Licence
 
 - **Code:** MIT ([LICENSE](LICENSE)).
-- **Rule files and documentation:** CC BY 4.0 ([text](LICENSE-CC-BY-4.0.txt)). That covers `rules/` and `docs/` and the rule documents the site publishes. It does not make a rule correct or reviewed by a lawyer; the AI-drafted rules here are drafts, not reviewed by a lawyer, and not legal advice.
+- **Rule files and documentation:** CC BY 4.0 ([text](LICENSE-CC-BY-4.0.txt)). That covers `rules/`, `docs/`, `reports/`, `research_notes/` and the rule documents the site publishes. It does not make a rule correct or reviewed by a lawyer; the AI-drafted rules here are drafts, not reviewed by a lawyer, and not legal advice.
 - **The name "Cada Caso", "CASO" and the brand assets in `brand/`: not licensed for reuse.** If you fork the site, give it your own name and artwork.
 
 What is covered and what is not, in full: [LICENSING.md](LICENSING.md).

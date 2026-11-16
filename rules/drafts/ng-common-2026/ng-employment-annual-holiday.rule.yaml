@@ -1,0 +1,209 @@
+# AI-authored publisher draft: not reviewed by a lawyer. Sources and open points require human review.
+format: rule/1
+id: ng-employment-annual-holiday
+status: draft
+status_note: AI-authored publisher draft; not reviewed by a lawyer. Researched on 16 November 2026
+  for human Nigerian lawyer review. Narrow statutory test only; not legal advice or lawyer
+  certification. Current law, factual classifications and open points need review.
+title: What is the Labour Act minimum for a first earned annual holiday?
+area: Employment — narrow statutory duties
+jurisdiction: Nigeria (federal; Labour Act statutory scope)
+jurisdiction_code: NG
+description: Tests the six- or twelve-working-day floor after the first twelve continuous months
+  under s18(1). It does not decide holiday scheduling, deferral, repeated annual periods,
+  termination cash-out or better employment terms.
+sources:
+  - "Labour Act Cap L1 LFN 2004, s18(1)–(4) and s19, inspected text:
+    https://www.placng.org/lawsofnigeria/laws/L1.pdf"
+  - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
+    savings/exemptions and definitions), inspected government copy:
+    https://nelex.gov.ng/documents/LABOUR_ACT.pdf"
+facts:
+  - id: coverage
+    label: Part I statutory coverage
+    kind: choice
+    values:
+      - id: covered
+        label: Covered by this provision
+      - id: excluded
+        label: Excluded from this provision
+      - id: uncertain
+        label: Not sure
+  - id: employment
+    label: Employment continues
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: service
+    label: First twelve continuous months completed
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: age
+    label: Age for the earned-holiday threshold
+    kind: choice
+    values:
+      - id: under_sixteen
+        label: Under sixteen years
+      - id: sixteen_or_more
+        label: Sixteen years or older
+      - id: uncertain
+        label: Not sure
+outcomes:
+  - id: outside
+    label: Outside this narrow rule
+    summary: This provision has been classified as inapplicable. This result does not decide rights
+      under other laws or employment terms.
+  - id: review
+    label: Human lawyer review needed
+    summary: A material condition, legal classification or separate framework remains unresolved. No
+      positive statutory conclusion is made.
+  - id: not_earned
+    label: First full holiday not yet earned under this branch
+    summary: Twelve continuous months have not been established as completed. Other contractual leave
+      and termination payment rights are not decided.
+  - id: six_days
+    label: At least six working days with statutory full pay
+    summary: For the verified age-sixteen-or-older branch, s18(1) provides at least six working days.
+      Pay calculation, deferral and better terms are separate.
+  - id: twelve_days
+    label: At least twelve working days with statutory full pay
+    summary: For the verified under-sixteen branch, including apprentices, s18(1) provides at least
+      twelve working days. This does not approve child employment.
+reasons:
+  - id: scope_outside
+    label: This Part I provision is classified as inapplicable
+  - id: scope_uncertain
+    label: Statutory coverage has not been verified
+  - id: employment_ended
+    label: Contract ended or continuing status uncertain
+  - id: first_year_incomplete
+    label: First twelve continuous months not completed
+  - id: service_uncertain
+    label: Continuous-service threshold uncertain
+  - id: young_worker
+    label: Under sixteen after first twelve continuous months
+  - id: adult_worker
+    label: Sixteen or older after first twelve continuous months
+  - id: age_uncertain
+    label: Age threshold date requires review
+rows:
+  - id: scope_outside
+    when: coverage = excluded
+    outcome: outside
+    reason: scope_outside
+    basis: Labour Act ss22, 86, 89 and 91; other-law rights preserved by s89(1).
+  - id: scope_uncertain
+    when: coverage = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: Labour Act ss22, 86, 89 and 91; unresolved coverage is reserved for human review.
+  - id: employment_ended
+    when: employment != met
+    outcome: review
+    reason: employment_ended
+    basis: Labour Act s18(4); termination proportional payment is outside this s18(1) test.
+  - id: first_year_incomplete
+    when: service = not_met
+    outcome: not_earned
+    reason: first_year_incomplete
+    basis: Labour Act s18(1); other contractual leave rights not decided.
+  - id: service_uncertain
+    when: service = uncertain
+    outcome: review
+    reason: service_uncertain
+    basis: Labour Act s18(1).
+  - id: young_worker
+    when: age = under_sixteen
+    outcome: twelve_days
+    reason: young_worker
+    basis: Labour Act s18(1)(b), including apprentices.
+  - id: adult_worker
+    when: age = sixteen_or_more
+    outcome: six_days
+    reason: adult_worker
+    basis: Labour Act s18(1)(a).
+  - id: age_uncertain
+    when: always
+    outcome: review
+    reason: age_uncertain
+    basis: Labour Act s18(1); unresolved age classification reserved for review.
+wordings:
+  - id: workplace
+    title: For the workplace
+    audience: Workers, employers and their human legal reviewer
+    intro: Publisher draft, not reviewed by a lawyer. Choose Not sure when a date, classification or
+      condition has not been verified. The result addresses only the stated statutory question.
+    questions:
+      - fact: coverage
+        text: Has coverage by this Labour Act Part I provision been verified?
+        help: Confirm the relevant Part I provision applies to manual/clerical work after checking Labour
+          Act ss22, 86, 89 and 91. Exclusions include administrative, executive, technical or
+          professional functions; work outside the employer’s business; employer family; specified
+          outside agents/travellers and outworkers; shipping/aviation employment; serving armed
+          forces/police; co-operation agreements and relevant exemption orders. Public employment
+          alone does not decide coverage. Other legal rights may apply.
+        answers:
+          covered: Covered by this provision
+          excluded: Excluded from this provision
+          uncertain: Not sure
+      - fact: employment
+        text: Does the employment contract still continue?
+        help: Termination can trigger separate proportional-payment rights under s18(4), including some
+          service periods shorter than twelve months.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: service
+        text: Have the first twelve months of continuous employment been completed?
+        help: Use verified calendar dates and continuous-service evidence. Better contract leave may arise
+          earlier.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: age
+        text: What is the verified age category for this earned holiday?
+        help: The under-sixteen floor includes apprentices. If a sixteenth birthday affects which date to
+          use, choose Not sure for lawyer review. This does not assess lawful child employment.
+        answers:
+          under_sixteen: Under sixteen years
+          sixteen_or_more: Sixteen years or older
+          uncertain: Not sure
+open_points:
+  - id: OP1
+    text: Human lawyer must verify current applicable Labour Act text, amendments, subsidiary/exemption
+      orders and Part I coverage. Government copies and 2026 corroboration do not establish a
+      complete Gazette audit.
+    affects:
+      - coverage
+  - id: OP2
+    text: Verify continuous-service dates and age measuring date, especially a sixteenth birthday
+      between accrual and holiday.
+    affects:
+      - service
+      - age
+  - id: OP3
+    text: Holiday deferral/timing, recurring years and s18(4) termination proportional payment are
+      excluded.
+    affects:
+      - employment
+  - id: OP4
+    text: Verify pay base under s19 and any more favourable terms; do not treat six/twelve days as a
+      maximum.
+    affects: []
+  - id: OP5
+    text: Lawfulness of child/apprentice employment is separate from the holiday floor.
+    affects:
+      - age

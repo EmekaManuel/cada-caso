@@ -1,0 +1,242 @@
+# AI-GENERATED DRAFT — not reviewed by a lawyer.
+# Chinese translations are display-only and have not received human review.
+format: rule/1
+id: consumer-defective-goods-return-nigeria
+status: draft
+status_note: AI-generated draft, not reviewed by a lawyer. Do not rely on it. Official FCCPA gazette and
+  linked explanatory sources inspected on 16 November 2026; current-law, amendments, case law, sector rules,
+  facts and Simplified Chinese display translation have not received human legal review. The 2026 regulations
+  were listed as exposure drafts in the inspected official library; no final version was located, which does
+  not prove that none exists.
+title: Does the three-month defective-goods return route apply?
+area: Consumer protection
+jurisdiction: Nigeria (federal; narrow FCCPA consumer check)
+jurisdiction_code: NG
+description: Checks the s.132(2) return route for delivered goods failing s.131(1) general standards and
+  returned within three months. The route involves repair, replacement or refund; it does not promise a
+  consumer-selected immediate cash refund or extinguish other rights after three months.
+sources:
+  - "Federal Competition and Consumer Protection Act 2018 (Act No. 1 of 2019), official gazette hosted by
+    FCCPC; inspected 16 November 2026: https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf;
+    operative provision: ss.131(1), 132(2), gazette p.A70."
+  - "FCCPC public consumer-rights guide (secondary explanatory summary, not substituted for gazette text);
+    inspected 16 November 2026:
+    https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/"
+  - "FCCPC regulations library, which listed the 2026 Consumer Protection Regulations as exposure drafts when
+    inspected 16 November 2026: https://fccpc.gov.ng/resources-library/regulations/"
+  - "FCCPC April 2026 exposure notice, not treated as enacted law; inspected 16 November 2026:
+    https://fccpc.gov.ng/wp-content/uploads/2026/04/FCCPC-Consumer-Protection-Exposure-Notice.pdf"
+  - "NAN consumer-redress interview reported by Nairametrics, 30 June 2022; secondary corroboration inspected
+    16 November 2026:
+    https://nairametrics.com/2022/06/30/fccpc-explains-how-nigerian-consumers-can-legally-seek-redress-from-s\
+    upermarkets-for-poor-goods/"
+  - "Legal500 consumer-protection framework, 2026; secondary corroboration inspected 16 November 2026:
+    https://www.legal500.com/intelligence/nigeria/consumer-protection/regulatory-framework-for-consumer-prote\
+    ction-in-nigeria%3B-the-way-forward-in-protecting-the-rights-of-consumers-in-nigeria"
+facts:
+  - id: consumer_transaction
+    label: Nigerian consumer transaction scope
+    kind: choice
+    values:
+      - id: covered
+        label: Within the stated consumer scope
+      - id: outside
+        label: Outside the stated consumer scope
+      - id: uncertain
+        label: Scope is uncertain
+  - id: delivered_goods
+    label: Delivery of goods
+    kind: choice
+    values:
+      - id: confirmed
+        label: Goods delivered
+      - id: absent
+        label: Goods not delivered
+      - id: uncertain
+        label: Goods delivery is uncertain
+  - id: fails_general_standards
+    label: Failure of general goods standards
+    kind: choice
+    values:
+      - id: confirmed
+        label: Failure of general standards established
+      - id: absent
+        label: No failure of general standards
+      - id: uncertain
+        label: Standards failure is uncertain
+  - id: return_within_three_months
+    label: Return within three months of delivery
+    kind: choice
+    values:
+      - id: confirmed
+        label: Return within three months established
+      - id: absent
+        label: Return outside three months established
+      - id: uncertain
+        label: Three-month timing is uncertain
+outcomes:
+  - id: outside
+    label: Outside this narrow check
+    summary: The stated facts do not establish application of this check. Other laws or rights may need review.
+  - id: review
+    label: Needs review
+    summary: A material fact or legal classification is uncertain. A qualified Nigerian lawyer should review it
+      before reliance.
+  - id: other_remedies
+    label: Other remedies need review
+    summary: The stated facts do not establish this specific three-month return route. Other statutory remedies,
+      contract terms or warranties may still apply; this is not a finding that all rights have expired.
+  - id: return_remedy_route
+    label: Return-remedy route identified
+    summary: "The stated standards failure and return within three months identify the s.132(2) route: return
+      without penalty at supplier risk and expense, followed by repair, replacement or refund. This draft does
+      not decide who chooses the remedy."
+reasons:
+  - id: scope_outside
+    label: Transaction outside the stated scope
+  - id: scope_uncertain
+    label: Consumer scope is not established
+  - id: no_delivery
+    label: No delivered goods stated
+  - id: delivery_unknown
+    label: Goods delivery is not established
+  - id: no_failure
+    label: No general-standards failure stated
+  - id: failure_unknown
+    label: General-standards failure is not established
+  - id: outside_period
+    label: Return stated outside the three-month period
+  - id: period_unknown
+    label: Three-month return timing is not established
+  - id: route_conditions
+    label: Standards failure and return within three months stated
+rows:
+  - id: scope-outside
+    when: consumer_transaction = outside
+    outcome: outside
+    reason: scope_outside
+    basis: FCCPA 2018, s.2; narrow scope assumption of this draft; sector interaction under ss.104–106 not
+      determined.
+  - id: scope-uncertain
+    when: consumer_transaction = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: FCCPA 2018, s.2; draft safety classification where scope, exemption or sector interaction is unresolved.
+  - id: not-delivered
+    when: delivered_goods = absent
+    outcome: outside
+    reason: no_delivery
+    basis: "FCCPA s.132(2): return of delivered goods under this check."
+  - id: delivery-uncertain
+    when: delivered_goods = uncertain
+    outcome: review
+    reason: delivery_unknown
+    basis: FCCPA s.132(2); draft review classification for disputed delivery.
+  - id: no-standards-failure
+    when: fails_general_standards = absent
+    outcome: other_remedies
+    reason: no_failure
+    basis: "FCCPA ss.131(1), 132(2): general-standards failure condition not established; other remedies not
+      decided."
+  - id: failure-uncertain
+    when: fails_general_standards = uncertain
+    outcome: review
+    reason: failure_unknown
+    basis: FCCPA ss.131(1), 132(2); disputed standards or cause requires review.
+  - id: outside-period
+    when: return_within_three_months = absent
+    outcome: other_remedies
+    reason: outside_period
+    basis: "FCCPA s.132(2): three months after delivery; absence of this route does not extinguish other rights."
+  - id: period-uncertain
+    when: return_within_three_months = uncertain
+    outcome: review
+    reason: period_unknown
+    basis: FCCPA s.132(2); disputed legal month-counting or return timing requires review.
+  - id: return-remedy
+    when: always
+    outcome: return_remedy_route
+    reason: route_conditions
+    basis: "FCCPA ss.131(1), 132(2): no-penalty return at supplier risk/expense; repair, replacement or refund.
+      Remedy selection not determined."
+wordings:
+  - id: consumer
+    title: Does the three-month defective-goods return route apply?
+    audience: Consumer or supplier reviewing the stated transaction
+    intro: Answer about the stated facts, not planned future acts. Choose uncertain when evidence or a legal
+      classification is disputed. This draft identifies only the narrow statutory issue described; it does not
+      determine an entire transaction’s legality or guarantee a remedy.
+    questions:
+      - fact: consumer_transaction
+        text: Is this an ordinary commercial supply to a consumer within or affecting Nigeria, with no known exemption
+          or conflicting sector rule?
+        help: This is a scope assumption, not a complete jurisdictional determination. For mixed business purchases,
+          foreign sellers, regulated sectors or disputed consumer status, choose uncertain. Do not enter
+          personal information.
+        answers:
+          covered: Within the stated consumer scope
+          outside: Outside the stated consumer scope
+          uncertain: Scope is uncertain
+      - fact: delivered_goods
+        text: Were goods delivered under the transaction?
+        help: This check concerns goods, not a service-only complaint or an unfulfilled order. A disputed delivery
+          should be classified as uncertain.
+        answers:
+          confirmed: Goods delivered
+          absent: Goods not delivered
+          uncertain: Goods delivery is uncertain
+      - fact: fails_general_standards
+        text: Do the goods fail the general standards in s.131(1)?
+        help: Consider normal-purpose suitability, quality and working order, absence of defects, reasonable
+          durability and applicable sector standards. Disputed cause, misuse or technical evidence belongs
+          under uncertain. This is not every disappointment or change of mind.
+        answers:
+          confirmed: Failure of general standards established
+          absent: No failure of general standards
+          uncertain: Standards failure is uncertain
+      - fact: return_within_three_months
+        text: Were the goods returned to the supplier within three months after delivery?
+        help: Use the actual return and delivery dates without entering them here. Three months is not six months or
+          an automatic 90-day rule. Calendar-month counting and inclusive boundary dates need legal
+          confirmation; disputed timing should be uncertain.
+        answers:
+          confirmed: Return within three months established
+          absent: Return outside three months established
+          uncertain: Three-month timing is uncertain
+open_points:
+  - id: CURRENT-LAW
+    text: A qualified Nigerian lawyer must verify amendments, final 2026 regulations, notices, case law and sector
+      rules as of actual use. The official library still described the 2026 instruments as exposure drafts
+      when inspected; failure to locate a final version is not proof of absence.
+    affects: []
+  - id: SCOPE
+    text: Confirm s.2 consumer/commercial scope, exemptions, mixed business use, foreign online sellers and
+      ss.104–106 interaction with sector regulators. The scope question is an explicit assumption, not a
+      universal jurisdictional test.
+    affects:
+      - consumer_transaction
+      - scope-outside
+      - scope-uncertain
+  - id: DRAFT-REVIEW
+    text: Review the exact facts, wording, priority rows, claimed basis, outcome labels and Simplified Chinese
+      display translation before practitioner certification. Circuit verification tests consistency with this
+      table, not law, evidence or receipt authenticity.
+    affects: []
+  - id: MONTH-COUNTING
+    text: Confirm legal counting of calendar months, delivery/return events and inclusive boundary dates. Do not
+      replace the statutory three months with six months or a universal 90 days.
+    affects:
+      - return_within_three_months
+      - period-uncertain
+  - id: DEFECT-AND-CAUSE
+    text: Confirm proof of standards failure, consumer-caused damage, misuse, reasonable durability, disclosed
+      condition, digital goods and sector standards. Services are not mechanically treated as goods.
+    affects:
+      - fails_general_standards
+  - id: REMEDY-SELECTION
+    text: The inspected s.132(2) text lists repair, replacement or refund without expressly assigning the choice
+      to the consumer. Confirm remedy selection, repaired goods, penalties, supplier expense/risk and other
+      rights or warranties after three months.
+    affects:
+      - return-remedy
+      - outside-period

@@ -1,0 +1,231 @@
+# AI-authored publisher draft: not reviewed by a lawyer. Sources and open points require human review.
+format: rule/1
+id: ng-employment-written-particulars
+status: draft
+status_note: AI-authored publisher draft; not reviewed by a lawyer. Researched on 16 November 2026
+  for human Nigerian lawyer review. Narrow statutory test only; not legal advice or lawyer
+  certification. Current law, factual classifications and open points need review.
+title: Is an initial written statement of employment particulars still required?
+area: Employment — narrow statutory duties
+jurisdiction: Nigeria (federal; Labour Act statutory scope)
+jurisdiction_code: NG
+description: Tests the initial written-particulars duty under Labour Act s7 for a covered worker. It
+  does not invalidate oral contracts, certify past timely delivery, or decide later
+  change-notification duties.
+sources:
+  - "Labour Act Cap L1 LFN 2004, s7(1)–(6), s91 (oral contracts), inspected text:
+    https://www.placng.org/lawsofnigeria/laws/L1.pdf"
+  - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
+    savings/exemptions and definitions), inspected government copy:
+    https://nelex.gov.ng/documents/LABOUR_ACT.pdf"
+facts:
+  - id: coverage
+    label: Part I statutory coverage
+    kind: choice
+    values:
+      - id: covered
+        label: Covered by this provision
+      - id: excluded
+        label: Excluded from this provision
+      - id: uncertain
+        label: Not sure
+  - id: rehire
+    label: Same-terms rehire exemption
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: documents
+    label: Initial documentation
+    kind: choice
+    values:
+      - id: contract_copy
+        label: Complete written contract and worker-held copy
+      - id: statement
+        label: Complete written statement with accessible references
+      - id: missing
+        label: Missing or incomplete documentation
+      - id: uncertain
+        label: Not sure
+  - id: elapsed
+    label: Time since employment began
+    kind: choice
+    values:
+      - id: before
+        label: Before the three-month anniversary
+      - id: reached
+        label: At or after the three-month anniversary
+      - id: uncertain
+        label: Not sure
+outcomes:
+  - id: outside
+    label: Outside this narrow rule
+    summary: This provision has been classified as inapplicable. This result does not decide rights
+      under other laws or employment terms.
+  - id: review
+    label: Human lawyer review needed
+    summary: A material condition, legal classification or separate framework remains unresolved. No
+      positive statutory conclusion is made.
+  - id: rehire_exempt
+    label: No new initial statement under the rehire exemption
+    summary: Same employer, unchanged terms and re-employment within six months meet the narrow s7(5)
+      exemption. Later changes remain separate.
+  - id: documented
+    label: Initial particulars documented or separate statement exempt
+    summary: The stated documentation meets this initial-document branch. This result does not certify
+      when it was delivered.
+  - id: not_due
+    label: Initial deadline not yet reached
+    summary: Complete particulars must be provided by the statutory deadline unless an exemption applies.
+  - id: required
+    label: Initial written particulars required now
+    summary: The three-month point has been reached and complete initial documentation is not shown.
+      Exact lateness depends on the verified deadline and delivery time.
+reasons:
+  - id: scope_outside
+    label: This Part I provision is classified as inapplicable
+  - id: scope_uncertain
+    label: Statutory coverage has not been verified
+  - id: rehire_exemption
+    label: Same-terms re-employment within six months
+  - id: rehire_uncertain
+    label: Rehire exemption conditions remain uncertain
+  - id: contract_copy
+    label: Every particular is covered and the worker has a contract copy
+  - id: statement_complete
+    label: Complete statement and reasonably accessible references
+  - id: documents_uncertain
+    label: Document completeness or access is uncertain
+  - id: deadline_future
+    label: Three-month deadline has not yet been reached
+  - id: deadline_reached
+    label: Three-month point reached without complete documents
+  - id: date_uncertain
+    label: Employment-start deadline needs verification
+rows:
+  - id: scope_outside
+    when: coverage = excluded
+    outcome: outside
+    reason: scope_outside
+    basis: Labour Act ss22, 86, 89 and 91; other-law rights preserved by s89(1).
+  - id: scope_uncertain
+    when: coverage = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: Labour Act ss22, 86, 89 and 91; unresolved coverage is reserved for human review.
+  - id: rehire_exemption
+    when: rehire = met
+    outcome: rehire_exempt
+    reason: rehire_exemption
+    basis: Labour Act s7(5); no new initial statement, without prejudice to changes under s7(2).
+  - id: rehire_uncertain
+    when: rehire = uncertain
+    outcome: review
+    reason: rehire_uncertain
+    basis: Labour Act s7(5); unresolved exemption conditions reserved for review.
+  - id: contract_copy
+    when: documents = contract_copy
+    outcome: documented
+    reason: contract_copy
+    basis: Labour Act s7(6).
+  - id: statement_complete
+    when: documents = statement
+    outcome: documented
+    reason: statement_complete
+    basis: Labour Act s7(1), (3); delivery timing not tested.
+  - id: documents_uncertain
+    when: documents = uncertain
+    outcome: review
+    reason: documents_uncertain
+    basis: Labour Act s7(1), (3), (6).
+  - id: deadline_future
+    when: elapsed = before
+    outcome: not_due
+    reason: deadline_future
+    basis: Labour Act s7(1).
+  - id: deadline_reached
+    when: elapsed = reached
+    outcome: required
+    reason: deadline_reached
+    basis: Labour Act s7(1); exact expiration time requires date verification.
+  - id: date_uncertain
+    when: always
+    outcome: review
+    reason: date_uncertain
+    basis: Labour Act s7(1); remaining case has uncertain elapsed time.
+wordings:
+  - id: workplace
+    title: For the workplace
+    audience: Workers, employers and their human legal reviewer
+    intro: Publisher draft, not reviewed by a lawyer. Choose Not sure when a date, classification or
+      condition has not been verified. The result addresses only the stated statutory question.
+    questions:
+      - fact: coverage
+        text: Has coverage by this Labour Act Part I provision been verified?
+        help: Confirm the relevant Part I provision applies to manual/clerical work after checking Labour
+          Act ss22, 86, 89 and 91. Exclusions include administrative, executive, technical or
+          professional functions; work outside the employer’s business; employer family; specified
+          outside agents/travellers and outworkers; shipping/aviation employment; serving armed
+          forces/police; co-operation agreements and relevant exemption orders. Public employment
+          alone does not decide coverage. Other legal rights may apply.
+        answers:
+          covered: Covered by this provision
+          excluded: Excluded from this provision
+          uncertain: Not sure
+      - fact: rehire
+        text: Does the worker start again with the same employer no more than six months after termination,
+          on unchanged terms?
+        help: All conditions must be established. Exactly six months is included. Changes to terms remain
+          subject to separate s7 rules.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: documents
+        text: Which initial employment documentation has the worker received?
+        help: "Check every s7(1) item: employer; worker/address/engagement; nature; fixed-term expiry if
+          relevant; notice; wages/calculation/payment; hours; holidays/pay; sickness/injury and sick
+          pay; special conditions. A contract without a worker-held copy does not meet s7(6).
+          Referenced documents must be reasonably accessible."
+        answers:
+          contract_copy: Complete written contract and worker-held copy
+          statement: Complete written statement with accessible references
+          missing: Missing or incomplete documentation
+          uncertain: Not sure
+      - fact: elapsed
+        text: Has the three-calendar-month anniversary of the employment start been reached?
+        help: Use verified dates and calendar months. At the anniversary the duty is due now; this draft
+          does not declare the employer already late before the permitted delivery time has expired.
+        answers:
+          before: Before the three-month anniversary
+          reached: At or after the three-month anniversary
+          uncertain: Not sure
+open_points:
+  - id: OP1
+    text: Human lawyer must verify current applicable Labour Act text, amendments, subsidiary/exemption
+      orders and Part I coverage. Government copies and 2026 corroboration do not establish a
+      complete Gazette audit.
+    affects:
+      - coverage
+  - id: OP2
+    text: Verify calendar-month computation and exact permitted delivery time, especially at the
+      three-month anniversary.
+    affects:
+      - elapsed
+  - id: OP3
+    text: Verify all s7(1) particulars, worker-held contract copy and reasonable access to referenced
+      documents.
+    affects:
+      - documents
+  - id: OP4
+    text: Verify same-employer and unchanged-terms rehire evidence at the inclusive six-month boundary.
+    affects:
+      - rehire
+  - id: OP5
+    text: Later change notices under s7(2)/(4) and past delivery timeliness are not decided; reviewer
+      should check the narrow result wording.
+    affects: []

@@ -1,0 +1,229 @@
+# AI-GENERATED DRAFT — not reviewed by a lawyer.
+# Chinese translations are display-only and have not received human review.
+format: rule/1
+id: consumer-booking-cancellation-fee-nigeria
+status: draft
+status_note: AI-generated draft, not reviewed by a lawyer. Do not rely on it. Official FCCPA gazette and
+  linked explanatory sources inspected on 16 November 2026; current-law, amendments, case law, sector rules,
+  facts and Simplified Chinese display translation have not received human legal review. The 2026 regulations
+  were listed as exposure drafts in the inspected official library; no final version was located, which does
+  not prove that none exists.
+title: Does the death or hospitalisation cancellation-fee protection apply?
+area: Consumer protection
+jurisdiction: Nigeria (federal; narrow FCCPA consumer check)
+jurisdiction_code: NG
+description: Checks only the s.120(3) bar on cancellation fees where death or hospitalisation of the booking
+  or order’s beneficiary causes inability to honour it. It does not calculate refunds or decide the
+  reasonableness of other cancellation charges.
+sources:
+  - "Federal Competition and Consumer Protection Act 2018 (Act No. 1 of 2019), official gazette hosted by
+    FCCPC; inspected 16 November 2026: https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf;
+    operative provision: s.120(3), with ordinary fee reasonableness under s.120(2) excluded; gazette p.A63."
+  - "FCCPC public consumer-rights guide (secondary explanatory summary, not substituted for gazette text);
+    inspected 16 November 2026:
+    https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/"
+  - "FCCPC regulations library, which listed the 2026 Consumer Protection Regulations as exposure drafts when
+    inspected 16 November 2026: https://fccpc.gov.ng/resources-library/regulations/"
+  - "FCCPC April 2026 exposure notice, not treated as enacted law; inspected 16 November 2026:
+    https://fccpc.gov.ng/wp-content/uploads/2026/04/FCCPC-Consumer-Protection-Exposure-Notice.pdf"
+facts:
+  - id: consumer_transaction
+    label: Nigerian consumer transaction scope
+    kind: choice
+    values:
+      - id: covered
+        label: Within the stated consumer scope
+      - id: outside
+        label: Outside the stated consumer scope
+      - id: uncertain
+        label: Scope is uncertain
+  - id: advance_booking_or_order
+    label: Advance booking, reservation or order
+    kind: choice
+    values:
+      - id: confirmed
+        label: Advance booking, reservation or order exists
+      - id: absent
+        label: No advance booking, reservation or order
+      - id: uncertain
+        label: Advance arrangement is uncertain
+  - id: beneficiary_event
+    label: Event affecting the booking beneficiary
+    kind: choice
+    values:
+      - id: death
+        label: Death of the beneficiary
+      - id: hospitalisation
+        label: Hospitalisation of the beneficiary
+      - id: neither
+        label: Neither qualifying beneficiary event
+      - id: uncertain
+        label: Beneficiary or event is uncertain
+  - id: event_prevents_performance
+    label: Event causes inability to honour the arrangement
+    kind: choice
+    values:
+      - id: confirmed
+        label: Qualifying event caused inability to honour it
+      - id: absent
+        label: No causal inability from the qualifying event
+      - id: uncertain
+        label: Causal inability is uncertain
+outcomes:
+  - id: outside
+    label: Outside this narrow check
+    summary: The stated facts do not establish application of this check. Other laws or rights may need review.
+  - id: review
+    label: Needs review
+    summary: A material fact or legal classification is uncertain. A qualified Nigerian lawyer should review it
+      before reliance.
+  - id: other_cancellation_review
+    label: Other cancellation rights need review
+    summary: This specific death-or-hospitalisation protection is not established by the stated facts.
+      Reasonable-fee requirements and other cancellation rights remain for review; no ordinary fee is approved
+      here.
+  - id: no_cancellation_fee
+    label: No cancellation fee under this provision
+    summary: The stated beneficiary event caused inability to honour the advance arrangement, identifying the
+      s.120(3) protection against a cancellation fee. Refund amount and other consequences are not calculated.
+reasons:
+  - id: scope_outside
+    label: Transaction outside the stated scope
+  - id: scope_uncertain
+    label: Consumer scope is not established
+  - id: no_advance
+    label: No advance arrangement stated
+  - id: advance_unknown
+    label: Advance arrangement is not established
+  - id: no_event
+    label: No death or hospitalisation of the beneficiary stated
+  - id: event_unknown
+    label: Beneficiary or qualifying event is not established
+  - id: cause_unknown
+    label: Causal inability is not established
+  - id: no_cause
+    label: Qualifying event did not cause inability to honour it
+  - id: protected_event
+    label: Beneficiary death or hospitalisation caused inability
+rows:
+  - id: scope-outside
+    when: consumer_transaction = outside
+    outcome: outside
+    reason: scope_outside
+    basis: FCCPA 2018, s.2; narrow scope assumption of this draft; sector interaction under ss.104–106 not
+      determined.
+  - id: scope-uncertain
+    when: consumer_transaction = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: FCCPA 2018, s.2; draft safety classification where scope, exemption or sector interaction is unresolved.
+  - id: no-advance
+    when: advance_booking_or_order = absent
+    outcome: outside
+    reason: no_advance
+    basis: "FCCPA s.120(3): advance booking, reservation or order required for this check."
+  - id: advance-uncertain
+    when: advance_booking_or_order = uncertain
+    outcome: review
+    reason: advance_unknown
+    basis: FCCPA s.120(3); draft review classification for disputed advance arrangement.
+  - id: no-beneficiary-event
+    when: beneficiary_event = neither
+    outcome: other_cancellation_review
+    reason: no_event
+    basis: FCCPA s.120(3) not established; ordinary reasonable-fee analysis under s.120(2) is outside this draft.
+  - id: event-uncertain
+    when: beneficiary_event = uncertain
+    outcome: review
+    reason: event_unknown
+    basis: FCCPA s.120(3); draft review classification for uncertain beneficiary or event.
+  - id: cause-uncertain
+    when: event_prevents_performance = uncertain
+    outcome: review
+    reason: cause_unknown
+    basis: "FCCPA s.120(3): inability due to death or hospitalisation; causal classification unresolved."
+  - id: no-causal-inability
+    when: event_prevents_performance = absent
+    outcome: other_cancellation_review
+    reason: no_cause
+    basis: FCCPA s.120(3) causation condition not established; no approval of any ordinary fee.
+  - id: protected-event
+    when: always
+    outcome: no_cancellation_fee
+    reason: protected_event
+    basis: "FCCPA s.120(3): no cancellation fee where inability to honour is due to beneficiary death or
+      hospitalisation."
+wordings:
+  - id: consumer
+    title: Does the death or hospitalisation cancellation-fee protection apply?
+    audience: Consumer or supplier reviewing the stated transaction
+    intro: Answer about the stated facts, not planned future acts. Choose uncertain when evidence or a legal
+      classification is disputed. This draft identifies only the narrow statutory issue described; it does not
+      determine an entire transaction’s legality or guarantee a remedy.
+    questions:
+      - fact: consumer_transaction
+        text: Is this an ordinary commercial supply to a consumer within or affecting Nigeria, with no known exemption
+          or conflicting sector rule?
+        help: This is a scope assumption, not a complete jurisdictional determination. For mixed business purchases,
+          foreign sellers, regulated sectors or disputed consumer status, choose uncertain. Do not enter
+          personal information.
+        answers:
+          covered: Within the stated consumer scope
+          outside: Outside the stated consumer scope
+          uncertain: Scope is uncertain
+      - fact: advance_booking_or_order
+        text: Was this an advance booking, reservation or order?
+        help: This check concerns cancellation of an advance arrangement. Disputed arrangements or whether a deposit
+          relates to such an arrangement need review.
+        answers:
+          confirmed: Advance booking, reservation or order exists
+          absent: No advance booking, reservation or order
+          uncertain: Advance arrangement is uncertain
+      - fact: beneficiary_event
+        text: Did the person for whom, or for whose benefit, the booking or order was made die or become hospitalised?
+        help: The beneficiary is not automatically the person who paid. Death or hospitalisation of a relative or
+          payer is not automatically the qualifying event. Do not enter names or medical records.
+        answers:
+          death: Death of the beneficiary
+          hospitalisation: Hospitalisation of the beneficiary
+          neither: Neither qualifying beneficiary event
+          uncertain: Beneficiary or event is uncertain
+      - fact: event_prevents_performance
+        text: Did that death or hospitalisation cause inability to honour the booking, reservation or order?
+        help: Assess the causal inability, not merely whether an event happened. Group bookings, partial attendance
+          and disputed evidence should be reviewed.
+        answers:
+          confirmed: Qualifying event caused inability to honour it
+          absent: No causal inability from the qualifying event
+          uncertain: Causal inability is uncertain
+open_points:
+  - id: CURRENT-LAW
+    text: A qualified Nigerian lawyer must verify amendments, final 2026 regulations, notices, case law and sector
+      rules as of actual use. The official library still described the 2026 instruments as exposure drafts
+      when inspected; failure to locate a final version is not proof of absence.
+    affects: []
+  - id: SCOPE
+    text: Confirm s.2 consumer/commercial scope, exemptions, mixed business use, foreign online sellers and
+      ss.104–106 interaction with sector regulators. The scope question is an explicit assumption, not a
+      universal jurisdictional test.
+    affects:
+      - consumer_transaction
+      - scope-outside
+      - scope-uncertain
+  - id: DRAFT-REVIEW
+    text: Review the exact facts, wording, priority rows, claimed basis, outcome labels and Simplified Chinese
+      display translation before practitioner certification. Circuit verification tests consistency with this
+      table, not law, evidence or receipt authenticity.
+    affects: []
+  - id: BENEFICIARY
+    text: Confirm beneficiary versus payer/relative, group reservations and partial inability.
+    affects:
+      - beneficiary_event
+      - event_prevents_performance
+  - id: PROOF-AND-SECTOR
+    text: Confirm proof requirements, travel-sector interaction, what counts as hospitalisation and whether a
+      disputed deposit is a cancellation fee. Refund calculation and s.120(2) reasonableness are deliberately
+      outside the logic.
+    affects:
+      - advance_booking_or_order
+      - protected-event

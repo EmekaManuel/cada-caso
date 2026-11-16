@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { parseRule } from '../engine/src/rule.ts';
 import { translate, translateGenerated } from './src/i18n.ts';
 
 // Exact translation and parameter boundaries: signing identities and financial values must survive verbatim.
@@ -21,12 +22,20 @@ for (const id of ['library-late-fee', 'ndpc-registration-nigeria', 'notice-to-qu
   const doc = JSON.parse(readFileSync(new URL(`../build/${id}/certified-document.json`, import.meta.url), 'utf8'));
   const copy = [doc.title, doc.description, doc.jurisdiction,
     ...doc.facts.flatMap((f) => [f.label, ...f.values.map((v) => v.label)]),
-    ...doc.outcomes.map((o) => o.label), ...doc.reasons.map((r) => r.label),
-    ...doc.wordings.flatMap((w) => [w.audience, ...w.questions.flatMap((q) => [q.text, q.help, ...q.answers.map((a) => a.text)])])];
+    ...doc.outcomes.flatMap((o) => [o.label, o.summary]), ...doc.reasons.map((r) => r.label),
+    ...doc.wordings.flatMap((w) => [w.audience, w.intro, ...Object.values(w.outcomeText ?? {}), ...w.questions.flatMap((q) => [q.text, q.help, ...q.answers.map((a) => a.text)])])];
   for (const source of copy.filter(Boolean)) {
     if (source === 'DVD') continue;
     assert.notEqual(translate(source, 'zh-CN'), source, `missing Chinese display translation: ${id}: ${source}`);
     assert.equal(translate(source, 'en'), source);
   }
+}
+const folder = new URL('../rules/drafts/ng-common-2026/', import.meta.url);
+for (const file of readdirSync(folder).filter((f) => f.endsWith('.rule.yaml'))) {
+  const { rule } = parseRule(readFileSync(new URL(file, folder), 'utf8'));
+  const copy = [rule.title, rule.description, ...rule.facts.flatMap((f) => [f.label, ...f.values.map((v) => v.label)]),
+    ...rule.outcomes.flatMap((o) => [o.label, o.summary]), ...rule.reasons.map((r) => r.label),
+    ...rule.wordings.flatMap((w) => [w.title, w.audience, w.intro, ...w.questions.flatMap((q) => [q.text, q.help, ...q.answers.map((a) => a.text)])])];
+  for (const source of copy.filter(Boolean)) assert.notEqual(translate(source!, 'zh-CN'), source, `${rule.id} missing display translation: ${source}`);
 }
 console.log('PASS Chinese catalog coverage, verbatim fallback, identity/amount boundaries and generated condition semantics');
