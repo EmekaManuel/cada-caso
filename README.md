@@ -1,38 +1,179 @@
-# Cada Caso
+![Cada Caso](brand/readme-header.png)
 
-Work in progress. A lawyer writes a small rule for one legal question as a decision table; the rule is compiled to a logic circuit, reviewed case by case, signed off, and published on X Layer. Anyone can check an answer for free. A professional can pay for a certificate that names the certifying lawyer and can be re-checked by anyone. A rule published by someone who is not a lawyer is clearly labelled and never called certified (see below).
+Cada Caso publishes narrow legal rules as logic circuits, with a public table of every case, a named publisher or certifier, and results anyone can check.
 
-**Nothing here is legal content or legal advice.** `rules/fixtures/` holds invented test rules. `rules/drafts/` holds an AI draft that no lawyer has reviewed.
+## The problem
 
-- Product decisions and ground rules: [docs/DECISIONS.md](docs/DECISIONS.md)
-- Confirmed on-chain facts and how each was confirmed: [docs/TAPEOUT.md](docs/TAPEOUT.md)
-- Rule file format: [docs/RULE-FORMAT.md](docs/RULE-FORMAT.md), canonical table digest: [docs/TABLE-DIGEST.md](docs/TABLE-DIGEST.md)
-- Contracts, the signed fields, and how another contract consumes a certificate: [docs/CONTRACTS.md](docs/CONTRACTS.md)
+Ask an AI the same legal question twice and you can get two different answers.
+Neither answer necessarily identifies a person who reviewed it and stands behind it.
+A professional needs a repeatable answer to a defined question, its stated limits, and a record that someone else can check.
 
-## Who controls what
+## What it does
 
-- **The platform's admin.** One key, held by the founder, controls the approved-signer list. The admin can add and revoke signers and pause sales of a rule (with a reason recorded on chain); it cannot alter rules, certificates or balances. The plan is to move this key to a multi-signature wallet. The admin role changes hands in two steps, so it cannot be sent to a wrong address by mistake. The list of approved signers is controlled by the platform: a lawyer counts only while the platform has approved them, and a rule is real only if the sign-off registry says so.
-- **Two kinds of signer, always labelled.** An approved signer is either a **legal practitioner** (name, jurisdiction, enrolment number) or a **publisher**, who is not a lawyer (name only; the contract refuses to give a publisher a jurisdiction or enrolment number). A rule signed by a practitioner reads "Certified by <name>, <enrolment>." A rule signed by a publisher reads "Published by <name>. Not certified by a lawyer." in the same place and size, on every rule page, result, certificate, every-case page and in the `check()` result a consumer contract reads. A publisher's rule sells a *record*, never a *certificate*. The kind is fixed for a rule when it is registered.
-- **The certifying lawyer.** Each approved practitioner's name, jurisdiction and enrolment number are public on the chain, by design and with the lawyer's consent. The "no names on chain" rule is about users and their clients: a certificate records no names or contact details. It records the answers given, the result, and an optional reference the issuer chooses.
-- **A reference is a salted hash, never a bare one.** A hash of a case number or a name can be guessed by trying candidates. The app generates a random salt, hashes salt plus reference on the issuer's own device, and gives the salt to the issuer to keep. Only the issuer can later prove what a reference was.
-- **The circuit's owner** sets the price of a rule's certificates and collects its earnings. The platform's cut is a fixed 10%, set at deployment and unchangeable. Selling the circuit sells the future earnings.
+1. Choose a rule; its jurisdiction, publisher or certifying lawyer, case count and price appear together.
+2. Answer one question at a time; the questionnaire stops when both the outcome and reason are settled.
+3. Read the result and its limits, then re-run every input against the rule's on-chain circuit for free.
+4. If needed, pay for a certificate from a lawyer-certified rule, or a **record** from a publisher's rule; anyone can re-check it later.
 
-## What is immutable, and what is not
+![Result from the local fork demo: fictional library policy, test lawyer only](docs/screenshots/result-desktop.png)
 
-- **Immutable:** a rule's circuit once taped out (TapeOut's circuit code has no owner and no setter), and our two contracts, which have no proxy, no upgrade path, no pause of the whole system, and no way for anyone to reach another party's balance.
-- **Not immutable:** the TapeOut **factory** that creates processors is an upgradeable proxy owned by TapeOut, and its processor registry can change. A rule built from one circuit with no REF does not depend on it: evaluating it reads only the circuit and its stored netlist. Each rule is therefore built without REF. The only place our contracts ask the factory anything is the processor check (`isCPU`) when a rule is registered. Issuing a certificate calls `eval` on the circuit, and withdrawing and setting a price call `ownerOf` on the circuit; both go to the processor contract, whose code is frozen, and never touch the factory. A test (`engine/test/contracts.test.ts`) fails if that ever stops being true.
-- **Unaudited.** The contracts have not been independently audited. They are not deployed.
+**This screenshot is a local fork demonstration, not a deployed legal service.**
+The test lawyer, publisher and library policy are labelled fixtures.
 
-## Run it
+## Check it yourself
 
-```
-npm install --ignore-scripts
-npm run setup:synth                 # fetches and builds TapeSynth at a pinned commit (needs git, node 24)
-git submodule update --init         # OpenZeppelin v5.4.0 and forge-std, pinned
-npm test                            # engine and tool tests (Node)
-(cd contracts && forge test)        # contract tests on a fork of live X Layer (needs network)
-bash scripts/fork-e2e.sh            # the sign-off flow end to end on a fork, 9 checks
-node engine/cli.ts compile rules/fixtures/library-late-fee.rule.yaml --out build
+- **DeWEB access: not yet deployed.** The eventual X Layer URL is `https://<host circuit ID>-2-<processor number>.tapekit.org/`; fill in the actual receipt-derived IDs after publication.
+- **Mirror, Cloudflare Pages: not yet deployed.** No project URL exists yet. The mirror will serve the same bytes and identify the DeWEB copy as the reference.
+- Today: build and open the local demo using the commands below. On a rule, select **Check this rule yourself → Verify this rule**. It reads the netlist and signed hash from the chain, evaluates every input locally, and compares the exhaustive digest. No wallet or paid transaction is needed.
+
+For a deployed rule, the equivalent independent command is:
+
+```sh
+node engine/signoff-cli.ts verify --doc RULE.json --processor PROCESSOR --circuit ID --registry REGISTRY --rpc https://rpc.xlayer.tech
 ```
 
-Status: stage 1 (protocol check), stage 3 (rule engine) and stage 4 (contracts, signing tool) built and tested. Stage 2 (mainnet spike, `spike/`) is prepared and waiting to be signed. The web app and DeWEB publishing are not started. Nothing is deployed to mainnet.
+`RULE.json`, `PROCESSOR`, `ID` and `REGISTRY` are parameters, not deployed values.
+The grid counts actual evaluated inputs, including unused encodings; it does not establish that the underlying legal interpretation is correct.
+
+## Why TapeOut
+
+A rule is published as an inspectable, immutable NAND circuit on a TapeOut processor.
+After tape-out, its logic cannot be edited; a legal change requires a new rule and a publicly recorded replacement date.
+Anyone can read its netlist and re-run every input without paying an evaluation transaction fee.
+The circuit is also a transferable asset: its current owner sets the record/certificate price and can withdraw its earnings, including earnings not yet withdrawn when ownership changes.
+
+An ordinary application contract would need its own publication, evaluation and ownership conventions.
+TapeOut provides these shared interfaces, along with circuit containers and DeWEB hosting; Cada Caso adds sign-off, case tables and certificates.
+Our rules use no REF instructions, so evaluation does not depend on looking up another processor through the upgradeable factory.
+
+## What we use
+
+| TapeOut feature | What it does for Cada Caso | Status today |
+|---|---|---|
+| Processor | Holds the rule circuits under the approved **Cada Caso / CASO** collection; 2,000,000-transistor cap, mint price 0.005 BEM | Fork rehearsal passed; **not yet deployed** |
+| Circuits | One NAND-only circuit per rule; full input table checked before sign-off | Compiled and tested on forks; legal rules **not yet deployed** |
+| `eval` | Free chain read confirms a result; certificate issuance evaluates the same circuit | Tested against the live implementation on forks |
+| Containers | Host-circuit holder controls the static files; a time-limited operator can publish updates | Open/write/read-back/transfer rehearsed on a fork; our container **not yet deployed** |
+| DeWEB | Stores site files and rule documents on chain, with hashes checked by the viewer | Publish and read-back rehearsed; Cada Caso site **not yet deployed** |
+| TapeKit | Planned gateway/viewer for the DeWEB copy, using its CSP and file verification rules | Reference implementation is **unaudited**; real gateway rendering and wallet connection not yet tested |
+
+**Cada Caso mainnet deployment record** — no fork address below is presented as a production address:
+
+| Item | Mainnet address / ID | Explorer |
+|---|---|---|
+| Cada Caso processor | **not yet deployed** | Add after the creation receipt |
+| Site-host circuit ID | **not yet deployed** | Add after the tape-out receipt |
+| NDPC rule circuit ID | **not yet deployed** | Add only after the draft is reviewed and publication authorized |
+| Lagos rule circuit ID | **not yet deployed** | Add only after the draft is reviewed and publication authorized |
+| Sign-off registry | **not yet deployed** | Add after deployment |
+| Certificate desk | **not yet deployed** | Add after deployment |
+| Site container | **not yet deployed** | Add after opening |
+
+Existing X Layer infrastructure used by the fork tests:
+
+| Contract | Address / explorer |
+|---|---|
+| TapeOut factory | [0x1f09DAeFA827f02CBb40967cc91b259763760761](https://www.oklink.com/xlayer/address/0x1f09DAeFA827f02CBb40967cc91b259763760761) |
+| Container opener | [0x536add8f30f03b69f6fbF29d425A816A0dC50106](https://www.oklink.com/xlayer/address/0x536add8f30f03b69f6fbF29d425A816A0dC50106) |
+| DeWEB SiteRegistry | [0xd6EFb7adCc9c83dC4924ad56f6a8e4e969b9ADB6](https://www.oklink.com/xlayer/address/0xd6EFb7adCc9c83dC4924ad56f6a8e4e969b9ADB6) |
+| DomainBinding | [0x68809fd2fb343aa57d0aeb7f33defe477c9666f9](https://www.oklink.com/xlayer/address/0x68809fd2fb343aa57d0aeb7f33defe477c9666f9) |
+
+[Protocol findings and reproduction steps](docs/TAPEOUT.md) document the fees, implementations and interfaces read on 16 November 2026.
+These are external infrastructure addresses, not Cada Caso deployments.
+
+## Who it is for, who pays, and why they return
+
+The intended paying users are **law firms and crypto companies issuing certificates** for repeated, defined questions; the public checks answers and issued records free.
+A lawyer-certified rule gives a certificate. A non-lawyer's rule gives a record and must never be represented as lawyer-certified.
+The circuit owner receives 90% of the quoted price in the tested configuration; the platform receives 10%, with network gas shown separately by the wallet.
+Each new matter can need its own record; a replacement rule gives users a way to check a changed legal position while preserving earlier records.
+
+The proposed route to users is direct pilots with practitioners and compliance teams, followed by sharing their public rule and verification links with clients.
+**No pilot, paying customer or distribution partnership is claimed today.**
+The platform share and treasury are fixed at desk deployment; the production desk is not yet deployed.
+
+## Honest status
+
+- **Live today:** the external TapeOut/DeWEB infrastructure on X Layer. Cada Caso's engine, contracts and frontend are built and tested locally and on forks; the Cada Caso service is **not yet deployed** on mainnet.
+- **Legal placeholders:** Lagos notice-to-quit and NDPC registration are **AI-drafted and pending legal review**. The owner is a non-lawyer publisher. The local NDPC demo is published by **Test Publisher (fork only)**; the library rule is an invented test policy signed by **Test Lawyer (fork only)**. No real lawyer certification is claimed.
+- **Labels stay explicit:** a publisher's statement is **“Published by <name>. Not certified by a lawyer.”** A practitioner’s is **“Certified by <name>, <enrolment>.”** They occupy the same place and size. Publisher purchases are **records**, including on the printed document.
+- **Immutable scope:** taped-out rule logic and our registry/desk contract code have no upgrade path. The **TapeOut factory is upgradeable**. The registry asks it whether a processor is valid at registration; evaluation, issuance and withdrawal use the processor. TapeKit's pinned factory implementation differs from the implementation read on chain; site display uses separate store pins.
+- **Admin powers:** approve/revoke signers, pause/unpause sales of an individual rule with a recorded reason, and hand over the admin role in two steps. The admin cannot edit rules or certificates, change the platform share, or take another party's balance. A multisignature handover is a plan, not a completed safeguard.
+- **Other powers:** the signer or current circuit owner may irreversibly supersede a rule and raise its evaluation gas cap; the owner controls pricing and withdrawal. The host-circuit holder can rewrite site files and appoint a temporary operator. Hash read-back detects changes but does not prevent an authorized rewrite.
+- **Trust limits:** TapeKit and our contracts are **unaudited**. Verifying all cases proves the published logic matches the signed table, not that it accurately states the law. Certificate settledness is checked by the public verifier; the desk checks masks/values and evaluates once, rather than scanning all completions on chain.
+- **Privacy:** answers, outcome, issuing wallet and optional salted reference hash are public. No user/client names or contact details are requested for chain storage. Salt and reference text stay with the issuer; loss of the salt prevents later proof.
+- **Deployment still needs:** reviewed legal rules, approved signer identities, real-wallet/gateway checks, actual access URLs and receipt-derived addresses. Nothing is transferred to the admin until the owner confirms its address.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Rule file and question wordings] --> B[Full table of cases]
+    B --> C[TapeSynth NAND circuit]
+    C --> D[Named sign-off in registry]
+    D --> E[Certificate or publisher record]
+    B -. exhaustive comparison .-> C
+```
+
+The sign-off covers the rule, sources, wordings and table digest. Registration binds it to the chain, processor and circuit.
+The questionnaire derives skip logic from the verified circuit table and stores which answers were actually asked.
+The certificate page re-evaluates the result and checks that the asked answers settle both outcome and reason.
+
+For depth: [rule format](docs/RULE-FORMAT.md), [table digest](docs/TABLE-DIGEST.md), [contracts and consumer checks](docs/CONTRACTS.md), [protocol evidence](docs/TAPEOUT.md), [decisions](docs/DECISIONS.md), [processor parameters and story](docs/PROCESSOR-PROPOSAL.md).
+
+## Run locally and run the tests
+
+Needs Node 24+, npm, Git, Bash, Python 3, Foundry (`forge`, `cast`, `anvil`) and network access to X Layer RPC. The browser test defaults to installed Google Chrome on macOS.
+
+```sh
+npm ci --ignore-scripts
+npm run setup:synth                 # pinned TapeSynth; installs with scripts disabled
+git submodule update --init         # pinned OpenZeppelin 5.4.0 and forge-std
+npm run web:build                   # static build, inlined logo, local favicon and licence notices
+npm test                           # engine suite
+npm run test:contracts             # contract suite, forks X Layer
+npm run test:web:local -- --screenshots  # fresh fork, model, tamper/no-wallet/payment browser runs
+npm run web:test-mirror             # byte-identical mirror and negative checks
+npm run test:e2e                    # signing/registration/issuance fork rehearsal
+```
+
+To browse manually, keep the fixture alive in one terminal and serve the static files in another:
+
+```sh
+npm run web:fixture; read -r keep_fixture_open       # keep this terminal/session open after the fixture completes
+python3 -m http.server 8080 --directory web/dist
+```
+
+Open `http://localhost:8080`. The demo says **“Test deployment on a local fork. Nothing here is real.”**
+It uses throwaway test accounts. It does not spend real funds or sign with a real wallet.
+
+Verified on 16 November 2026:
+
+| Check | Passed |
+|---|---:|
+| Node engine/tool tests, including exhaustive 24-bit input coverage | 67 |
+| Foundry contract tests, including a 256-run fee-split fuzz test | 59 |
+| Web model checks | 9 |
+| Browser: tampered document / no-wallet / full payment journey with screenshots | 10 / 25 / 52 |
+| Mirror equality and negative checks | 3 |
+
+All listed checks passed with no skipped engine/contract tests and no errors in the full browser journey.
+[Phone and desktop screenshots](docs/screenshots/README.md) cover home, a question, a result, verification in progress, payment and a certificate.
+The certificate print stylesheet preserves the test label and fits the fixture on one A4 page.
+
+Current minified JavaScript: **286,612 bytes** (**96,735 bytes gzip**). HTML: 16,412 bytes; CSS: 9,719 bytes.
+Licence notices, local SVGs, configuration and published rule documents are separate static files. Sizes are reported by `npm run web:build`.
+
+## Built during the event, credits and licences
+
+The event work in this repository includes the rule format and compiler bridge, independent netlist/digest verifier, derived questionnaire, sign-off registry, certificate desk, signing CLI, frontend and print layout, fork rehearsals, DeWEB publishing/read-back tools and mirror checks.
+The commit history records that work; **no mainnet launch is claimed**.
+
+TapeOut provides the processor/evaluation/container interfaces; TapeKit provides the DeWEB reference viewer and specifications; TapeSynth supplies synthesis using YoWASP Yosys/ABC.
+The contracts use OpenZeppelin and forge-std; the frontend uses viem, noble hashes/curves, abitype and YAML. Brand assets were supplied in `brand/`; the wordmark uses outlined Newsreader, whose OFL permits use in artwork. The site loads system fonts only.
+
+[Credits, licence conditions and unresolved provenance](docs/CREDITS-AND-LICENSES.md) and the [complete dependency inventory](docs/DEPENDENCIES.md) distinguish shipped code from build/test tools. `npm run audit:licenses` regenerates the npm inventory; the build includes full notices for all seven shipped npm package instances.
+Permissive npm licences permit our use with notices retained. The upstream YoWASP binary's complete bundled-component provenance remains flagged; it is a local synthesis tool and is not shipped in the site.
+
+GitHub social preview: in the repository, open **Settings → General → Social preview → Edit → Upload an image**, then select [`brand/github-banner.png`](brand/github-banner.png) (1280 × 640).
+The image is stored at that path in this repository; GitHub does not select it automatically from a README or filename.
