@@ -29,7 +29,7 @@ await page.goto(base); await waitText('May this library late fee be charged?');
   ok('a lawyer-certified rule says so, with the enrolment number', ht.includes('Certified by Test Lawyer (fork only), TEST-0001.'));
   ok('a publisher rule reads exactly "Published by <name>. Not certified by a lawyer."', ht.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
   ok('no publisher rule is called certified anywhere on the list', !/Certified by Test Publisher/.test(ht));
-  ok('the product is called Every Case', (await page.title()) === 'Every Case' && ht.length > 0); }
+  ok('the app is called Cada Caso', (await page.title()) === 'Cada Caso' && (await page.$eval('.brand', (e) => e.innerText)) === 'Cada Caso'); }
 { // the same bytes serve as the reference (on a gateway host) and as a mirror (anywhere else); only the mirror says so
   const mirrorText = () => page.$eval('#mirror', (e) => ({ hidden: e.hidden, text: e.innerText }));
   const m1 = await mirrorText();

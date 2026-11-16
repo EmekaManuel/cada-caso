@@ -1,4 +1,4 @@
-# Every Case
+# Cada Caso
 
 Work in progress. A lawyer writes a small rule for one legal question as a decision table; the rule is compiled to a logic circuit, reviewed case by case, signed off, and published on X Layer. Anyone can check an answer for free. A professional can pay for a certificate that names the certifying lawyer and can be re-checked by anyone. A rule published by someone who is not a lawyer is clearly labelled and never called certified (see below).
 
