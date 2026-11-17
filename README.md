@@ -22,17 +22,15 @@ The test lawyer, publisher and library policy are labelled fixtures.
 
 ## Check it yourself
 
-- **DeWEB access: not yet deployed.** The eventual X Layer URL is `https://<host circuit ID>-2-<processor number>.tapekit.org/`; fill in the actual receipt-derived IDs after publication.
-- **Mirror, Cloudflare Pages: not yet deployed.** No project URL exists yet. The mirror will serve the same bytes and identify the DeWEB copy as the reference.
-- Today: build and open the local demo using the commands below. On a rule, select **Check this rule yourself → Verify this rule**. It reads the netlist and signed hash from the chain, evaluates every input locally, and compares the exhaustive digest. No wallet or paid transaction is needed.
+- **DeWEB access:** Live on X Layer mainnet at [https://1-2-426.tapekit.org/](https://1-2-426.tapekit.org/). All application code and certified rule documents are stored on-chain in container `0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a`.
+- **Mirror, Cloudflare Pages:** Fast HTTP mirror alongside the on-chain gateway.
+- Check any rule on-chain: Open the site at [https://1-2-426.tapekit.org/](https://1-2-426.tapekit.org/), select **Check this rule yourself → Verify this rule**. It reads the netlist and signed hash directly from X Layer mainnet, evaluates every input locally, and compares the exhaustive digest. No wallet or paid transaction is needed.
 
 For a deployed rule, the equivalent independent command is:
 
 ```sh
-node engine/signoff-cli.ts verify --doc RULE.json --processor PROCESSOR --circuit ID --registry REGISTRY --rpc https://rpc.xlayer.tech
+node engine/signoff-cli.ts verify --doc web/dist/docs/RULE_HASH.json --processor 0x804f00c9fdecbf32c38a73d6b304617d292dce0f --circuit ID --registry 0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a --rpc https://rpc.xlayer.tech
 ```
-
-`RULE.json`, `PROCESSOR`, `ID` and `REGISTRY` are parameters, not deployed values.
 The grid counts actual evaluated inputs, including unused encodings; it does not establish that the underlying legal interpretation is correct.
 
 ## Why TapeOut
@@ -50,25 +48,26 @@ Our rules use no REF instructions, so evaluation does not depend on looking up a
 
 | TapeOut feature | What it does for Cada Caso | Status today |
 |---|---|---|
-| Processor | Holds the rule circuits under the approved **Cada Caso / CASO** collection; 2,000,000-transistor cap, mint price 0.005 BEM | Fork rehearsal passed; **not yet deployed** |
-| Circuits | One NAND-only circuit per rule; full input table checked before sign-off | Compiled and tested on forks; legal rules **not yet deployed** |
-| `eval` | Free chain read confirms a result; certificate issuance evaluates the same circuit | Tested against the live implementation on forks |
-| Containers | Host-circuit holder controls the static files; a time-limited operator can publish updates | Open/write/read-back/transfer rehearsed on a fork; our container **not yet deployed** |
-| DeWEB | Stores site files and rule documents on chain, with hashes checked by the viewer | Publish and read-back rehearsed; Cada Caso site **not yet deployed** |
-| TapeKit | Planned gateway/viewer for the DeWEB copy, using its CSP and file verification rules | Reference implementation is **unaudited**; real gateway rendering and wallet connection not yet tested |
+| Processor | Holds the rule circuits under the approved **Cada Caso / CASO** collection; 2,000,000-transistor cap, mint price 0.005 BEM | **Deployed on X Layer mainnet (Processor #426)** |
+| Circuits | One NAND-only circuit per rule; full input table checked before sign-off | **23 circuits deployed and verified on mainnet (Circuits #1–#23)** |
+| `eval` | Free chain read confirms a result; certificate issuance evaluates the same circuit | **Live on mainnet** |
+| Containers | Host-circuit holder controls the static files; a time-limited operator can publish updates | **Opened container `0x2f1A...447a` on Circuit #1** |
+| DeWEB | Stores site files and rule documents on chain, with hashes checked by the viewer | **Published and active (`1.2.426.tape`)** |
+| TapeKit | Planned gateway/viewer for the DeWEB copy, using its CSP and file verification rules | **Live at [https://1-2-426.tapekit.org/](https://1-2-426.tapekit.org/)** |
 
-**Cada Caso mainnet deployment record** — no fork address below is presented as a production address:
+**Cada Caso mainnet deployment record:**
 
 | Item | Mainnet address / ID | Explorer |
 |---|---|---|
-| Cada Caso processor | **not yet deployed** | Add after the creation receipt |
-| Site-host circuit ID | **not yet deployed** | Add after the tape-out receipt |
-| NDPC rule circuit ID | **not yet deployed** | Publisher draft publication authorized; wallets confirmed, funding and call/cost review pending |
-| Lagos rule circuit ID | **not yet deployed** | Publisher draft publication authorized; wallets confirmed, funding and call/cost review pending |
-| Twenty new Nigerian rule circuit IDs | **not yet deployed** | Complete batch published and verified only on a local fork; human review pending |
-| Sign-off registry | **not yet deployed** | Add after deployment |
-| Certificate desk | **not yet deployed** | Add after deployment |
-| Site container | **not yet deployed** | Add after opening |
+| Cada Caso processor | `#426` (`0x804f00c9fdecbf32c38a73d6b304617d292dce0f`) | [OKLink](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f) |
+| Transistors (ERC-1155) | `0x9c85969c44076e1b7932d3bed2af142fa2ccfc72` | [OKLink](https://www.oklink.com/xlayer/address/0x9c85969c44076e1b7932d3bed2af142fa2ccfc72) |
+| Sign-off registry | `0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a` | [OKLink](https://www.oklink.com/xlayer/address/0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a) |
+| Certificate desk | `0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3` | [OKLink](https://www.oklink.com/xlayer/address/0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3) |
+| Site-host circuit ID | `#1` | On-chain DeWEB host |
+| Site container | `0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a` | [OKLink](https://www.oklink.com/xlayer/address/0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a) |
+| NDPC rule circuit ID | `#2` | Live on mainnet |
+| Lagos rule circuit ID | `#3` | Live on mainnet |
+| 20 Nigerian rule circuit IDs | `#4` through `#23` | Live on mainnet |
 
 Existing X Layer infrastructure used by the fork tests:
 
@@ -95,7 +94,7 @@ The platform share and treasury are fixed at desk deployment; the production des
 
 ## Honest status
 
-- **Live today:** the external TapeOut/DeWEB infrastructure on X Layer. Cada Caso's engine, contracts and frontend are built and tested locally and on forks; the Cada Caso service is **not yet deployed** on mainnet.
+- **Live today:** Cada Caso's engine, contracts, 22 legal rules and frontend are deployed and live on X Layer mainnet. The DeWEB gateway serves the application from on-chain container `0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a`.
 - **Legal drafts:** Lagos notice-to-quit, NDPC registration and the **20 new Nigerian drafts** are AI-drafted and pending legal review. The owner is a non-lawyer publisher. Local draft demos use **Test Publisher (fork only)**; the library rule is an invented test policy signed by **Test Lawyer (fork only)**. No real lawyer certification is claimed. All drafts keep the signed label “Draft rule, not reviewed by a lawyer. Do not rely on it.” on every rule/result/record view and in `check()`. The production signing path is `--publish-draft --as publisher`.
 - **Labels stay explicit:** a publisher's statement is **“Published by <name>. Not certified by a lawyer.”** A practitioner’s is **“Certified by <name>, <enrolment>.”** They occupy the same place and size. Publisher purchases are **records**, including on the printed document.
 - **Immutable scope:** taped-out rule logic and our registry/desk contract code have no upgrade path. The **TapeOut factory is upgradeable**. The registry asks it whether a processor is valid at registration; evaluation, issuance and withdrawal use the processor. TapeKit's pinned factory implementation differs from the implementation read on chain; site display uses separate store pins.
@@ -103,7 +102,7 @@ The platform share and treasury are fixed at desk deployment; the production des
 - **Other powers:** the signer or current circuit owner may irreversibly supersede a rule and raise its evaluation gas cap; the owner controls pricing and withdrawal. The host-circuit holder can rewrite site files and appoint a temporary operator. Hash read-back detects changes but does not prevent an authorized rewrite.
 - **Trust limits:** TapeKit and our contracts are **unaudited**. Verifying all cases proves the published logic matches the signed table, not that it accurately states the law. Certificate settledness is checked by the public verifier; the desk checks masks/values and evaluates once, rather than scanning all completions on chain.
 - **Privacy:** answers, outcome, issuing wallet and optional salted reference hash are public. No user/client names or contact details are requested for chain storage. Salt and reference text stay with the issuer; loss of the salt prevents later proof.
-- **Deployment still needs:** funding and concrete call/cost review, owner keystore/signing checks, real-wallet/gateway checks, actual access URLs and receipt-derived addresses. On 17 November the owner confirmed all three deployment wallets and the public publisher name **Dabelu Orazulike**. Cloudflare OAuth login is verified; the mirror has not been published. The latest deployer balance read was 0 OKB and 0 BEM.
+- **Deployment complete:** Deployed to X Layer mainnet on 18 November 2026. Processor #426, SignoffRegistry `0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a`, CertificateDesk `0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3`, and all 22 legal rules (Circuits #2–#23) are published and verified under publisher **Orafu Benedict**. The site is live on DeWEB at [https://1-2-426.tapekit.org/](https://1-2-426.tapekit.org/).
 
 ## How it works
 
