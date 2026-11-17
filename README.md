@@ -63,8 +63,8 @@ Our rules use no REF instructions, so evaluation does not depend on looking up a
 |---|---|---|
 | Cada Caso processor | **not yet deployed** | Add after the creation receipt |
 | Site-host circuit ID | **not yet deployed** | Add after the tape-out receipt |
-| NDPC rule circuit ID | **not yet deployed** | Publisher draft publication authorized; awaiting funding and confirmed deployment addresses |
-| Lagos rule circuit ID | **not yet deployed** | Publisher draft publication authorized; awaiting funding and confirmed deployment addresses |
+| NDPC rule circuit ID | **not yet deployed** | Publisher draft publication authorized; wallets confirmed, funding and call/cost review pending |
+| Lagos rule circuit ID | **not yet deployed** | Publisher draft publication authorized; wallets confirmed, funding and call/cost review pending |
 | Twenty new Nigerian rule circuit IDs | **not yet deployed** | Complete batch published and verified only on a local fork; human review pending |
 | Sign-off registry | **not yet deployed** | Add after deployment |
 | Certificate desk | **not yet deployed** | Add after deployment |
@@ -103,7 +103,7 @@ The platform share and treasury are fixed at desk deployment; the production des
 - **Other powers:** the signer or current circuit owner may irreversibly supersede a rule and raise its evaluation gas cap; the owner controls pricing and withdrawal. The host-circuit holder can rewrite site files and appoint a temporary operator. Hash read-back detects changes but does not prevent an authorized rewrite.
 - **Trust limits:** TapeKit and our contracts are **unaudited**. Verifying all cases proves the published logic matches the signed table, not that it accurately states the law. Certificate settledness is checked by the public verifier; the desk checks masks/values and evaluates once, rather than scanning all completions on chain.
 - **Privacy:** answers, outcome, issuing wallet and optional salted reference hash are public. No user/client names or contact details are requested for chain storage. Salt and reference text stay with the issuer; loss of the salt prevents later proof.
-- **Deployment still needs:** confirmed admin/treasury addresses, deployer funding, approved publisher identity, real-wallet/gateway checks, actual access URLs and receipt-derived addresses. Nothing is transferred to the admin until the owner confirms its address.
+- **Deployment still needs:** funding and concrete call/cost review, owner keystore/signing checks, real-wallet/gateway checks, actual access URLs and receipt-derived addresses. On 17 November the owner confirmed all three deployment wallets and the public publisher name **Dabelu Orazulike**. Cloudflare OAuth login is verified; the mirror has not been published. The latest deployer balance read was 0 OKB and 0 BEM.
 
 ## How it works
 

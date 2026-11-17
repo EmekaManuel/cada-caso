@@ -1,0 +1,143 @@
+1
+00:00:00,450 --> 00:00:03,937
+Cada Caso turns a legal question into a rule that anyone
+
+2
+00:00:03,937 --> 00:00:07,425
+can check. This demonstration runs on a local fork of X
+
+3
+00:00:07,425 --> 00:00:08,693
+Layer, using test wallets.
+
+4
+00:00:09,783 --> 00:00:13,966
+The rule list identifies who published each rule, its price, and
+
+5
+00:00:13,966 --> 00:00:18,149
+its draft status. Here are the Lagos tenancy and Nigerian data
+
+6
+00:00:18,149 --> 00:00:18,909
+protection examples.
+
+7
+00:00:19,650 --> 00:00:23,246
+This Lagos rule is a draft, not reviewed by a lawyer.
+
+8
+00:00:23,246 --> 00:00:26,843
+The warning and publisher statement stay visible. The exact draft label
+
+9
+00:00:26,843 --> 00:00:27,497
+is signed.
+
+10
+00:00:28,250 --> 00:00:31,925
+Choose who is asking. Tenants and people serving a notice can
+
+11
+00:00:31,925 --> 00:00:35,600
+see different question wording, while both journeys use the same underlying
+
+12
+00:00:35,600 --> 00:00:35,934
+rule.
+
+13
+00:00:36,783 --> 00:00:41,063
+We answer one example. The questionnaire stops when every valid remaining
+
+14
+00:00:41,063 --> 00:00:45,342
+answer combination gives the same outcome and reason, so unnecessary questions
+
+15
+00:00:45,342 --> 00:00:46,120
+are skipped.
+
+16
+00:00:47,317 --> 00:00:50,659
+The result shows an outcome and its reason. A free read
+
+17
+00:00:50,659 --> 00:00:54,001
+confirms the answer against the checker on the fork. The draft
+
+18
+00:00:54,001 --> 00:00:54,608
+warning remains.
+
+19
+00:00:55,717 --> 00:00:59,642
+Verification reads the checker from the chain and runs every input.
+
+20
+00:00:59,642 --> 00:01:03,568
+For Lagos, that means sixty five thousand, five hundred and thirty
+
+21
+00:01:03,568 --> 00:01:06,066
+six inputs, compared with the signed table.
+
+22
+00:01:06,683 --> 00:01:10,303
+The every case page lists decision rows, their claimed basis, and
+
+23
+00:01:10,303 --> 00:01:13,922
+the cases each row decides. You can inspect the rule instead
+
+24
+00:01:13,922 --> 00:01:15,238
+of trusting a summary.
+
+25
+00:01:15,883 --> 00:01:19,355
+A permanent record is optional. Before issuing it, the page shows
+
+26
+00:01:19,355 --> 00:01:22,826
+the total price and fee split. This demo uses a test
+
+27
+00:01:22,826 --> 00:01:24,088
+wallet on the fork.
+
+28
+00:01:24,917 --> 00:01:28,566
+The record stores the answers and result. Opening it runs the
+
+29
+00:01:28,566 --> 00:01:32,215
+checks again. Asked and skipped questions are distinguished, and the signed
+
+30
+00:01:32,215 --> 00:01:34,205
+draft warning stays on the record.
+
+31
+00:01:34,850 --> 00:01:39,006
+The Nigerian data protection draft uses the same engine and verification
+
+32
+00:01:39,006 --> 00:01:43,161
+process. Its checker covers five hundred and twelve inputs. It also
+
+33
+00:01:43,161 --> 00:01:44,672
+retains its draft label.
+
+34
+00:01:45,650 --> 00:01:49,557
+Each result has a reason. Each rule has a named publisher
+
+35
+00:01:49,557 --> 00:01:53,464
+and an exhaustive check. These examples remain drafts; this demonstration sent
+
+36
+00:01:53,464 --> 00:01:54,529
+nothing to mainnet.

@@ -1,0 +1,35 @@
+Every case. Your answer.
+Cada Caso turns a legal question into a rule that anyone can check. This demonstration runs on a local fork of X Layer, using test wallets.
+
+Two legal drafts
+The rule list identifies who published each rule, its price, and its draft status. Here are the Lagos tenancy and Nigerian data protection examples.
+
+The label is part of the rule
+This Lagos rule is a draft, not reviewed by a lawyer. The warning and publisher statement stay visible. The exact draft label is signed.
+
+Different wordings. The same rule.
+Choose who is asking. Tenants and people serving a notice can see different question wording, while both journeys use the same underlying rule.
+
+Ask only what can change the answer
+We answer one example. The questionnaire stops when every valid remaining answer combination gives the same outcome and reason, so unnecessary questions are skipped.
+
+A result with a reason
+The result shows an outcome and its reason. A free read confirms the answer against the checker on the fork. The draft warning remains.
+
+Check every possible input
+Verification reads the checker from the chain and runs every input. For Lagos, that means sixty five thousand, five hundred and thirty six inputs, compared with the signed table.
+
+Inspect every case
+The every case page lists decision rows, their claimed basis, and the cases each row decides. You can inspect the rule instead of trusting a summary.
+
+The fee is shown before payment
+A permanent record is optional. Before issuing it, the page shows the total price and fee split. This demo uses a test wallet on the fork.
+
+A record anyone can re-check
+The record stores the answers and result. Opening it runs the checks again. Asked and skipped questions are distinguished, and the signed draft warning stays on the record.
+
+The same engine. Another rule.
+The Nigerian data protection draft uses the same engine and verification process. Its checker covers five hundred and twelve inputs. It also retains its draft label.
+
+Built for inspection
+Each result has a reason. Each rule has a named publisher and an exhaustive check. These examples remain drafts; this demonstration sent nothing to mainnet.

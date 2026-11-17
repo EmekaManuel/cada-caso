@@ -1,0 +1,41 @@
+The problem
+Ask an AI the same legal question twice. You may get two different answers. For a professional, that leaves two harder questions: who stands behind the answer, and how can someone else verify it?
+
+Who needs this
+Law firms and compliance teams face the same defined questions across many matters. They need repeatable results, clear limits, and something they can share with a client or another reviewer.
+
+The solution
+Meet Cada Caso. It means every case. Publish a narrow rule, work out every possible input, and let anyone inspect the logic. Every result has an outcome, a reason, and a named publisher or certifier.
+
+Why TapeOut
+TapeSynth compiles the rule into a NAND circuit. TapeOut holds its immutable logic on X Layer. A signed registry entry binds the circuit to the rule, its wordings, and its exact draft label.
+
+Choose a rule
+Here are two Nigerian drafts: Lagos notices to quit, and data protection registration. The app puts jurisdiction, publisher, price, and draft status together. These examples are pending legal review.
+
+Answer only what matters
+A tenant and someone serving a notice can use different wordings of the same rule. Answer one question at a time. The questionnaire stops when further answers cannot change either the outcome or its reason.
+
+An outcome and a reason
+In this example, the notice period is too short. The result is defective, with a stated reason. A free chain read confirms the answer against the circuit. No wallet is needed.
+
+Prove every input
+Then check every input, not just your example. The app reads the actual circuit and compares all sixty-five thousand, five hundred and thirty-six Lagos inputs with the signed table. This proves the logic matches; legal correctness still needs review.
+
+Inspect the reasoning
+Open every case. Inspect the decision rows, their claimed legal basis, and how many cases each row decides. The reasoning is available for scrutiny, instead of hidden behind a summary.
+
+An optional public record
+A public record is optional. See the fee before paying. Issuing evaluates the same circuit; opening the record checks the result and distinguishes asked from skipped questions. A publisher's draft produces a record, never a lawyer-certified certificate.
+
+The business model
+The proposed model keeps checking free and charges per issued record or certificate. In the tested configuration, ninety percent goes to the circuit owner and ten percent to the platform. We plan direct pilots with practitioners and compliance teams; each new matter can need its own record.
+
+Ecosystem integration
+TapeOut supplies circuit publication, evaluation, and transferable ownership. X Layer runs the contracts. Our DeWEB tools have rehearsed publishing and reading back the site on a fork. Hosting and mainnet launch remain pending.
+
+Built and demonstrated
+The event work includes the compiler bridge, exhaustive verifier, sign-off registry, certificate desk, and frontend. The complete journey works on a local X Layer fork, using test wallets. Both legal examples remain clearly labelled drafts.
+
+Every case. Your answer.
+Start with one precise question. Make every case inspectable. Give every result a reason. Cada Caso: every case, your answer.

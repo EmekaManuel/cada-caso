@@ -1,0 +1,86 @@
+[
+  {
+    "id": "problem",
+    "title": "The problem",
+    "start": 0,
+    "duration": 10.533333
+  },
+  {
+    "id": "users",
+    "title": "Who needs this",
+    "start": 10.533333,
+    "duration": 10.333333
+  },
+  {
+    "id": "solution",
+    "title": "The solution",
+    "start": 20.866666000000002,
+    "duration": 13.8
+  },
+  {
+    "id": "circuits",
+    "title": "Why TapeOut",
+    "start": 34.666666000000006,
+    "duration": 12.433333
+  },
+  {
+    "id": "choose",
+    "title": "Choose a rule",
+    "start": 47.099999000000004,
+    "duration": 12.333333
+  },
+  {
+    "id": "answer",
+    "title": "Answer only what matters",
+    "start": 59.43333200000001,
+    "duration": 11.166667
+  },
+  {
+    "id": "result",
+    "title": "An outcome and a reason",
+    "start": 70.59999900000001,
+    "duration": 10.833333
+  },
+  {
+    "id": "verify",
+    "title": "Prove every input",
+    "start": 81.43333200000001,
+    "duration": 14.6
+  },
+  {
+    "id": "inspect",
+    "title": "Inspect the reasoning",
+    "start": 96.033332,
+    "duration": 11.366667
+  },
+  {
+    "id": "record",
+    "title": "An optional public record",
+    "start": 107.39999900000001,
+    "duration": 14.533333
+  },
+  {
+    "id": "business",
+    "title": "The business model",
+    "start": 121.93333200000001,
+    "duration": 16.033333
+  },
+  {
+    "id": "ecosystem",
+    "title": "Ecosystem integration",
+    "start": 137.966665,
+    "duration": 13.633333
+  },
+  {
+    "id": "readiness",
+    "title": "Built and demonstrated",
+    "start": 151.599998,
+    "duration": 14.2
+  },
+  {
+    "id": "close",
+    "title": "Every case. Your answer.",
+    "start": 165.799998,
+    "duration": 8.966667
+  }
+]
