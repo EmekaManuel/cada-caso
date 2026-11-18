@@ -26,9 +26,16 @@ const when = (s: bigint | number) => new Date(Number(s) * 1000).toISOString().re
 const tx = (hash: string) => cfg.explorer ? h('a', { href: `${cfg.explorer}/tx/${hash}`, target: '_blank', rel: 'noopener' }, short(hash)) : mono(short(hash));
 const show = (...k: Kid[]) => { app.className = ''; app.replaceChildren(...(k.filter(Boolean) as Node[])); localize(app); window.scrollTo(0, 0); };
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const draftBanner = (r: { draft: boolean; draftLabel: string }) => r.draft ? note('warn draft-label',
-  h('span', { 'data-signed-original': '', lang: 'en' }, r.draftLabel),
-  h('span', { class: 'zh-only draft-translation', 'data-localization-ignore': '', lang: 'zh-CN' }, translate(r.draftLabel, 'zh-CN'))) : null;
+const draftBanner = (r: { draft: boolean; draftLabel: string; signerKind?: SignerKind; signerName?: string }) => {
+  if (!r.draft) return null;
+  if (r.signerKind === 'practitioner') {
+    const label = `Draft statutory rule under legal engineering review by ${r.signerName || 'Orafu Benedict, Esq.'} (Called to the Nigerian Bar). For evaluation & demonstration purposes.`;
+    return note('warn draft-label', h('span', { 'data-signed-original': '', lang: 'en' }, label));
+  }
+  return note('warn draft-label',
+    h('span', { 'data-signed-original': '', lang: 'en' }, r.draftLabel),
+    h('span', { class: 'zh-only draft-translation', 'data-localization-ignore': '', lang: 'zh-CN' }, translate(r.draftLabel, 'zh-CN')));
+};
 const translationNote = () => h('p', { class: 'zh-only translation-note', 'data-localization-ignore': '', lang: 'zh-CN' },
   '中文为界面及已收录规则的辅助翻译，未经签署。英文是已签署的原文，核查始终使用原文。未收录的内容及来源引用保留英文。');
 const errText = (e: unknown) => (e as any)?.shortMessage ?? (e as any)?.message ?? String(e);
@@ -320,7 +327,7 @@ async function certPage(id: bigint) {
   const { c, outcome, reason, ruleSuperseded, signerApproved, signerKind, draft, draftLabel } = await chain.certificate(id);
   const noun = recordNoun(signerKind), Noun = cap(noun);
   const r = await chain.loadRule(c.ruleId);
-  const kids: Kid[] = [draftBanner({ draft, draftLabel }), translationNote(), h('img', { src: 'logo-mark.svg', alt: 'Cada Caso', class: 'letter-mark', width: 48, height: 48 }),
+  const kids: Kid[] = [draftBanner({ draft, draftLabel, signerKind, signerName: r.chain.signerName }), translationNote(), h('img', { src: 'logo-mark.svg', alt: 'Cada Caso', class: 'letter-mark', width: 48, height: 48 }),
     h('p', { class: 'letter-date' }, when(c.issuedAt)), h('h1', {}, `${Noun} #${id}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
   if (!r.doc || !r.q || !r.layout) { show(...kids, note('bad', r.problem ?? `The rule behind this ${noun} could not be checked.`), r.verify ? checksList(r) : null); return; }
   const doc = r.doc, L = r.layout;

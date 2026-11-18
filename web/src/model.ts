@@ -89,7 +89,7 @@ export class Chain {
       effectiveDate: r.effectiveDate, registeredAt: r.registeredAt, nIn: r.nIn, nOut: r.nOut, outcomeBits: r.outcomeBits,
       supersededEffective: r.supersededEffective, successor: r.successor, paused: r.paused, pauseReason: r.pauseReason,
       saleStatus: SALE_STATUS[Number(quote[3])] ?? 'Unknown', price: quote[0], platformShare: quote[1],
-      signerApproved, signerName: ident.name, signerEnrolment: ident.enrolment, signerKind: (r.signerKind === 1 ? 'publisher' : 'practitioner') as SignerKind,
+      signerApproved, signerName: ident.name, signerEnrolment: ident.enrolment, signerKind: (ident.kind === 0 ? 'practitioner' : (r.signerKind === 1 ? 'publisher' : 'practitioner')) as SignerKind,
       draft: r.draft, draftLabel: r.draftLabel,
     };
   }
