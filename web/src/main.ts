@@ -240,14 +240,35 @@ function resultView(r: LoadedRule, wi: number, answers: (number | undefined)[]):
   (async () => {
     try {
       const cw = await chain.evalOnChain(c.processor, c.circuitId, c.nIn, fin.input);
-      chainLine.replaceChildren(cw === fin.word ? '✔ Confirmed by the checker on X Layer (a free read, no wallet used).' : '✘ The chain disagrees with the rule document. Do not rely on this result.');
+      chainLine.replaceChildren(cw === fin.word
+        ? h('span', {}, '✔ Confirmed by on-chain circuit ', mono(short(c.processor)), ` #${c.circuitId} (free read, no wallet used).`)
+        : '✘ The chain disagrees with the rule document. Do not rely on this result.');
     } catch (e) { chainLine.replaceChildren('Could not reach the chain to confirm: ' + errText(e)); }
   })();
+
+  const w = [...doc.wordings].sort((a, b) => a.id.localeCompare(b.id))[wi];
+  const answerRows: HTMLElement[] = [];
+  doc.facts.forEach((f, i) => {
+    const ansIdx = answers[i];
+    const qt = w?.questions.find((x) => x.fact === f.id)?.text ?? f.label;
+    if (ansIdx !== undefined) {
+      const val = f.values[ansIdx]?.label ?? 'Answered';
+      answerRows.push(h('li', {}, h('strong', {}, qt), h('span', { class: 'd' }, `Answered: ${val}`)));
+    } else {
+      answerRows.push(h('li', { class: 'mute' }, qt, h('span', { class: 'd' }, 'Not asked (earlier answers already settled the result)')));
+    }
+  });
+  const inputSummary = h('details', { class: 'rule-details result-answers', open: true },
+    h('summary', {}, 'Inputs that determined this result'),
+    h('ul', { class: 'checks letter-answers' }, ...answerRows)
+  );
+
   const payment = certBox(r, wi, fin); payment.hidden = true;
   const kids: Kid[] = [
     h('section', { class: 'result' }, draftBanner(c), h('p', { class: 'eyebrow' }, 'Your result'), h('h2', { class: 'outcome', tabindex: '-1' }, outcome?.label ?? 'Result'),
       h('p', { class: 'result-reason' }, h('strong', {}, 'Why: '), reason?.label ? reason.label.replace(/[.!?]?$/, '.') : ''),
       summary ? h('p', {}, summary) : null,
+      inputSummary,
       h('p', { class: 'mute' }, 'Covers only these answers and this rule; it is not legal advice on your situation.'), chainLine,
       c.signerKind === 'publisher' ? h('p', { class: 'mute' }, 'A record of this result is not a certificate.') : null,
       h('div', { class: 'result-actions' }, h('button', { onclick: () => openVerification(r) }, 'Check this rule yourself'),
