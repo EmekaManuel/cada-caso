@@ -163,7 +163,7 @@ Under `SignoffRegistry.sol`:
 
 ## The Team
 
-- **Emmanuel Onyewuchi:** Lead Systems & Smart Contract Engineer. Specializes in deterministic hardware circuits, zero-knowledge logic, and decentralized web infrastructure.
+- **Emeka Manuel:** Lead Systems & Smart Contract Engineer. Specializes in deterministic hardware circuits, zero-knowledge logic, and decentralized web infrastructure.
 - **Orafu Benedict, Esq.:** Legal Engineering & Jurisprudence. Law graduate (LL.B, BL) called to the Nigerian Bar. Specializes in statutory interpretation, consumer protection, and formalizing statutory legislation into Boolean logic truth tables.
 
 ---
