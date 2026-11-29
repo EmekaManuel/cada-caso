@@ -233,3 +233,12 @@ Decisions I made and the owner should confirm (each is easy to change before dep
   - **A dedicated key.** The practitioner approval should sit on a key used only for his sign-offs, not on the deployer wallet that signed the 22 publisher drafts. Revoking or changing one then never affects the other. A revoked signer's rules stop selling.
   - **Disclosure.** Public copy says the platform operator signs on the lawyer's written instruction. It never implies the lawyer holds the key.
 - On chain at block 77,198,771: one approved signer, the deployer `0xefC4…94DF`. It was first a publisher, "Orafu Benedict"; it is now a practitioner, "Orafu Benedict, Esq." (enrolment in progress). All 22 registered rules were signed as publisher drafts. The web app was fixed (commit bcf1189) to label rules by the kind they were signed with. The live DeWEB site still runs the old code until it is republished.
+
+## Reviewed rules before enrolment: publisher-signed, not certified (owner, 2026-11-29)
+
+- Orafu Benedict's Supreme Court enrolment number may take a long time. Until it is issued, **rules he has reviewed are published as final, publisher-signed rules**, not practitioner certificates. Buyers get **records**, and pages read "Published by <publisher>. Not certified by a lawyer."
+- The review is stated in the rule's signed `status_note` (covered by `rule-hash/2`), for example: "Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), on <date>. Not certified by a lawyer."
+- `status: final` requires no open points. Each reviewed rule therefore needs every open point answered by him or turned into stated scope, and his written approval of the exact document hash (see the delegated-signing section above).
+- Each reviewed version is a new circuit, and its draft is superseded (marked replaced).
+- When the enrolment number arrives, he may certify the same versions as a practitioner, from a dedicated key approved with the number. The publisher-signed versions stay as they were; records already issued are unchanged.
+- **To confirm:** the publisher name for the re-approved deployer wallet. Proposed: "Cada Caso". A lawyer reading "Published by Orafu Benedict. Not certified by a lawyer." about himself would be confusing.
