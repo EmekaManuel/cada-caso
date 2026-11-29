@@ -38,8 +38,7 @@ try {
       const ruleText = await page.$eval('#app', (e) => e.innerText);
       assert.ok(ruleText.includes(localized(doc.description)), 'limited scope displayed: ' + language);
       assert.ok(ruleText.includes(localized(wording.intro)), 'questionnaire introduction displayed: ' + language);
-      await page.click('.rule-details summary');
-      assert.equal(await page.$eval('.rule-details [data-signed-original]', (e) => e.innerText), doc.statusNote);
+      assert.equal(await page.$('.rule-details'), null, 'internal status note not shown: ' + language);
       if (language === 'zh-CN') assert.ok(await page.$eval('.translation-note', (e) => e.innerText.includes('未经签署')));
       assert.ok(await page.$eval('.draft-label', (e) => e.innerText.includes('Draft rule, not reviewed by a lawyer. Do not rely on it.')));
       for (let i = 0; i < doc.facts.length; i++) {
