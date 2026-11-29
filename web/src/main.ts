@@ -84,7 +84,7 @@ async function homePage() {
       entries.push({ type, card: h('article', { class: 'card rule-card', 'data-rule-type': type },
         h('p', { class: 'eyebrow' }, d?.jurisdiction ?? 'Jurisdiction unavailable'),
         h('h2', { style: 'margin-top:0' }, h('a', { href: `#/rule/${r.ruleId}` }, d?.title ?? `Rule ${short(r.ruleId)}`)),
-        draftBanner(r),
+        // Owner, 2026-11-29: no draft label on index cards. It stays on the rule page, result, purchase and record.
         d?.description ? h('p', {}, d.description) : null,
         h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.signerKind, r.signerName, r.signerEnrolment))),
         h('p', { class: 'rule-meta' }, `${d?.table?.cases?.toLocaleString('en-GB') ?? 'Unknown'} cases`, h('span', {}, statusLabel(r)))) });
