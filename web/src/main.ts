@@ -137,7 +137,6 @@ async function rulePage(ruleId: Hex) {
   const doc = r.doc;
   head.push(h('h1', { class: 'rule-title' }, doc.title), h('p', { class: 'mute' }, `${doc.jurisdiction} · rule in force from ${when(c.effectiveDate)}`));
   if (doc.description) head.push(h('p', { class: 'lede' }, doc.description));
-  if (doc.draft && doc.statusNote) head.push(h('details', { class: 'rule-details' }, h('summary', {}, 'Draft research and review notes'), h('p', { class: 'mute', 'data-signed-original': '', lang: 'en' }, doc.statusNote)));
   if (c.supersededEffective > 0n) head.push(note('warn', `This rule was replaced from ${when(c.supersededEffective)}. `, c.successor !== `0x${'0'.repeat(64)}` ? h('a', { href: `#/rule/${c.successor}` }, 'See the newer rule.') : null));
   if (c.paused) head.push(note('warn', `${cap(recordNoun(c.signerKind))}s for this rule are paused: ${c.pauseReason}`));
   if (!c.signerApproved) head.push(note('warn', `${c.signerKind === 'publisher' ? 'The publisher' : 'The lawyer who certified this'} (${c.signerName}) is no longer on the approved list. The checker still works; ${recordNoun(c.signerKind)}s are not on sale.`));
