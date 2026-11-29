@@ -9,6 +9,8 @@ export const registryAbi = parseAbi([
   'function saleStatus(bytes32) view returns (uint8)',
   'function isApproved(address) view returns (bool)',
   'function identityOf(address) view returns (Identity)',
+  'struct Period { uint64 from; uint64 to; Identity identity; }',
+  'function periodsOf(address) view returns (Period[])',
   'function circuitOwner(bytes32) view returns (address)',
   'function supersede(bytes32 ruleId, uint64 effectiveDate, bytes32 successor)',
 ]);

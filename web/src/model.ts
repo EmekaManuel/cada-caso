@@ -79,17 +79,22 @@ export class Chain {
   async ruleOnChain(ruleId: `0x${string}`): Promise<RuleOnChain> {
     const r = await this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'getRule', args: [ruleId] });
     if (r.registeredAt === 0n) throw new Error('This rule is not in the registry.');
-    const [quote, signerApproved, ident] = await Promise.all([
+    const [quote, signerApproved, current, periods] = await Promise.all([
       this.client.readContract({ address: this.cfg.desk, abi: deskAbi, functionName: 'quote', args: [ruleId] }),
       this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'isApproved', args: [r.signer] }),
       this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'identityOf', args: [r.signer] }),
+      this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'periodsOf', args: [r.signer] }),
     ]);
+    // Name the signer as they were approved when this rule was registered: a later change to the signer's
+    // identity (or kind) must not relabel a rule they already signed.
+    const at = periods.find((p) => p.from <= r.registeredAt && (p.to === 0n || r.registeredAt < p.to));
+    const ident = at?.identity ?? current;
     return {
       ruleId, processor: r.processor, circuitId: r.circuitId, signer: r.signer, ruleHash: r.ruleHash, jurisdiction: r.jurisdiction,
       effectiveDate: r.effectiveDate, registeredAt: r.registeredAt, nIn: r.nIn, nOut: r.nOut, outcomeBits: r.outcomeBits,
       supersededEffective: r.supersededEffective, successor: r.successor, paused: r.paused, pauseReason: r.pauseReason,
       saleStatus: SALE_STATUS[Number(quote[3])] ?? 'Unknown', price: quote[0], platformShare: quote[1],
-      signerApproved, signerName: ident.name, signerEnrolment: ident.enrolment, signerKind: (ident.kind === 0 ? 'practitioner' : (r.signerKind === 1 ? 'publisher' : 'practitioner')) as SignerKind,
+      signerApproved, signerName: ident.name, signerEnrolment: ident.enrolment, signerKind: (r.signerKind === 1 ? 'publisher' : 'practitioner') as SignerKind, // the kind the rule was signed with
       draft: r.draft, draftLabel: r.draftLabel,
     };
   }

@@ -4,7 +4,7 @@
 
 # Cada Caso
 
-### Deterministic Legal Logic Circuits & Verifiable Compliance on X Layer
+### Deterministic Legal Rule Circuits & Verifiable Records on X Layer
 
 [![Network](<https://img.shields.io/badge/Network-X_Layer_Mainnet_(196)-black?logo=ethereum>)](https://www.oklink.com/xlayer)
 [![TapeOut](<https://img.shields.io/badge/TapeOut-Processor_%23426_(CASO)-blue>)](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)
@@ -20,6 +20,8 @@
 ---
 
 </div>
+
+> **Status, honestly stated.** All 22 rules live on mainnet are **publisher-signed drafts**. The registry stores their label inside the signed document: _"Draft rule, not reviewed by a lawyer. Do not rely on it."_ Anyone can check this with `checkInfo()` on the Signoff Registry. A purchase from a draft rule is a **record**, not a certificate. A Nigerian lawyer is now reviewing the catalogue and has returned notes on 9 of the 20 common rules. Corrected versions will be published as **new circuits** once the lawyer signs them, and each draft will be marked as replaced. Exhaustive verification proves a circuit matches its signed table. It does not prove the table is correct law; that is what the lawyer's sign-off is for.
 
 ## Executive Pitch
 
@@ -38,11 +40,11 @@ We discard probabilistic guesswork and treat statutory law as what it fundamenta
 
 Using **TapeOut on X Layer**, Cada Caso synthesizes statutory provisions into finite Boolean truth tables and compiles them with TapeSynth into immutable, combinational NAND circuits.
 
-- **100% Deterministic:** Given an input state $X$, the output $Y$ (statutory outcome and specific reason code) is a mathematical certainty. It cannot hallucinate, diverge, or drift.
-- **Client-Side Exhaustive Verification:** Users do not need to take our word for it. In under two seconds, the browser downloads the raw on-chain netlist and verifies all $2^N$ input permutations (e.g., all 65,536 cases of Lagos tenancy regulations) against the signed statutory specification.
-- **Accredited On-Chain Legal Accountability:** Circuits are cryptographically bound via EIP-712 signatures to verified legal practitioners (such as co-founder **Orafu Benedict, Esq.**, called to the Nigerian Bar).
-- **100% On-Chain Infrastructure (DeWEB):** Zero AWS, zero Vercel, zero central servers. The dApp, styling, circuits, and signed documents live natively inside a DeWEB container on X Layer (`1.2.426.tape`).
-- **Zero-Barrier Friction:** Querying legal rules and verifying circuit logic is completely free via zero-cost chain reads (`eth_call`). Users only pay if they require a cryptographic, on-chain compliance certificate.
+- **100% Deterministic:** Given an input state $X$, the output $Y$ (outcome and specific reason code) is always the same. The circuit cannot hallucinate, diverge or drift. Determinism is not legal correctness: whether the rule states the law correctly is the signer's responsibility.
+- **Client-Side Exhaustive Verification:** Users do not need to take our word for it. In under two seconds, the browser downloads the raw on-chain netlist and checks all $2^N$ input combinations (e.g. all 65,536 cases of the Lagos tenancy draft) against the signed rule document.
+- **Named, Accountable Sign-Off:** Every rule is bound by an EIP-712 signature to a named signer in the on-chain registry. A **legal practitioner** certifies a rule. A **publisher** publishes it with the line "Not certified by a lawyer." Every rule live today is publisher-signed.
+- **100% On-Chain Infrastructure (DeWEB):** Zero AWS, zero Vercel, zero central servers. The dApp, styling, circuits and signed documents live inside a DeWEB container on X Layer (`1.2.426.tape`).
+- **Zero-Barrier Friction:** Querying rules and verifying circuit logic is free via chain reads (`eth_call`). Users pay only for an on-chain record of their answers and result: a certificate when the rule is practitioner-certified, a record otherwise.
 
 ---
 
@@ -54,15 +56,17 @@ Cada Caso is not a concept or testnet prototype. It is **live in production on X
 | :---                       | :---                                                                                                                             | :---                                                                            |
 | **Processor Asset**        | [`0x804f00c9fdecbf32c38a73d6b304617d292dce0f`](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f) | TapeOut Processor #426 (`CASO`, 2,000,000 transistor cap)                       |
 | **Transistor Pool**        | [`0x9c85969c44076e1b7932d3bed2af142fa2ccfc72`](https://www.oklink.com/xlayer/address/0x9c85969c44076e1b7932d3bed2af142fa2ccfc72) | ERC-1155 transistors minted and locked for circuit execution                    |
-| **Signoff Registry**       | [`0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a`](https://www.oklink.com/xlayer/address/0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a) | EIP-712 registry holding practitioner credentials & document digests            |
-| **Certificate Desk**       | [`0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3`](https://www.oklink.com/xlayer/address/0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3) | Issues compliance certificates; executes automated 90/10 fee split              |
+| **Signoff Registry**       | [`0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a`](https://www.oklink.com/xlayer/address/0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a) | EIP-712 registry of signer identities (practitioner or publisher) & document digests |
+| **Certificate Desk**       | [`0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3`](https://www.oklink.com/xlayer/address/0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3) | Issues certificates (records for publisher-signed rules); automated 90/10 fee split |
 | **DeWEB Container**        | [`0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a`](https://www.oklink.com/xlayer/address/0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a) | Stores the entire static web app, assets, and JSON docs on-chain                |
 | **DeWEB Domain**           | `1.2.426.tape`                                                                                                                   | Bound on TapeOut `DomainBinding` (`0x68809fd2fb343aa57d0aeb7f33defe477c9666f9`) |
 | **Live Web Gateway**       | [https://1-2-426.tapekit.org/](https://1-2-426.tapekit.org/)                                                                     | On-chain gateway verifying chunk SHA-256 integrity on load                      |
 | **Host Circuit**           | Circuit `#1` (6 gates)                                                                                                           | Governs container ownership, file uploads, and operator delegations             |
-| **Data Privacy Rule**      | Circuit `#2` (47 gates)                                                                                                          | Mandatory registration under the Nigeria Data Protection Act 2023               |
-| **Tenancy Law Rule**       | Circuit `#3` (84 gates)                                                                                                          | Statutory Notice to Quit length under Lagos State Tenancy Law                   |
-| **Commercial Catalog**     | Circuits `#4` to `#23` (20 circuits)                                                                                             | Federal consumer protection, labor standards, and CAMA 2020 formations          |
+| **Data Privacy Rule**      | Circuit `#2` (47 gates)                                                                                                          | Draft: NDPC registration under the Nigeria Data Protection Act 2023              |
+| **Tenancy Law Rule**       | Circuit `#3` (84 gates)                                                                                                          | Draft: notice-to-quit length under the Tenancy Law of Lagos State 2011           |
+| **Common Rules Catalogue** | Circuits `#4` to `#23` (20 circuits)                                                                                             | Drafts: consumer protection, Labour Act and CAMA 2020; 9 under lawyer review     |
+
+The TapeOut factory is an upgradeable (UUPS) proxy. Our circuits and transistors are frozen once taped out, so a published **rule** cannot change, but the platform around it can.
 
 ---
 
@@ -84,7 +88,7 @@ flowchart TD
 
     subgraph S3["3. Cryptographic Verification"]
         F --> G["SignoffRegistry EIP-712"]
-        H["Legal Practitioner Credentials"] -->|Cryptographic Signature| G
+        H["Named Signer: Practitioner or Publisher"] -->|EIP-712 Signature| G
         G --> I["CertificateDesk"]
     end
 
@@ -92,7 +96,7 @@ flowchart TD
         J["On-Chain DeWEB App"] --> K["Dynamic Questionnaire"]
         K -->|Zero Cost eth_call| F
         K -->|Client-Side Verification| L["Exhaustive Permutation Check"]
-        K -->|Optional Issuance| M["Compliance Certificate"]
+        K -->|Optional Issuance| M["Certificate or Record"]
         M -->|90 Percent Share| N["Circuit Owner"]
         M -->|10 Percent Share| O["Platform Treasury"]
     end
@@ -115,7 +119,7 @@ flowchart TD
 1. **Circuits as Monetizable Intellectual Property:**  
    Every legal circuit is an on-chain asset (ERC-721/1155). The lawyer or institution that designs and verifies a circuit owns that NFT, controls its certificate pricing, and receives 90% of all ongoing certificate revenue automatically.
 1. **Censorship-Resistant DeWEB Infrastructure:**  
-   By packaging the application into a TapeOut container (`0x2f1A...447a`), the entire interface is permanently anchored to X Layer. No DNS takedown, cloud host outage, or SaaS subscription can deactivate the service.
+   By packaging the application into a TapeOut container (`0x2f1A...447a`), the interface is served from X Layer rather than a cloud host, and every file can be checked against its on-chain hash. A DNS takedown or a lapsed hosting subscription cannot remove it.
 
 ---
 
@@ -130,14 +134,14 @@ The client-side engine computes truth table boundaries in real time. The moment 
 
 ### 2. Client-Side Exhaustive Mathematical Proof
 
-In the browser, Cada Caso loads the verified circuit netlist and evaluates all input permutations in parallel against the practitioner-signed digest. If a single input diverges from the statutory specification, the verification immediately fails. Trust is replaced with cryptographic verification.
+In the browser, Cada Caso loads the circuit netlist and evaluates all input combinations against the signed rule document. If a single input diverges, the verification fails. You no longer have to trust that the circuit matches the signed rule. Whether the rule matches the law rests with its named signer.
 
 ### 3. Dual-Tier Sign-Off Architecture
 
 Under `SignoffRegistry.sol`:
 
-- **`LegalPractitioner` (`kind = 0`):** Requires verified legal jurisdiction and Bar enrolment credentials (e.g., `Orafu Benedict, Esq., Called to the Nigerian Bar`). Generates authoritative legal **Certificates**.
-- **`Publisher` (`kind = 1`):** Applied for experimental, non-lawyer community contributions. Generates public **Records**.
+- **`LegalPractitioner` (`kind = 0`):** A lawyer approved with their name, jurisdiction and enrolment number, signing with their own key. Their rules produce **Certificates**.
+- **`Publisher` (`kind = 1`):** A named non-lawyer author. Their rules carry "Not certified by a lawyer" and produce **Records**. Every rule live today is publisher-signed.
 
 ---
 
@@ -151,7 +155,7 @@ Under `SignoffRegistry.sol`:
 | **Statutory Exploration**  | Free (0 OKB)    | N/A                                                      | Frictionless public legal literacy and transparent rule lookup            |
 | **Dynamic Evaluation**     | Free (0 OKB)    | N/A                                                      | Immediate statutory determination with zero gas fees                      |
 | **Formal Circuit Audit**   | Free (0 OKB)    | N/A                                                      | Client-side exhaustive verification of all input permutations             |
-| **Compliance Certificate** | 0.001 OKB floor | **90%** to Circuit Owner<br>**10%** to Platform Treasury | Immutable, on-chain proof of statutory compliance for audits and disputes |
+| **Certificate / Record**   | 0.001 OKB floor | **90%** to Circuit Owner<br>**10%** to Platform Treasury | Permanent on-chain record of the answers given and the result the signed rule produced |
 
 ### Target Markets & Growth Trajectory
 
@@ -172,7 +176,7 @@ Under `SignoffRegistry.sol`:
 
 ### Independent Mainnet Verification
 
-To independently verify that on-chain Circuit #2 on X Layer matches its certified specification without using any web interface:
+To independently verify that on-chain Circuit #2 on X Layer matches its signed rule document without using any web interface:
 
 ```bash
 node engine/signoff-cli.ts verify \

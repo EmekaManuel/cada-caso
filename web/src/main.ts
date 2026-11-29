@@ -26,12 +26,9 @@ const when = (s: bigint | number) => new Date(Number(s) * 1000).toISOString().re
 const tx = (hash: string) => cfg.explorer ? h('a', { href: `${cfg.explorer}/tx/${hash}`, target: '_blank', rel: 'noopener' }, short(hash)) : mono(short(hash));
 const show = (...k: Kid[]) => { app.className = ''; app.replaceChildren(...(k.filter(Boolean) as Node[])); localize(app); window.scrollTo(0, 0); };
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+// The draft label is part of the signed document; show it exactly as signed, never a substitute.
 const draftBanner = (r: { draft: boolean; draftLabel: string; signerKind?: SignerKind; signerName?: string }) => {
   if (!r.draft) return null;
-  if (r.signerKind === 'practitioner') {
-    const label = `Draft statutory rule under legal engineering review by ${r.signerName || 'Orafu Benedict, Esq.'} (Called to the Nigerian Bar). For evaluation & demonstration purposes.`;
-    return note('warn draft-label', h('span', { 'data-signed-original': '', lang: 'en' }, label));
-  }
   return note('warn draft-label',
     h('span', { 'data-signed-original': '', lang: 'en' }, r.draftLabel),
     h('span', { class: 'zh-only draft-translation', 'data-localization-ignore': '', lang: 'zh-CN' }, translate(r.draftLabel, 'zh-CN')));
