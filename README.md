@@ -140,7 +140,7 @@ In the browser, Cada Caso loads the circuit netlist and evaluates all input comb
 
 Under `SignoffRegistry.sol`:
 
-- **`LegalPractitioner` (`kind = 0`):** A lawyer approved with their name, jurisdiction and enrolment number, signing with their own key. Their rules produce **Certificates**.
+- **`LegalPractitioner` (`kind = 0`):** A lawyer approved with their name, jurisdiction and enrolment number. Each sign-off is made by the lawyer or, on the lawyer's written instruction for that specific rule, by the platform operator. Their rules produce **Certificates**.
 - **`Publisher` (`kind = 1`):** A named non-lawyer author. Their rules carry "Not certified by a lawyer" and produce **Records**. Every rule live today is publisher-signed.
 
 ---
