@@ -85,10 +85,11 @@ export class Chain {
       this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'identityOf', args: [r.signer] }),
       this.client.readContract({ address: this.cfg.registry, abi: registryAbi, functionName: 'periodsOf', args: [r.signer] }),
     ]);
-    // Name the signer as they were approved when this rule was registered: a later change to the signer's
-    // identity (or kind) must not relabel a rule they already signed.
+    // The kind always comes from the signed rule. A certified rule names the lawyer as approved when it was
+    // registered, so a later identity change never alters which lawyer a certificate names. A publisher's rule
+    // shows the publisher wallet's current name (the operator may rename its publisher label).
     const at = periods.find((p) => p.from <= r.registeredAt && (p.to === 0n || r.registeredAt < p.to));
-    const ident = at?.identity ?? current;
+    const ident = r.signerKind === 1 ? current : (at?.identity ?? current);
     return {
       ruleId, processor: r.processor, circuitId: r.circuitId, signer: r.signer, ruleHash: r.ruleHash, jurisdiction: r.jurisdiction,
       effectiveDate: r.effectiveDate, registeredAt: r.registeredAt, nIn: r.nIn, nOut: r.nOut, outcomeBits: r.outcomeBits,
@@ -174,7 +175,8 @@ export function everyCaseOf(r: LoadedRule): { ec: EveryCase; agrees: boolean; mi
 
 /** What the rule's signer is called, in words that never overstate: a publisher is not a lawyer. Same place and size for both kinds. */
 export function signerStatement(kind: SignerKind, name: string, enrolment: string): string {
-  return kind === 'publisher' ? `Published by ${name}. Not certified by a lawyer.` : `Certified by ${name}${enrolment ? `, ${enrolment}` : ''}.`;
+  const n = name.replace(/\.+$/, ''); // "Esq." must not produce "Esq.."
+  return kind === 'publisher' ? `Published by ${n}. Not certified by a lawyer.` : `Certified by ${n}${enrolment ? `, ${enrolment}` : ''}.`;
 }
 /** The noun for what a buyer receives: a lawyer-certified rule gives a certificate; a publisher's rule gives a record. */
 export const recordNoun = (kind: SignerKind): string => (kind === 'publisher' ? 'record' : 'certificate');
