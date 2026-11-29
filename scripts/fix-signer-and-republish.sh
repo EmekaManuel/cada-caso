@@ -43,7 +43,8 @@ echo
 echo "About to send:"
 [ $STEP1 = yes ] && echo "  1. admin:    revokeSigner($DEP), then approveSigner($DEP, Publisher, \"$NAME\", \"\", \"\")   about 0.000004 OKB" \
                  || echo "  1. (skipped: deployer is already publisher \"$NAME\")"
-echo "  2. deployer: $SITE_TXS site transactions to container $CONTAINER   about $(awk "BEGIN{printf \"%.4f\", $SITE_TXS*5400000*$GAS/1e18}") OKB"
+SITE_COST=$(awk -v n="$SITE_TXS" -v g="$GAS" 'BEGIN { printf "%.4f", n * 5400000 * g / 1e18 }' </dev/null)
+echo "  2. deployer: $SITE_TXS site transactions to container $CONTAINER   about $SITE_COST OKB"
 echo "The 22 drafts cannot be sold for the seconds between the revoke and the approve."
 echo "The site may not load for the few minutes the upload takes."
 read -r -p "Type SEND to continue: " ok; [ "$ok" = SEND ] || die "not confirmed; nothing sent"
