@@ -80,6 +80,8 @@ async function homePage() {
     const docs = await Promise.all(rules.map(async (r) => { if (!r) return null; const t = await chain.fetchDoc(r.ruleHash); try { return t ? JSON.parse(t) : null; } catch { return null; } }));
     rules.forEach((r, i) => {
       if (!r) return; const d = docs[i];
+      // A rule replaced by a newer version is not listed; its own page and its records stay reachable.
+      if (r.supersededEffective > 0n && r.successor !== `0x${'0'.repeat(64)}`) return;
       const type = ruleType(d?.area);
       entries.push({ type, card: h('article', { class: 'card rule-card', 'data-rule-type': type },
         h('p', { class: 'eyebrow' }, d?.jurisdiction ?? 'Jurisdiction unavailable'),
