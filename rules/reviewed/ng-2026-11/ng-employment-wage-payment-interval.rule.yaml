@@ -1,0 +1,150 @@
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+format: rule/1
+id: ng-employment-wage-payment-interval
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+title: Does an ordinary wage-payment schedule exceed the Labour Act monthly interval limit?
+area: Employment — narrow statutory duties
+jurisdiction: Nigeria (federal; Labour Act statutory scope)
+jurisdiction_code: NG
+description: Tests only ordinary schedule length under s15. Prior State Authority consent under
+  s9(4) and Minister-authorized recruited-worker deferment under s35 are referred to a lawyer. It
+  does not decide actual arrears or all wage-payment duties.
+sources:
+  - "Labour Act Cap L1 LFN 2004, ss9(4), 15 and 35, inspected text:
+    https://www.placng.org/lawsofnigeria/laws/L1.pdf"
+  - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
+    savings/exemptions and definitions), inspected government copy:
+    https://nelex.gov.ng/documents/LABOUR_ACT.pdf"
+facts:
+  - id: coverage
+    label: Part I statutory coverage
+    kind: choice
+    values:
+      - id: covered
+        label: Covered by this provision
+      - id: excluded
+        label: Excluded from this provision
+      - id: uncertain
+        label: Not sure
+  - id: permission
+    label: Special wage-interval authorization
+    kind: choice
+    values:
+      - id: none
+        label: No special authorization applies
+      - id: special
+        label: A special consent or deferment is claimed
+      - id: uncertain
+        label: Not sure
+  - id: interval
+    label: Ordinary payment interval
+    kind: choice
+    values:
+      - id: within_month
+        label: No more than one calendar month
+      - id: over_month
+        label: More than one calendar month
+      - id: uncertain
+        label: Not sure
+outcomes:
+  - id: outside
+    label: Outside this narrow rule
+    summary: This provision has been classified as inapplicable. This result does not decide rights
+      under other laws or employment terms.
+  - id: review
+    label: Check with a lawyer
+    summary: A material condition, legal classification or separate framework remains unresolved. No
+      positive statutory conclusion is made.
+  - id: exceeds
+    label: Ordinary monthly interval limit exceeded
+    summary: The ordinary schedule exceeds one calendar month without an applicable special
+      authorization being asserted. This is only the stated schedule-length test.
+  - id: within
+    label: Monthly interval condition shown only
+    summary: The interval is no more than one calendar month. Actual agreed due dates, unpaid wages and
+      other legal duties are not assessed.
+reasons:
+  - id: scope_outside
+    label: This Part I provision is classified as inapplicable
+  - id: scope_uncertain
+    label: Statutory coverage has not been verified
+  - id: authorized_review
+    label: Special consent, deferment or its absence is unresolved
+  - id: interval_exceeds
+    label: Ordinary interval exceeds one calendar month
+  - id: interval_within
+    label: Ordinary interval is no more than one calendar month
+  - id: interval_uncertain
+    label: Calendar-month interval has not been verified
+rows:
+  - id: scope_outside
+    when: coverage = excluded
+    outcome: outside
+    reason: scope_outside
+    basis: Labour Act ss22, 86, 89 and 91; other-law rights preserved by s89(1).
+  - id: scope_uncertain
+    when: coverage = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: Labour Act ss22, 86, 89 and 91; unresolved coverage is referred to a lawyer.
+  - id: authorized_review
+    when: permission != none
+    outcome: review
+    reason: authorized_review
+    basis: Labour Act ss9(4), 15 and 35; authorised exceptions are referred to a lawyer.
+  - id: interval_exceeds
+    when: interval = over_month
+    outcome: exceeds
+    reason: interval_exceeds
+    basis: Labour Act s15, subject to unresolved special permissions excluded above.
+  - id: interval_within
+    when: interval = within_month
+    outcome: within
+    reason: interval_within
+    basis: Labour Act s15; earlier agreed due dates and actual payment remain separate.
+  - id: interval_uncertain
+    when: always
+    outcome: review
+    reason: interval_uncertain
+    basis: Labour Act s15; remaining case has uncertain interval.
+wordings:
+  - id: workplace
+    title: For the workplace
+    audience: Workers, employers and their legal advisers
+    intro: Choose Not sure when a date, classification or
+      condition has not been verified. The result addresses only the stated statutory question.
+    questions:
+      - fact: coverage
+        text: Has coverage by this Labour Act Part I provision been verified?
+        help: Confirm the relevant Part I provision applies to manual/clerical work after checking Labour
+          Act ss22, 86, 89 and 91. Exclusions include administrative, executive, technical or
+          professional functions; work outside the employer’s business; employer family; specified
+          outside agents/travellers and outworkers; shipping/aviation employment; serving armed
+          forces/police; co-operation agreements and relevant exemption orders. Public employment
+          alone does not decide coverage. Other legal rights may apply.
+        answers:
+          covered: Covered by this provision
+          excluded: Excluded from this provision
+          uncertain: Not sure
+      - fact: permission
+        text: Is there prior written State Authority consent or Minister-authorized recruited-worker wage
+          deferment?
+        help: A contract may provide for intervals longer than one month only with the State Authority’s
+          prior written consent (s9(4)), and that consent does not remove s15’s separate monthly
+          protection. Section 35 lets the Minister authorise deferring up to half of each month’s wages
+          for recruited workers employed in Nigeria; it is a specific exception, not a general employer
+          right. Employee agreement alone is not State Authority consent.
+        answers:
+          none: No special authorization applies
+          special: A special consent or deferment is claimed
+          uncertain: Not sure
+      - fact: interval
+        text: How long is the ordinary wage-payment interval?
+        help: A month is a calendar month, not a fixed 28 or 30 days; the wage period and agreed payment
+          cycle decide the count. Meeting this schedule does not excuse paying later than an earlier
+          date agreed in the contract. This question does not check whether amounts due were paid.
+        answers:
+          within_month: No more than one calendar month
+          over_month: More than one calendar month
+          uncertain: Not sure

@@ -1,0 +1,178 @@
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+format: rule/1
+id: ng-employment-maternity-pay-floor
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+title: Is the Labour Act half-pay floor triggered for this maternity absence?
+area: Employment — narrow statutory duties
+jurisdiction: Nigeria (federal; Labour Act statutory scope)
+jurisdiction_code: NG
+description: Tests s54(1)(c) half-pay for specified certified prenatal or first-six-week
+  post-confinement absence after six continuous months. It has separate undertaking coverage and
+  does not decide all maternity leave, dismissal protection, nursing breaks or better benefits.
+sources:
+  - "Labour Act Cap L1 LFN 2004, s54(1)(a)–(d), (2)–(5), ss86, 89 and 91 undertaking definitions,
+    inspected text: https://www.placng.org/lawsofnigeria/laws/L1.pdf"
+  - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
+    savings/exemptions and definitions), inspected government copy:
+    https://nelex.gov.ng/documents/LABOUR_ACT.pdf"
+facts:
+  - id: undertaking
+    label: Section 54 undertaking coverage
+    kind: choice
+    values:
+      - id: covered
+        label: Covered undertaking scope verified
+      - id: excluded
+        label: Outside this undertaking scope
+      - id: uncertain
+        label: Not sure
+  - id: framework
+    label: Special maternity framework
+    kind: choice
+    values:
+      - id: ordinary
+        label: Ordinary scope confirmed; better rights remain separate
+      - id: special
+        label: Public-service or other framework needs review
+      - id: uncertain
+        label: Not sure
+  - id: absence
+    label: Qualifying maternity absence
+    kind: choice
+    values:
+      - id: prenatal
+        label: Prenatal certificate predicts confinement within six weeks
+      - id: postnatal
+        label: Within the first six weeks after actual confinement
+      - id: other
+        label: Other absence category
+      - id: uncertain
+        label: Not sure
+  - id: service
+    label: Six months immediately before absence
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+outcomes:
+  - id: outside
+    label: Outside this narrow rule
+    summary: This provision has been classified as inapplicable. This result does not decide rights
+      under other laws or employment terms.
+  - id: review
+    label: Check with a lawyer
+    summary: A material condition, legal classification or separate framework remains unresolved. No
+      positive statutory conclusion is made.
+  - id: pay_floor_not_triggered
+    label: This half-pay floor not triggered by service
+    summary: The six-month immediately preceding continuous-service condition is absent. This does not
+      deny qualifying maternity absence or other benefits.
+  - id: half_pay
+    label: At least half the otherwise earned wages
+    summary: The stated s54(1)(c) conditions trigger at least fifty percent of wages that would
+      otherwise have been earned during this qualifying absence. Better benefits and other maternity
+      protections remain separate.
+reasons:
+  - id: undertaking_outside
+    label: Section 54 undertaking coverage classified outside
+  - id: undertaking_uncertain
+    label: Section 54 undertaking coverage not verified
+  - id: framework_review
+    label: Special maternity framework or terms unresolved
+  - id: absence_review
+    label: Absence is outside the two verified pay-floor categories
+  - id: service_short
+    label: Six immediately preceding continuous months not shown
+  - id: service_unknown
+    label: Six-month continuous-service condition uncertain
+  - id: half_pay_floor
+    label: Qualifying absence and six-month service condition shown
+rows:
+  - id: undertaking_outside
+    when: undertaking = excluded
+    outcome: outside
+    reason: undertaking_outside
+    basis: Labour Act s54(1), ss86, 89 and 91 undertaking definitions; other framework rights not decided.
+  - id: undertaking_uncertain
+    when: undertaking = uncertain
+    outcome: review
+    reason: undertaking_uncertain
+    basis: Labour Act s54(1), ss86, 89 and 91; Part I worker exclusions are not mechanically substituted.
+  - id: framework_review
+    when: framework != ordinary
+    outcome: review
+    reason: framework_review
+    basis: Labour Act ss54, 86 and 89; public-service/better framework is referred to a lawyer.
+  - id: absence_review
+    when: absence in [other, uncertain]
+    outcome: review
+    reason: absence_review
+    basis: Labour Act s54(1)(a)–(c); extended illness and other parental-leave rights remain separate.
+  - id: service_short
+    when: service = not_met
+    outcome: pay_floor_not_triggered
+    reason: service_short
+    basis: Labour Act s54(1)(c); leave rights under (a)/(b) are not denied.
+  - id: service_unknown
+    when: service = uncertain
+    outcome: review
+    reason: service_unknown
+    basis: Labour Act s54(1)(c).
+  - id: half_pay_floor
+    when: always
+    outcome: half_pay
+    reason: half_pay_floor
+    basis: "Labour Act s54(1)(a)–(c), (2): at least fifty percent of otherwise earned wages; no
+      universal maternity entitlement conclusion."
+wordings:
+  - id: workplace
+    title: For the workplace
+    audience: Workers, employers and their legal advisers
+    intro: Choose Not sure when a date, classification or
+      condition has not been verified. The result addresses only the stated statutory question.
+    questions:
+      - fact: undertaking
+        text: Has this woman’s employment been verified as within s54’s public/private industrial,
+          commercial or agricultural undertaking scope?
+        help: Use ss54, 86, 89 and 91 undertaking definitions and applicable orders. Section 54 expressly
+          refers to women in these undertakings, public or private, not just the Part I worker
+          definition. It covers professional roles; whether it applies depends on the employment
+          agreement and the applicable framework. Agricultural
+          family-only undertakings are excluded by the definition. Serving armed forces/police and
+          applicable exemptions need review.
+        answers:
+          covered: Covered undertaking scope verified
+          excluded: Outside this undertaking scope
+          uncertain: Not sure
+      - fact: framework
+        text: Have the ordinary s54 pay-floor framework and any relevant public-service or better employment
+          terms been checked?
+        answers:
+          ordinary: Ordinary scope confirmed; better rights remain separate
+          special: Public-service or other framework needs review
+          uncertain: Not sure
+      - fact: absence
+        text: Which verified maternity-absence category applies?
+        help: The prenatal certificate must be from a registered medical practitioner. Extended
+          pregnancy-related illness, adoption and other parental leave are outside this pay-floor
+          test. Do not publish personal medical records.
+        answers:
+          prenatal: Prenatal certificate predicts confinement within six weeks
+          postnatal: Within the first six weeks after actual confinement
+          other: Other absence category
+          uncertain: Not sure
+      - fact: service
+        text: Was the woman continuously employed by this employer for at least six months immediately
+          before the absence began?
+        help: Exactly six months qualifies. Less than six months may leave the s54(1)(a)/(b) absence rights
+          intact even though this particular pay floor is not triggered. The prenatal and postnatal
+          date boundaries need verification.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure

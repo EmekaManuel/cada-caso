@@ -1,5 +1,5 @@
 import { keccak256, toHex, parseEther, type Hex } from 'viem';
-import { Chain, describeFee, formatOkb, everyCaseOf, signerStatement, recordNoun, outcomeSummary, type Config, type LoadedRule } from './model.ts';
+import { Chain, describeFee, formatOkb, everyCaseOf, signerStatement, reviewNoteOf, recordNoun, outcomeSummary, type Config, type LoadedRule } from './model.ts';
 import { deskAbi } from './abi.ts';
 import * as wallet from './wallet.ts';
 import { initLanguage, localize, translate } from './i18n.ts';
@@ -86,7 +86,7 @@ async function homePage() {
         h('h2', { style: 'margin-top:0' }, h('a', { href: `#/rule/${r.ruleId}` }, d?.title ?? `Rule ${short(r.ruleId)}`)),
         // Owner, 2026-11-29: no draft label on index cards. It stays on the rule page, result, purchase and record.
         d?.description ? h('p', {}, d.description) : null,
-        h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.signerKind, r.signerName, r.signerEnrolment))),
+        h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.signerKind, r.signerName, r.signerEnrolment, reviewNoteOf(r.draft, d)))),
         h('p', { class: 'rule-meta' }, `${d?.table?.cases?.toLocaleString('en-GB') ?? 'Unknown'} cases`, h('span', {}, statusLabel(r)))) });
     });
   }
@@ -140,7 +140,7 @@ async function rulePage(ruleId: Hex) {
   if (c.supersededEffective > 0n) head.push(note('warn', `This rule was replaced from ${when(c.supersededEffective)}. `, c.successor !== `0x${'0'.repeat(64)}` ? h('a', { href: `#/rule/${c.successor}` }, 'See the newer rule.') : null));
   if (c.paused) head.push(note('warn', `${cap(recordNoun(c.signerKind))}s for this rule are paused: ${c.pauseReason}`));
   if (!c.signerApproved) head.push(note('warn', `${c.signerKind === 'publisher' ? 'The publisher' : 'The lawyer who certified this'} (${c.signerName}) is no longer on the approved list. The checker still works; ${recordNoun(c.signerKind)}s are not on sale.`));
-  head.push(h('p', { class: 'signer' }, h('strong', {}, signerStatement(c.signerKind, c.signerName, c.signerEnrolment))), h('p', { class: 'mute' }, 'The rule is built into a checker on X Layer: ', mono(short(c.processor)), ` #${c.circuitId}.`));
+  head.push(h('p', { class: 'signer' }, h('strong', {}, signerStatement(c.signerKind, c.signerName, c.signerEnrolment, reviewNoteOf(c.draft, doc)))), h('p', { class: 'mute' }, 'The rule is built into a checker on X Layer: ', mono(short(c.processor)), ` #${c.circuitId}.`));
   const intro = h('section', { class: 'rule-intro' }, ...head);
   head.length = 0; head.push(intro);
 
@@ -296,10 +296,12 @@ function certBox(r: LoadedRule, wi: number, fin: { input: number; askedMask: num
     } catch (e) { msg.replaceChildren(note('bad', errText(e))); pay.removeAttribute('disabled'); }
   } }, `Pay ${formatOkb(fee.total)} OKB and issue`);
   box.append(
-    h('p', {}, c.signerKind === 'publisher'
+    h('p', {}, c.signerKind === 'publisher' && reviewNoteOf(c.draft, r.doc)
+      ? 'A record is a permanent public entry on X Layer that this rule gave this result for these answers. The rule was reviewed by a lawyer and published by Cada Caso; it is not certified by a lawyer, so the record is not a certificate. It can be re-checked by anyone and records no names or contact details, only your answers.'
+      : c.signerKind === 'publisher'
       ? 'A record is a permanent public entry on X Layer that this rule gave this result for these answers. The rule was published by someone who is not a lawyer and has NOT been certified by a lawyer, so the record is not a certificate and must not be presented as one. It can be re-checked by anyone and records no names or contact details, only your answers.'
       : 'A certificate is a permanent public record on X Layer that this rule gave this result for these answers. It names the lawyer who certified the rule and can be re-checked by anyone. It records no names or contact details, only your answers.'),
-    h('p', { class: 'signer' }, h('strong', {}, signerStatement(c.signerKind, c.signerName, c.signerEnrolment))),
+    h('p', { class: 'signer' }, h('strong', {}, signerStatement(c.signerKind, c.signerName, c.signerEnrolment, reviewNoteOf(c.draft, r.doc)))),
     h('dl', {}, h('dt', {}, 'Total to pay'), h('dd', {}, `${formatOkb(fee.total)} OKB, all in`), h('dt', {}, 'Of which the rule’s owner'), h('dd', {}, `${formatOkb(fee.toRule)} OKB`),
       h('dt', {}, 'Of which the platform'), h('dd', {}, `${formatOkb(fee.platform)} OKB`), h('dt', {}, 'Plus'), h('dd', {}, 'the network’s gas fee, a tiny amount, shown by your wallet')),
     h('label', { for: 'ref' }, 'Your reference (kept private by a secret salt)'), refIn, h('p', {}), pay, msg);
@@ -311,7 +313,7 @@ async function casesPage(ruleId: Hex) {
   const back = h('p', {}, h('a', { href: `#/rule/${ruleId}` }, '← Back to the rule'));
   if (!r.doc || !r.q) { show(back, draftBanner(r.chain), translationNote(), h('h1', {}, 'Every case'), note('bad', r.problem ?? 'This rule could not be loaded.')); return; }
   const { ec, agrees, mismatches } = everyCaseOf(r);
-  const kids: Kid[] = [back, draftBanner(r.chain), translationNote(), h('h1', {}, `Every case: ${r.doc.title}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.chain.signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
+  const kids: Kid[] = [back, draftBanner(r.chain), translationNote(), h('h1', {}, `Every case: ${r.doc.title}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(r.chain.signerKind, r.chain.signerName, r.chain.signerEnrolment, reviewNoteOf(r.chain.draft, r.doc))))];
   kids.push(agrees
     ? note('ok', `✔ Rebuilt here from the signed document and compared with the checker on the chain: they agree on all ${ec.totals.encodings.toLocaleString('en-GB')} possible inputs.`)
     : note('bad', `✘ The signed document and the checker disagree on ${mismatches} inputs. Do not rely on this rule.`));
@@ -345,7 +347,7 @@ async function certPage(id: bigint) {
   const noun = recordNoun(signerKind), Noun = cap(noun);
   const r = await chain.loadRule(c.ruleId);
   const kids: Kid[] = [draftBanner({ draft, draftLabel, signerKind, signerName: r.chain.signerName }), translationNote(), h('img', { src: 'logo-mark.svg', alt: 'Cada Caso', class: 'letter-mark', width: 48, height: 48 }),
-    h('p', { class: 'letter-date' }, when(c.issuedAt)), h('h1', {}, `${Noun} #${id}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(signerKind, r.chain.signerName, r.chain.signerEnrolment)))];
+    h('p', { class: 'letter-date' }, when(c.issuedAt)), h('h1', {}, `${Noun} #${id}`), h('p', { class: 'signer' }, h('strong', {}, signerStatement(signerKind, r.chain.signerName, r.chain.signerEnrolment, reviewNoteOf(draft, r.doc))))];
   if (!r.doc || !r.q || !r.layout) { show(...kids, note('bad', r.problem ?? `The rule behind this ${noun} could not be checked.`), r.verify ? checksList(r) : null); return; }
   const doc = r.doc, L = r.layout;
   const chk = r.q.checkCertificateInputs(c.input, c.askedMask);
@@ -357,7 +359,7 @@ async function certPage(id: bigint) {
   if (ruleSuperseded) kids.push(note('warn', `The rule behind this ${noun} has since been replaced by a newer one. The ${noun} shows what the rule said when it was issued.`));
   kids.push(note(signerApproved ? 'ok' : 'warn', signerApproved ? `${signerKind === 'publisher' ? 'The publisher' : 'The lawyer who certified the rule'} (${r.chain.signerName}) is still on the approved list today.` : `${signerKind === 'publisher' ? 'The publisher' : 'The lawyer who certified the rule'} (${r.chain.signerName}) is no longer on the approved list. The ${noun} stays; the checker marks it.`));
   kids.push(h('dl', {}, h('dt', {}, 'Rule'), h('dd', {}, h('a', { href: `#/rule/${c.ruleId}` }, doc.title)), h('dt', {}, 'Issued'), h('dd', {}, when(c.issuedAt)), h('dt', {}, 'Issued by (wallet)'), h('dd', {}, mono(c.issuer)),
-    h('dt', {}, signerKind === 'publisher' ? 'Published by' : 'Certified by'), h('dd', {}, signerStatement(signerKind, r.chain.signerName, r.chain.signerEnrolment)), h('dt', {}, 'Paid'), h('dd', {}, `${formatOkb(c.price)} OKB`),
+    h('dt', {}, signerKind === 'publisher' ? 'Published by' : 'Certified by'), h('dd', {}, signerStatement(signerKind, r.chain.signerName, r.chain.signerEnrolment, reviewNoteOf(draft, r.doc))), h('dt', {}, 'Paid'), h('dd', {}, `${formatOkb(c.price)} OKB`),
     h('dt', {}, 'Reference'), h('dd', {}, c.issuerRef === `0x${'0'.repeat(64)}` ? 'none' : mono(c.issuerRef))));
   // what was and was not answered
   const w = [...doc.wordings].sort((a, b) => a.id.localeCompare(b.id))[c.wording];

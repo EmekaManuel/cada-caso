@@ -1,0 +1,230 @@
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+format: rule/1
+id: ng-employment-paid-sick-day
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+title: Does this sick-leave day fall within the Labour Act paid-sickness allowance?
+area: Employment — narrow statutory duties
+jurisdiction: Nigeria (federal; Labour Act statutory scope)
+jurisdiction_code: NG
+description: Checks one working day against s16 conditions and the twelve-working-day calendar-year
+  paid allowance. It does not cap all sick leave or determine work-injury compensation, medical
+  diagnoses or better employment benefits.
+sources:
+  - "Labour Act Cap L1 LFN 2004, ss16 and 19, inspected text:
+    https://www.placng.org/lawsofnigeria/laws/L1.pdf"
+  - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
+    savings/exemptions and definitions), inspected government copy:
+    https://nelex.gov.ng/documents/LABOUR_ACT.pdf"
+  - "Employees’ Compensation Act 2010, official Gazette, ss2–3 and 72(1) (repeal of Workmen’s
+    Compensation Act):
+    https://nsitf.gov.ng/api/uploads/documents/cd29f838-1f78-450d-8650-9d1a6ada54aa.pdf"
+facts:
+  - id: coverage
+    label: Part I statutory coverage
+    kind: choice
+    values:
+      - id: covered
+        label: Covered by this provision
+      - id: excluded
+        label: Excluded from this provision
+      - id: uncertain
+        label: Not sure
+  - id: compensation
+    label: Work-injury compensation interaction
+    kind: choice
+    values:
+      - id: none
+        label: No such interaction established
+      - id: present
+        label: Work-injury or compensation interaction present
+      - id: uncertain
+        label: Not sure
+  - id: certified
+    label: Certified temporary illness
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: continuity
+    label: Continuing contract and readiness except illness
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: exam
+    label: Employer-requested examination
+    kind: choice
+    values:
+      - id: not_requested
+        label: No examination requested
+      - id: consented
+        label: Requested and worker consented
+      - id: refused
+        label: Requested and worker refused
+      - id: uncertain
+        label: Not sure
+  - id: used_days
+    label: Prior paid statutory working days this calendar year
+    kind: choice
+    values:
+      - id: below_twelve
+        label: Fewer than twelve working days
+      - id: twelve_or_more
+        label: Twelve or more working days
+      - id: uncertain
+        label: Not sure
+outcomes:
+  - id: outside
+    label: Outside this narrow rule
+    summary: This provision has been classified as inapplicable. This result does not decide rights
+      under other laws or employment terms.
+  - id: review
+    label: Check with a lawyer
+    summary: A material condition, legal classification or separate framework remains unresolved. No
+      positive statutory conclusion is made.
+  - id: conditions_absent
+    label: Statutory paid-day conditions not established
+    summary: One of the stated s16 certification, continuity/readiness or requested-examination
+      conditions is absent. Other benefits or remedies are not decided.
+  - id: quota_used
+    label: This statutory annual paid quota has been used
+    summary: At least twelve prior working days have used this s16 calendar-year allowance. Better
+      contractual benefits and other legal rights remain unassessed.
+  - id: paid_day
+    label: Day within this statutory paid-sickness allowance
+    summary: The stated conditions place this working day within the s16 twelve-working-day annual
+      allowance. The statutory pay base and other benefits remain separate.
+reasons:
+  - id: scope_outside
+    label: This Part I provision is classified as inapplicable
+  - id: scope_uncertain
+    label: Statutory coverage has not been verified
+  - id: compensation_review
+    label: Compensation-law interaction unresolved
+  - id: conditions_fail
+    label: A statutory sick-pay condition is absent
+  - id: conditions_uncertain
+    label: Material sick-pay condition unverified
+  - id: quota_exhausted
+    label: Twelve prior paid statutory working days already used
+  - id: qualifying_day
+    label: Conditions met and fewer than twelve prior statutory working days
+  - id: count_unknown
+    label: Calendar-year paid working-day count uncertain
+rows:
+  - id: scope_outside
+    when: coverage = excluded
+    outcome: outside
+    reason: scope_outside
+    basis: Labour Act ss22, 86, 89 and 91; other-law rights preserved by s89(1).
+  - id: scope_uncertain
+    when: coverage = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: Labour Act ss22, 86, 89 and 91; unresolved coverage is referred to a lawyer.
+  - id: compensation_review
+    when: compensation != none
+    outcome: review
+    reason: compensation_review
+    basis: Labour Act s16 cross-reference; Employees’ Compensation Act 2010 s72 repeals Cap W6,
+      requiring separate review.
+  - id: conditions_fail
+    when: certified = not_met or continuity = not_met or exam = refused
+    outcome: conditions_absent
+    reason: conditions_fail
+    basis: Labour Act s16 and its proviso (a)–(b).
+  - id: conditions_uncertain
+    when: certified = uncertain or continuity = uncertain or exam = uncertain
+    outcome: review
+    reason: conditions_uncertain
+    basis: Labour Act s16 and its proviso (a)–(b).
+  - id: quota_exhausted
+    when: used_days = twelve_or_more
+    outcome: quota_used
+    reason: quota_exhausted
+    basis: "Labour Act s16: up to twelve working days in any one calendar year."
+  - id: qualifying_day
+    when: used_days = below_twelve
+    outcome: paid_day
+    reason: qualifying_day
+    basis: Labour Act s16; amount calculation separately governed by s19.
+  - id: count_unknown
+    when: always
+    outcome: review
+    reason: count_unknown
+    basis: Labour Act s16; remaining case has uncertain used_days.
+wordings:
+  - id: workplace
+    title: For the workplace
+    audience: Workers, employers and their legal advisers
+    intro: Choose Not sure when a date, classification or
+      condition has not been verified. The result addresses only the stated statutory question.
+    questions:
+      - fact: coverage
+        text: Has coverage by this Labour Act Part I provision been verified?
+        help: Confirm the relevant Part I provision applies to manual/clerical work after checking Labour
+          Act ss22, 86, 89 and 91. Exclusions include administrative, executive, technical or
+          professional functions; work outside the employer’s business; employer family; specified
+          outside agents/travellers and outworkers; shipping/aviation employment; serving armed
+          forces/police; co-operation agreements and relevant exemption orders. Public employment
+          alone does not decide coverage. Other legal rights may apply.
+        answers:
+          covered: Covered by this provision
+          excluded: Excluded from this provision
+          uncertain: Not sure
+      - fact: compensation
+        text: Is this absence connected to a work injury or a compensation claim requiring separate legal
+          review?
+        help: Section 16 covers paid sick leave for temporary illness. Work-related injuries and
+          occupational diseases are now principally governed by the Employees’ Compensation Act 2010,
+          which repealed the Workmen’s Compensation Act that s16 still mentions. Such cases are referred
+          to a lawyer.
+        answers:
+          none: No such interaction established
+          present: Work-injury or compensation interaction present
+          uncertain: Not sure
+      - fact: certified
+        text: Is temporary illness certified by a registered medical practitioner?
+        help: Section 16 requires certification by a registered medical practitioner but sets no format
+          and no deadline for submitting the certificate. "Temporary illness" is not defined in the Act;
+          it is read as an illness causing temporary incapacity to perform the worker’s duties. Do not
+          upload or publish diagnoses, identifying certificates or patient details.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: continuity
+        text: Does the contract continue, with the worker ready and willing to work except for the
+          illness-related incapacity?
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: exam
+        text: What is the position on an employer-requested examination by a nominated qualified medical
+          practitioner?
+        help: The examination must be requested by the employer and carried out by a qualified medical
+          practitioner the employer nominates, with the worker’s consent. A worker who refuses cannot
+          rely on the s16 paid-sick-leave protection for this absence.
+        answers:
+          not_requested: No examination requested
+          consented: Requested and worker consented
+          refused: Requested and worker refused
+          uncertain: Not sure
+      - fact: used_days
+        text: Before this day, how many working days used the s16 paid allowance in this calendar year?
+        help: Count working days under this statutory allowance, not calendar days or all contractual sick
+          leave. The calendar year runs from 1 January to 31 December. Pay calculation under s19 is separate.
+        answers:
+          below_twelve: Fewer than twelve working days
+          twelve_or_more: Twelve or more working days
+          uncertain: Not sure

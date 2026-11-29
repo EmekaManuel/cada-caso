@@ -173,10 +173,15 @@ export function everyCaseOf(r: LoadedRule): { ec: EveryCase; agrees: boolean; mi
   return { ec: buildEveryCase(rule, a), agrees: mismatches === 0 && a.uncovered === 0, mismatches };
 }
 
+/** The signed review line of a final (non-draft) rule, e.g. "Reviewed by <lawyer>, ...". Never shown for a draft. */
+export const reviewNoteOf = (draft: boolean, doc?: { statusNote?: string } | null): string =>
+  !draft && doc?.statusNote?.startsWith('Reviewed by ') ? doc.statusNote : '';
+
 /** What the rule's signer is called, in words that never overstate: a publisher is not a lawyer. Same place and size for both kinds. */
-export function signerStatement(kind: SignerKind, name: string, enrolment: string): string {
+export function signerStatement(kind: SignerKind, name: string, enrolment: string, reviewNote = ''): string {
   const n = name.replace(/\.+$/, ''); // "Esq." must not produce "Esq.."
-  return kind === 'publisher' ? `Published by ${n}. Not certified by a lawyer.` : `Certified by ${n}${enrolment ? `, ${enrolment}` : ''}.`;
+  if (kind === 'publisher') return reviewNote ? `Published by ${n}. ${reviewNote}` : `Published by ${n}. Not certified by a lawyer.`;
+  return `Certified by ${n}${enrolment ? `, ${enrolment}` : ''}.`;
 }
 /** The noun for what a buyer receives: a lawyer-certified rule gives a certificate; a publisher's rule gives a record. */
 export const recordNoun = (kind: SignerKind): string => (kind === 'publisher' ? 'record' : 'certificate');

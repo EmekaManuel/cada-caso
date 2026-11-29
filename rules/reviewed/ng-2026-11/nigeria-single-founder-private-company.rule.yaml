@@ -1,0 +1,242 @@
+format: rule/1
+id: nigeria-single-founder-private-company
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+title: "Nigeria: can one individual use the private-company formation route?"
+area: Company formation
+jurisdiction: Nigeria — federal law; narrow scope stated below
+jurisdiction_code: NG
+description: Checks only the single-subscriber route for a proposed company limited by shares and
+  one Nigerian individual. A positive result does not approve incorporation, capital, directors,
+  licences or sector requirements.
+sources:
+  - https://news.cac.gov.ng/wp-content/uploads/2026/01/CAMA-NOTE-BOOK-FULL-VERSION.pdf — CAMA 2020
+    ss18,20,21; original gazette PDF pp39–40 inspected 16 November 2026.
+facts:
+  - id: company_type
+    label: Proposed company type
+    kind: choice
+    values:
+      - id: private_shares
+        label: Private company limited by shares
+      - id: public_shares
+        label: Public company limited by shares
+      - id: other
+        label: Guarantee, unlimited or another type
+      - id: unknown
+        label: Unknown / needs review
+  - id: founder
+    label: Sole founder identity
+    kind: choice
+    values:
+      - id: one_nigerian_individual
+        label: One Nigerian natural person
+      - id: other
+        label: Foreign, corporate, multiple or other subscribers
+      - id: unknown
+        label: Unknown / needs review
+  - id: age
+    label: Founder age band
+    kind: choice
+    values:
+      - id: adult
+        label: 18 or older
+      - id: minor
+        label: Under 18
+      - id: unknown
+        label: Unknown / needs review
+  - id: unlawful_purpose
+    label: Confirmed unlawful purpose
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: Use unknown when legal assessment of the purpose is unresolved.
+  - id: court_finding
+    label: Court finding of unsound mind
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: A diagnosis, suspicion or self-assessment is not a court finding. Any uncertainty about the
+      order or its continuing effect needs review.
+  - id: bankrupt
+    label: Undischarged bankruptcy
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+  - id: director_disqualified
+    label: Applicable current director disqualification
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: Section 283 sets out who is disqualified from being a director. Section 281 concerns
+      directors appointed for life and is not a disqualification provision.
+outcomes:
+  - id: review
+    label: Scope or legal review needed
+    summary: This check cannot decide the route on the supplied facts. Have a Nigerian lawyer confirm
+      scope, law and missing facts.
+  - id: route_unavailable
+    label: Single-subscriber route unavailable on this check
+    summary: The identified company type or capacity bar prevents using this single-subscriber route as
+      described. Other possible routes require separate review.
+  - id: route_available
+    label: Single-subscriber route identified
+    summary: CAMA permits the single-person private-company route on these checked facts. All other
+      registration, capital, director and sector requirements remain unassessed.
+reasons:
+  - id: scope
+    label: Founder or company type outside the narrow scope
+    explanation: Foreign, corporate, multiple, guarantee, unlimited and uncertain cases need separate analysis.
+  - id: public_type
+    label: The one-person exception is for private companies
+    explanation: CAMA section 18(2) supplies a private-company exception, not the proposed public-company route.
+  - id: unlawful
+    label: An unlawful purpose is confirmed
+    explanation: CAMA section 18(3) prohibits formation for an unlawful purpose.
+  - id: minor
+    label: Sole subscriber is under 18
+    explanation: The section 20(2) exception requires two other eligible subscribers, absent from this
+      sole-subscriber scope.
+  - id: court_bar
+    label: A relevant court finding is confirmed
+    explanation: Section 20(1)(b) requires the relevant court finding; this is not a medical diagnosis
+      by the app.
+  - id: bankruptcy
+    label: Undischarged bankruptcy is confirmed
+    explanation: Section 20(1)(c) supplies the checked formation-capacity restriction.
+  - id: director_bar
+    label: A current legal disqualification is confirmed
+    explanation: A person disqualified from being a director under CAMA s283 cannot use this route.
+  - id: missing
+    label: A material capacity fact is unknown
+    explanation: Unknown age, purpose or capacity facts cannot be treated as absence of a legal bar.
+  - id: single_private
+    label: The checked private-company exception applies
+    explanation: Only the section 18(2) route and listed section 20 capacity checks are addressed.
+rows:
+  - id: SCOPE
+    when: company_type in [other, unknown] or founder != one_nigerian_individual
+    outcome: review
+    reason: scope
+    basis: CAMA 2020 ss20(3)-(4),21; deliberate limited scope. Uncertain facts are referred to a
+      lawyer.
+  - id: PUBLIC
+    when: company_type = public_shares
+    outcome: route_unavailable
+    reason: public_type
+    basis: "CAMA 2020 s18(1)-(2): general two-or-more route; one-person private-company exception."
+  - id: PURPOSE
+    when: unlawful_purpose = present
+    outcome: route_unavailable
+    reason: unlawful
+    basis: CAMA 2020 s18(3).
+  - id: MINOR
+    when: age = minor
+    outcome: route_unavailable
+    reason: minor
+    basis: "CAMA 2020 s20(1)(a),20(2): sole minor lacks two additional eligible subscribers."
+  - id: COURT
+    when: court_finding = present
+    outcome: route_unavailable
+    reason: court_bar
+    basis: CAMA 2020 s20(1)(b).
+  - id: BANKRUPT
+    when: bankrupt = present
+    outcome: route_unavailable
+    reason: bankruptcy
+    basis: CAMA 2020 s20(1)(c).
+  - id: DIRECTOR
+    when: director_disqualified = present
+    outcome: route_unavailable
+    reason: director_bar
+    basis: CAMA 2020 s20(1)(d) and s283 (director disqualification).
+  - id: UNKNOWN
+    when: age = unknown or unlawful_purpose = unknown or court_finding = unknown or bankrupt = unknown
+      or director_disqualified = unknown
+    outcome: review
+    reason: missing
+    basis: CAMA 2020 ss18,20; unknown material facts routed to review, not a statutory finding.
+  - id: AVAILABLE
+    when: always
+    outcome: route_available
+    reason: single_private
+    basis: CAMA 2020 s18(2),subject to listed s20 checks and all other private-company registration
+      requirements.
+wordings:
+  - id: plain
+    title: "Nigeria: can one individual use the private-company formation route?"
+    audience: A founder and their Nigerian lawyer
+    intro: Checks only the single-subscriber route for a proposed company limited by shares and one
+      Nigerian individual. A positive result does not approve incorporation, capital, directors,
+      licences or sector requirements.
+    questions:
+      - fact: company_type
+        text: What company type is proposed?
+        answers:
+          private_shares: Private company limited by shares
+          public_shares: Public company limited by shares
+          other: Guarantee, unlimited or another type
+          unknown: Unknown / needs review
+      - fact: founder
+        text: Is the sole subscriber one Nigerian natural person?
+        answers:
+          one_nigerian_individual: One Nigerian natural person
+          other: Foreign, corporate, multiple or other subscribers
+          unknown: Unknown / needs review
+      - fact: age
+        text: Is the sole subscriber at least 18?
+        answers:
+          adult: 18 or older
+          minor: Under 18
+          unknown: Unknown / needs review
+      - fact: unlawful_purpose
+        text: Has the proposed purpose been confirmed unlawful under applicable law?
+        help: Use unknown when legal assessment of the purpose is unresolved.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: court_finding
+        text: Has a court in Nigeria or elsewhere found the subscriber to be of unsound mind for this
+          capacity provision?
+        help: A diagnosis, suspicion or self-assessment is not a court finding. Any uncertainty about the
+          order or its continuing effect needs review.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: bankrupt
+        text: Is the subscriber an undischarged bankrupt?
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: director_disqualified
+        text: Is the person disqualified from being a director under CAMA section 283?
+        help: Section 283 sets out who is disqualified from being a director. Section 281 concerns
+          directors appointed for life and is not a disqualification provision. If unsure, choose Not
+          sure.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review

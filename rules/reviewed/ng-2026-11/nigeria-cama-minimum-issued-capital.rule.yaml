@@ -1,0 +1,148 @@
+format: rule/1
+id: nigeria-cama-minimum-issued-capital
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+title: "Nigeria: does proposed issued share capital meet the basic CAMA floor?"
+area: Company formation
+jurisdiction: Nigeria — federal law; narrow scope stated below
+jurisdiction_code: NG
+description: Checks proposed incorporation of a general Nigerian-owned company limited by shares
+  against the basic CAMA issued-capital floor only. Foreign-owned companies must also meet these
+  CAMA minimums, but their foreign-investment, immigration and sector requirements are outside this
+  check, as are the higher minimums for banks, insurers and other regulated sectors.
+sources:
+  - https://news.cac.gov.ng/wp-content/uploads/2026/01/CAMA-NOTE-BOOK-FULL-VERSION.pdf — CAMA 2020
+    ss27(2)(a),124(1)-(2); original gazette PDF pp44,90–91 inspected 16 November 2026.
+facts:
+  - id: scope
+    label: General-company scope
+    kind: choice
+    values:
+      - id: in_scope
+        label: Confirmed within this narrow scope
+      - id: outside
+        label: Outside this scope or special circumstances
+      - id: unknown
+        label: Unknown / needs review
+    note: Choose outside for banking, insurance, foreign participation, guarantee/unlimited companies or
+      any special minimum requiring separate verification. A foreign-owned company is still bound
+      by the CAMA minimums, but its foreign-investment, immigration and sector requirements are
+      outside this check.
+  - id: company_type
+    label: Share-limited company type
+    kind: choice
+    values:
+      - id: private_shares
+        label: Private company limited by shares
+      - id: public_shares
+        label: Public company limited by shares
+      - id: other
+        label: Other type
+      - id: unknown
+        label: Unknown / needs review
+  - id: issued_capital
+    label: Proposed issued capital in naira
+    kind: choice
+    values:
+      - id: below100000
+        label: Below ₦100,000
+      - id: from100000_below2000000
+        label: ₦100,000 to below ₦2,000,000
+      - id: at_least2000000
+        label: ₦2,000,000 or more
+      - id: unknown
+        label: Unknown / needs review
+    note: Use issued share capital, not cash on hand, a licence fee, a paid-up figure alone or an old
+      authorised-capital figure. Exactly ₦100,000 is in the middle band; exactly ₦2,000,000 is in
+      the top band.
+outcomes:
+  - id: review
+    label: Scope or capital classification review needed
+    summary: This basic-floor check cannot decide special requirements or unknown company/capital facts.
+  - id: floor_not_met
+    label: Basic CAMA floor not met
+    summary: The proposed issued capital is below the inspected basic floor for the selected company
+      type. This is only one incorporation requirement.
+  - id: floor_met
+    label: Basic CAMA floor met on these facts
+    summary: Only the basic issued-capital threshold is met. Incorporation, payment, sector,
+      foreign-participation and other requirements are not approved by this result.
+reasons:
+  - id: scope
+    label: Special or uncertain company scope
+    explanation: Special regimes and unknown types are outside this proposed-incorporation screen.
+  - id: unknown_capital
+    label: Issued capital is not established
+    explanation: An unknown capital band cannot establish the statutory threshold.
+  - id: private_short
+    label: Private-company capital is below ₦100,000
+    explanation: The inspected CAMA section 27(2)(a) private-company basic floor is ₦100,000.
+  - id: public_short
+    label: Public-company capital is below ₦2,000,000
+    explanation: The inspected CAMA section 27(2)(a) public-company basic floor is ₦2,000,000.
+  - id: basic_threshold
+    label: The selected basic threshold is reached
+    explanation: "The boundary is inclusive: ₦100,000 for private shares and ₦2,000,000 for public shares."
+rows:
+  - id: SCOPE
+    when: scope != in_scope or company_type in [other, unknown]
+    outcome: review
+    reason: scope
+    basis: CAMA 2020 ss21,27,124; deliberate scope excludes special capital regimes and uncertain facts.
+  - id: UNKNOWN
+    when: issued_capital = unknown
+    outcome: review
+    reason: unknown_capital
+    basis: CAMA 2020 s27(2)(a); missing issued-capital evidence is referred to a lawyer.
+  - id: PRIVATE_SHORT
+    when: company_type = private_shares and issued_capital = below100000
+    outcome: floor_not_met
+    reason: private_short
+    basis: CAMA 2020 s27(2)(a),s124(1)-(2).
+  - id: PUBLIC_SHORT
+    when: company_type = public_shares and issued_capital in [below100000, from100000_below2000000]
+    outcome: floor_not_met
+    reason: public_short
+    basis: CAMA 2020 s27(2)(a),s124(1)-(2).
+  - id: MET
+    when: always
+    outcome: floor_met
+    reason: basic_threshold
+    basis: CAMA 2020 s27(2)(a),s124(1)-(2); threshold-only result after scope and unknown checks.
+wordings:
+  - id: plain
+    title: "Nigeria: does proposed issued share capital meet the basic CAMA floor?"
+    audience: A founder, accountant and Nigerian lawyer
+    intro: Checks proposed incorporation of a general Nigerian-owned company limited by shares against
+      the basic CAMA issued-capital floor only. Foreign-owned companies must also meet these
+      minimums, but their other requirements, and the higher minimums for regulated sectors, are outside
+      this check.
+    questions:
+      - fact: scope
+        text: Is this a proposed general Nigerian-owned company without regulated-sector or other special
+          capital requirements?
+        help: Choose outside for banking, insurance, foreign participation, guarantee/unlimited companies or
+          any special minimum requiring separate verification. A foreign-owned company is still bound
+          by the CAMA minimums, but its foreign-investment, immigration and sector requirements are
+          outside this check.
+        answers:
+          in_scope: Confirmed within this narrow scope
+          outside: Outside this scope or special circumstances
+          unknown: Unknown / needs review
+      - fact: company_type
+        text: Is the proposed share-limited company private or public?
+        answers:
+          private_shares: Private company limited by shares
+          public_shares: Public company limited by shares
+          other: Other type
+          unknown: Unknown / needs review
+      - fact: issued_capital
+        text: What is the proposed issued share capital, expressed in naira?
+        help: Use issued share capital, not cash on hand, a licence fee, a paid-up figure alone or an old
+          authorised-capital figure. Exactly ₦100,000 is in the middle band; exactly ₦2,000,000 is
+          in the top band.
+        answers:
+          below100000: Below ₦100,000
+          from100000_below2000000: ₦100,000 to below ₦2,000,000
+          at_least2000000: ₦2,000,000 or more
+          unknown: Unknown / needs review

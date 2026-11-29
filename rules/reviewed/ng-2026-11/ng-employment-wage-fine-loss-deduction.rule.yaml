@@ -1,0 +1,273 @@
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+format: rule/1
+id: ng-employment-wage-fine-loss-deduction
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+title: Does a disciplinary fine or loss deduction meet this Labour Act exception?
+area: Employment — narrow statutory duties
+jurisdiction: Nigeria (federal; Labour Act statutory scope)
+jurisdiction_code: NG
+description: Tests only disciplinary fines and the s5(1) loss/injury deduction proviso, with the
+  monthly Act-deduction ceiling. Other-law deductions, taxes, pensions and union dues are reserved
+  for review. Worker handbook consent is not officer authorization.
+sources:
+  - "Labour Act Cap L1 LFN 2004, s5(1)–(7), inspected text:
+    https://www.placng.org/lawsofnigeria/laws/L1.pdf"
+  - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
+    savings/exemptions and definitions), inspected government copy:
+    https://nelex.gov.ng/documents/LABOUR_ACT.pdf"
+  - "NICN, Akinyemi v Lifemate Nigeria Limited, 8 July 2026, paras20–23 (handbook fines and absence
+    of labour-officer consent; corroboration only, scope separately checked):
+    https://www.nicnadr.gov.ng/judgement/judgement.php?id=11199"
+facts:
+  - id: coverage
+    label: Part I statutory coverage
+    kind: choice
+    values:
+      - id: covered
+        label: Covered by this provision
+      - id: excluded
+        label: Excluded from this provision
+      - id: uncertain
+        label: Not sure
+  - id: kind
+    label: Deduction classification
+    kind: choice
+    values:
+      - id: fine
+        label: Disciplinary fine
+      - id: loss
+        label: Loss or injury caused to the employer
+      - id: other
+        label: Other or mixed deduction category
+      - id: uncertain
+        label: Not sure
+  - id: permission
+    label: Other express statutory permission
+    kind: choice
+    values:
+      - id: none
+        label: No separate express legal permission claimed
+      - id: claimed
+        label: Separate statutory permission claimed
+      - id: uncertain
+        label: Not sure
+  - id: officer
+    label: Prior written labour-officer consent
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: cause
+    label: Loss caused by wilful misconduct or neglect
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: reasonable
+    label: Reasonable deduction amount
+    kind: choice
+    values:
+      - id: met
+        label: Confirmed yes
+      - id: not_met
+        label: Confirmed no
+      - id: uncertain
+        label: Not sure
+  - id: cap
+    label: Monthly aggregate deductions under this Act
+    kind: choice
+    values:
+      - id: within_third
+        label: No more than one third of that month’s wages
+      - id: over_third
+        label: More than one third of that month’s wages
+      - id: uncertain
+        label: Not sure
+outcomes:
+  - id: outside
+    label: Outside this narrow rule
+    summary: This provision has been classified as inapplicable. This result does not decide rights
+      under other laws or employment terms.
+  - id: review
+    label: Check with a lawyer
+    summary: A material condition, legal classification or separate framework remains unresolved. No
+      positive statutory conclusion is made.
+  - id: fine_not_shown
+    label: Express permission for this fine not shown
+    summary: A disciplinary fine has no separate express lawful permission shown. Handbook acceptance
+      alone does not establish the loss-deduction exception.
+  - id: authorization_missing
+    label: Prior labour-officer consent missing
+    summary: The stated loss deduction lacks prior valid written consent of an authorized labour officer
+      under s5(1).
+  - id: conditions_absent
+    label: Loss exception conditions not met
+    summary: The stated causation or reasonableness condition for the narrow loss deduction exception is
+      absent.
+  - id: cap_exceeded
+    label: Monthly Act-deduction ceiling exceeded
+    summary: The stated aggregate deductions under this Act exceed one third of that month’s wages.
+      Other-law interactions remain separate.
+  - id: exception_shown
+    label: Conditions of this loss exception shown only
+    summary: Prior officer consent, qualifying causation, reasonableness and the stated monthly cap are
+      shown for this narrow exception. This is not a certificate that all payroll deductions are
+      lawful.
+reasons:
+  - id: scope_outside
+    label: This Part I provision is classified as inapplicable
+  - id: scope_uncertain
+    label: Statutory coverage has not been verified
+  - id: other_permission
+    label: Deduction category or separate legal permission needs review
+  - id: fine_no_permission
+    label: Disciplinary fine has no express lawful permission shown
+  - id: officer_missing
+    label: Prior authorized labour-officer written consent absent
+  - id: loss_conditions_fail
+    label: Qualifying loss causation or reasonable amount absent
+  - id: loss_conditions_uncertain
+    label: Loss-exception conditions not verified
+  - id: cap_over
+    label: Monthly aggregate under this Act exceeds one third
+  - id: cap_unknown
+    label: Monthly wage base or aggregate unknown
+  - id: loss_exception
+    label: Narrow loss-exception conditions and monthly ceiling shown
+rows:
+  - id: scope_outside
+    when: coverage = excluded
+    outcome: outside
+    reason: scope_outside
+    basis: Labour Act ss22, 86, 89 and 91; other-law rights preserved by s89(1).
+  - id: scope_uncertain
+    when: coverage = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: Labour Act ss22, 86, 89 and 91; unresolved coverage is referred to a lawyer.
+  - id: other_permission
+    when: kind in [other, uncertain] or permission != none
+    outcome: review
+    reason: other_permission
+    basis: Labour Act s5(1)–(7), s89(1); other categories and enactments are excluded from this narrow
+      test.
+  - id: fine_no_permission
+    when: kind = fine
+    outcome: fine_not_shown
+    reason: fine_no_permission
+    basis: Labour Act s5(1); handbook/worker consent alone does not establish statutory permission.
+  - id: officer_missing
+    when: officer = not_met
+    outcome: authorization_missing
+    reason: officer_missing
+    basis: Labour Act s5(1) proviso.
+  - id: loss_conditions_fail
+    when: cause = not_met or reasonable = not_met
+    outcome: conditions_absent
+    reason: loss_conditions_fail
+    basis: "Labour Act s5(1) proviso: loss/injury from wilful misconduct or neglect and reasonable
+      deduction."
+  - id: loss_conditions_uncertain
+    when: officer = uncertain or cause = uncertain or reasonable = uncertain
+    outcome: review
+    reason: loss_conditions_uncertain
+    basis: Labour Act s5(1) proviso; disputed classifications referred to a lawyer.
+  - id: cap_over
+    when: cap = over_third
+    outcome: cap_exceeded
+    reason: cap_over
+    basis: Labour Act s5(7); other-law deduction interaction referred to a lawyer.
+  - id: cap_unknown
+    when: cap = uncertain
+    outcome: review
+    reason: cap_unknown
+    basis: Labour Act s5(7).
+  - id: loss_exception
+    when: always
+    outcome: exception_shown
+    reason: loss_exception
+    basis: Labour Act s5(1) proviso and s5(7) only; no universal lawful-payroll conclusion.
+wordings:
+  - id: workplace
+    title: For the workplace
+    audience: Workers, employers and their legal advisers
+    intro: Choose Not sure when a date, classification or
+      condition has not been verified. The result addresses only the stated statutory question.
+    questions:
+      - fact: coverage
+        text: Has coverage by this Labour Act Part I provision been verified?
+        help: Confirm the relevant Part I provision applies to manual/clerical work after checking Labour
+          Act ss22, 86, 89 and 91. Exclusions include administrative, executive, technical or
+          professional functions; work outside the employer’s business; employer family; specified
+          outside agents/travellers and outworkers; shipping/aviation employment; serving armed
+          forces/police; co-operation agreements and relevant exemption orders. Public employment
+          alone does not decide coverage. Other legal rights may apply.
+        answers:
+          covered: Covered by this provision
+          excluded: Excluded from this provision
+          uncertain: Not sure
+      - fact: kind
+        text: What is the verified classification of the proposed or made deduction?
+        help: Do not classify tax, pension, union dues or an overpayment recovery as a disciplinary fine
+          just because it reduces wages. A claimed loss needs evidence and separate reasonableness
+          review.
+        answers:
+          fine: Disciplinary fine
+          loss: Loss or injury caused to the employer
+          other: Other or mixed deduction category
+          uncertain: Not sure
+      - fact: permission
+        text: Is a separate express permission under this Act or another law claimed for the deduction?
+        help: A signed handbook or employee consent alone is not an express statutory permission. Claims
+          under other deduction provisions require their own legal review.
+        answers:
+          none: No separate express legal permission claimed
+          claimed: Separate statutory permission claimed
+          uncertain: Not sure
+      - fact: officer
+        text: Was valid written consent obtained from an authorized labour officer before the loss
+          deduction?
+        help: Consent must be in writing, from a labour officer specifically authorised under s77, and
+          obtained before the deduction. A signed employment contract, staff handbook or the worker’s
+          own consent is not a substitute.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: cause
+        text: Has employer loss or injury caused by the worker’s wilful misconduct or neglect been
+          established?
+        help: The employer must prove wilful misconduct or neglect, actual loss and that the worker’s
+          conduct caused it. An employer’s allegation is not enough.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: reasonable
+        text: Has the proposed loss deduction amount been established as reasonable?
+        help: The employer must show a reasonable valuation of the loss. An allegation of loss does not
+          establish a reasonable amount.
+        answers:
+          met: Confirmed yes
+          not_met: Confirmed no
+          uncertain: Not sure
+      - fact: cap
+        text: After including this deduction, what is the monthly aggregate of deductions under the Labour
+          Act compared with that month’s wages?
+        help: Add up all relevant deductions for the month and compare them with that month’s wages
+          before deductions; the ceiling is one third. Tax, pension and union deductions have their own
+          legal authority but are not automatically outside the ceiling; if they affect the answer,
+          choose Not sure.
+        answers:
+          within_third: No more than one third of that month’s wages
+          over_third: More than one third of that month’s wages
+          uncertain: Not sure
