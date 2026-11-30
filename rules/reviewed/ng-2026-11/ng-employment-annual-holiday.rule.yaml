@@ -1,8 +1,8 @@
-# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
 format: rule/1
 id: ng-employment-annual-holiday
 status: final
-status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
 title: What is the Labour Act minimum for a first earned annual holiday?
 area: Employment — narrow statutory duties
 jurisdiction: Nigeria (federal; Labour Act statutory scope)
@@ -11,7 +11,8 @@ description: Tests the six- or twelve-working-day floor after the first twelve c
   under s18(1). It does not decide holiday scheduling, deferral, repeated annual periods,
   termination cash-out or better employment terms.
 sources:
-  - "Labour Act Cap L1 LFN 2004, s18(1)–(4) and s19, inspected text:
+  - "Labour Act Cap L1 LFN 2004, s18(1)–(4) and s19 (see also ss49–53 and 59),
+    inspected text:
     https://www.placng.org/lawsofnigeria/laws/L1.pdf"
   - "Labour Act Cap L1 LFN 2004, ss22, 86, 89 and 91 (Part I scope, public authorities,
     savings/exemptions and definitions), inspected government copy:
@@ -174,8 +175,9 @@ wordings:
       - fact: age
         text: What is the verified age category for this earned holiday?
         help: The under-sixteen floor includes apprentices. The Act does not say which entitlement applies
-          when a worker turns sixteen during the holiday; in that case choose Not sure. This does not
-          assess whether the employment of a young person is lawful.
+          when a worker turns sixteen during the holiday; in that case choose Not sure. Apprenticeships
+          are governed by ss49–53 and the general restrictions on employing children and young persons
+          by s59. This does not assess whether the employment of a young person is lawful.
         answers:
           under_sixteen: Under sixteen years
           sixteen_or_more: Sixteen years or older

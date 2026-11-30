@@ -1,8 +1,8 @@
-# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
 format: rule/1
 id: ng-employment-written-particulars
 status: final
-status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
 title: Is an initial written statement of employment particulars still required?
 area: Employment — narrow statutory duties
 jurisdiction: Nigeria (federal; Labour Act statutory scope)
@@ -178,8 +178,8 @@ wordings:
         text: Does the worker start again with the same employer within six months after termination, on
           unchanged terms?
         help: The worker must resume with the same employer within six months of termination, on exactly
-          the same terms; any change removes the exemption. If the restart falls exactly six months
-          after termination, choose Not sure.
+          the same terms; any change removes the exemption. A restart exactly six months
+          after termination is still within the exemption.
         answers:
           met: Confirmed yes
           not_met: Confirmed no

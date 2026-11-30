@@ -1,8 +1,8 @@
-# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
 format: rule/1
 id: ng-employment-wage-payment-interval
 status: final
-status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
 title: Does an ordinary wage-payment schedule exceed the Labour Act monthly interval limit?
 area: Employment — narrow statutory duties
 jurisdiction: Nigeria (federal; Labour Act statutory scope)
@@ -133,8 +133,10 @@ wordings:
         help: A contract may provide for intervals longer than one month only with the State Authority’s
           prior written consent (s9(4)), and that consent does not remove s15’s separate monthly
           protection. Section 35 lets the Minister authorise deferring up to half of each month’s wages
-          for recruited workers employed in Nigeria; it is a specific exception, not a general employer
-          right. Employee agreement alone is not State Authority consent.
+          for recruited workers employed in Nigeria; the deferred
+          part may wait until the contract is completed, and the remaining half must still be paid within
+          the intervals s15 requires. Without that authorisation, s15 applies in full. Section 35 is a
+          specific exception, not a general employer right. Employee agreement alone is not State Authority consent.
         answers:
           none: No special authorization applies
           special: A special consent or deferment is claimed

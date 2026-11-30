@@ -1,7 +1,7 @@
 format: rule/1
 id: nigeria-single-founder-private-company
 status: final
-status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
 title: "Nigeria: can one individual use the private-company formation route?"
 area: Company formation
 jurisdiction: Nigeria — federal law; narrow scope stated below
@@ -88,8 +88,8 @@ facts:
         label: Confirmed no
       - id: unknown
         label: Unknown / needs review
-    note: Section 283 sets out who is disqualified from being a director. Section 281 concerns
-      directors appointed for life and is not a disqualification provision.
+    note: Section 20(1)(d) expressly refers to both sections 281 and 283. Section 281 concerns
+      directors appointed for life; section 283 sets out who is disqualified from being a director.
 outcomes:
   - id: review
     label: Scope or legal review needed
@@ -126,7 +126,8 @@ reasons:
     explanation: Section 20(1)(c) supplies the checked formation-capacity restriction.
   - id: director_bar
     label: A current legal disqualification is confirmed
-    explanation: A person disqualified from being a director under CAMA s283 cannot use this route.
+    explanation: A person disqualified under CAMA s20(1)(d), which refers to ss281 and 283, cannot use this
+      route.
   - id: missing
     label: A material capacity fact is unknown
     explanation: Unknown age, purpose or capacity facts cannot be treated as absence of a legal bar.
@@ -169,7 +170,7 @@ rows:
     when: director_disqualified = present
     outcome: route_unavailable
     reason: director_bar
-    basis: CAMA 2020 s20(1)(d) and s283 (director disqualification).
+    basis: CAMA 2020 s20(1)(d), cross-referring to ss281 and 283.
   - id: UNKNOWN
     when: age = unknown or unlawful_purpose = unknown or court_finding = unknown or bankrupt = unknown
       or director_disqualified = unknown
@@ -232,10 +233,11 @@ wordings:
           absent: Confirmed no
           unknown: Unknown / needs review
       - fact: director_disqualified
-        text: Is the person disqualified from being a director under CAMA section 283?
-        help: Section 283 sets out who is disqualified from being a director. Section 281 concerns
-          directors appointed for life and is not a disqualification provision. If unsure, choose Not
-          sure.
+        text: Is the person disqualified from being a director under sections 281 and 283, as CAMA section
+          20(1)(d) provides?
+        help: Section 20(1)(d) expressly refers to both sections 281 and 283. Section 281 concerns directors
+          appointed for life; section 283 sets out who is disqualified from being a director. If unsure,
+          choose Unknown / needs review.
         answers:
           present: Confirmed yes
           absent: Confirmed no
