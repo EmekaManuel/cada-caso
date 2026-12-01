@@ -1,7 +1,7 @@
 format: rule/1
 id: nigeria-single-founder-private-company
 status: final
-status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29–30 November 2026.
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November – 1 December 2026.
 title: "Nigeria: can one individual use the private-company formation route?"
 area: Company formation
 jurisdiction: Nigeria — federal law; narrow scope stated below
@@ -89,7 +89,9 @@ facts:
       - id: unknown
         label: Unknown / needs review
     note: Section 20(1)(d) expressly refers to both sections 281 and 283. Section 281 concerns
-      directors appointed for life; section 283 sets out who is disqualified from being a director.
+      directors appointed for life; section 283 sets out who is disqualified from being a director. The Business Facilitation (Miscellaneous Provisions) Act
+      amended s283(c) so that suspension under s288 no longer counts, and removal under s288 counts only if it
+      was for fraud, dishonesty or unethical conduct.
 outcomes:
   - id: review
     label: Scope or legal review needed
@@ -170,7 +172,8 @@ rows:
     when: director_disqualified = present
     outcome: route_unavailable
     reason: director_bar
-    basis: CAMA 2020 s20(1)(d), cross-referring to ss281 and 283.
+    basis: CAMA 2020 s20(1)(d), cross-referring to ss281 and 283; s283(c) as amended by the Business
+      Facilitation (Miscellaneous Provisions) Act.
   - id: UNKNOWN
     when: age = unknown or unlawful_purpose = unknown or court_finding = unknown or bankrupt = unknown
       or director_disqualified = unknown
@@ -236,7 +239,9 @@ wordings:
         text: Is the person disqualified from being a director under sections 281 and 283, as CAMA section
           20(1)(d) provides?
         help: Section 20(1)(d) expressly refers to both sections 281 and 283. Section 281 concerns directors
-          appointed for life; section 283 sets out who is disqualified from being a director. If unsure,
+          appointed for life; section 283 sets out who is disqualified from being a director. The Business Facilitation (Miscellaneous Provisions) Act
+          amended s283(c) so that suspension under s288 no longer counts, and removal under s288 counts only if it
+          was for fraud, dishonesty or unethical conduct. If unsure,
           choose Unknown / needs review.
         answers:
           present: Confirmed yes

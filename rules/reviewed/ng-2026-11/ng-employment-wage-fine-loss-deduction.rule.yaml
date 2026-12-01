@@ -1,8 +1,8 @@
-# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November – 1 December 2026.
 format: rule/1
 id: ng-employment-wage-fine-loss-deduction
 status: final
-status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November 2026.
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November – 1 December 2026.
 title: Does a disciplinary fine or loss deduction meet this Labour Act exception?
 area: Employment — narrow statutory duties
 jurisdiction: Nigeria (federal; Labour Act statutory scope)
@@ -264,7 +264,8 @@ wordings:
         text: After including this deduction, what is the monthly aggregate of deductions under the Labour
           Act compared with that month’s wages?
         help: Add up all relevant deductions for the month and compare them with that month’s wages
-          before deductions; the ceiling is one third. Tax, pension and union deductions have their own
+          before deductions; the ceiling is one third, and it also applies to deductions for wilful
+          misconduct or neglect under s5(1). Tax, pension and union deductions have their own
           legal authority but are not automatically outside the ceiling; if they affect the answer,
           choose Not sure.
         answers:
