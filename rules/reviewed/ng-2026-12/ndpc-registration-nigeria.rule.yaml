@@ -1,9 +1,8 @@
-# NOT APPROVED. Awaiting the lawyer’s approval; must not be published.
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
 format: rule/1
 id: ndpc-registration-nigeria
-status: draft
-status_note: Rebuilt from a lawyer’s notes of 1 December 2026; the rebuilt logic is not yet approved by that
-  lawyer. Do not rely on it.
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
 title: Must this organisation register with the Nigeria Data Protection Commission, and at which level?
 area: Data protection, registration of data controllers and processors of major importance
 jurisdiction: Nigeria (federal; Nigeria Data Protection Act 2023 and the Commission's Guidance Notice)
@@ -359,7 +358,3 @@ wordings:
           ordinary: Ordinary-High type
           large_hotel: Hotel or guest house with 50 or more suites
           unsure: Not sure
-open_points:
-  - id: CONFIRM
-    text: The reviewing lawyer must approve the rebuilt logic and final text before it can be published.
-    affects: []

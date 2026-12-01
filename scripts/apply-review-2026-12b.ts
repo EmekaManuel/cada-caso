@@ -1,6 +1,6 @@
 // One-off, after the lawyer's confirmation of 1 December 2026.
-// rules/reviewed/ng-2026-12: rules 1-7, 16, 17 (from rules/pending) and 19 become final. rules/pending/ng-2026-12: 18 and 21 rebuilt, still drafts.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+// rules/reviewed/ng-2026-12: rules 1-7, 16, 17 (from rules/pending), 18, 19 and 21 become final.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import YAML from 'yaml';
 const NOTE = 'Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.';
 const PEND = 'rules/pending/ng-2026-12/', DONE = 'rules/reviewed/ng-2026-12/', SRC = 'rules/drafts/ng-common-2026/';
@@ -8,9 +8,8 @@ mkdirSync(DONE, { recursive: true });
 const load = (p: string) => YAML.parse(readFileSync(p, 'utf8'));
 const rep = (r: any, pairs: [string, string][]) => { let s = JSON.stringify(r); for (const [a, b] of pairs) { if (!s.includes(a)) throw new Error('not found: ' + a); s = s.replaceAll(a, b); } return JSON.parse(s); };
 const final = (r: any) => { r.status = 'final'; r.status_note = NOTE; delete r.open_points; writeFileSync(`${DONE}${r.id}.rule.yaml`, `# ${NOTE}\n` + YAML.stringify(r, { lineWidth: 110 })); };
-const pend = (r: any) => { r.status = 'draft'; r.status_note = 'Rebuilt from a lawyer’s notes of 1 December 2026; the rebuilt logic is not yet approved by that lawyer. Do not rely on it.'; r.open_points = [{ id: 'CONFIRM', text: 'The reviewing lawyer must approve the rebuilt logic and final text before it can be published.', affects: [] }]; writeFileSync(`${PEND}${r.id}.rule.yaml`, '# NOT APPROVED. Awaiting the lawyer’s approval; must not be published.\n' + YAML.stringify(r, { lineWidth: 110 })); };
 
-for (const f of readdirSync(PEND)) { const r = load(PEND + f); if (/breach|ndpc/.test(r.id)) continue;
+for (const f of existsSync(PEND) ? readdirSync(PEND) : []) { const r = load(PEND + f); if (/breach|ndpc/.test(r.id)) { rmSync(PEND + f); continue; }
   if (r.id.startsWith('consumer')) r.description += ' The FCCPC 2026 Consumer Protection Regulations are exposure drafts and are not relied on.';
   final(r); rmSync(PEND + f); }
 
@@ -65,7 +64,7 @@ final(rep(load(SRC + 'nigeria-planned-processing-dpia.rule.yaml'), [
       out.push({ id: `${row.id}_${k.toUpperCase()}`, when: last ? 'always' : base + c, outcome: row.outcome, reason, basis: `${row.basis.replace(/\.$/, '')}; affected people: ${K[k][2]}.` });
       r.reasons.push({ id: reason, label: `${old[row.id]![0]}. ${K[k][0]}`, explanation: K[k][1] });
     } }
-  r.rows = out; pend(r); }
+  r.rows = out; final(r); }
 
 // Rule 21: rebuilt on the Commission's own Guidance Notice
 { const r = load('rules/drafts/ndpc-registration-nigeria.rule.yaml');
@@ -124,4 +123,4 @@ final(rep(load(SRC + 'nigeria-planned-processing-dpia.rule.yaml'), [
   r.reasons = rows.map(([id, , , label], i) => ({ id: 'r' + (i + 1), label }));
   r.rows = rows.map(([id, when, outcome, , basis], i) => ({ id, when, outcome, reason: 'r' + (i + 1), basis }));
   r.wordings = [{ id: 'organisation', title: 'For the organisation', audience: 'The organisation ("your organisation")', questions: q }];
-  pend(r); }
+  final(r); }

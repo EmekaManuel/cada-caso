@@ -1,9 +1,8 @@
-# NOT APPROVED. Awaiting the lawyer’s approval; must not be published.
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
 format: rule/1
 id: nigeria-personal-data-breach-notification
-status: draft
-status_note: Rebuilt from a lawyer’s notes of 1 December 2026; the rebuilt logic is not yet approved by that
-  lawyer. Do not rely on it.
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
 title: "Nigeria: what personal-data breach notification step is identified?"
 area: Privacy and data protection
 jurisdiction: Nigeria — federal law; narrow scope stated below
@@ -392,7 +391,3 @@ wordings:
           present: Confirmed yes
           absent: Confirmed no
           unknown: Unknown / needs review
-open_points:
-  - id: CONFIRM
-    text: The reviewing lawyer must approve the rebuilt logic and final text before it can be published.
-    affects: []

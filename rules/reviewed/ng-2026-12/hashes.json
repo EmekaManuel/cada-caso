@@ -1,0 +1,14 @@
+{
+  "consumer-booking-cancellation-fee-nigeria": "0xed66b2c9b8408b994eed30fe9ee3f653c5cf6c73940dd64e94cd27618707f65c",
+  "consumer-defective-goods-return-nigeria": "0x4132a48eebac8dd6db59c56b67a0373cdc0cebe61384636f47f47ba0df8fffa9",
+  "consumer-displayed-price-nigeria": "0x78591291be074a59f5d534acc854818772450e256820ca14ff26ac9a27ddbba2",
+  "consumer-risk-term-notice-nigeria": "0x6d1c1b5f9f54b7252f5a8f9da34551365eb73a8345c7bc4d12984ec0bd226041",
+  "consumer-sales-record-nigeria": "0x3080bff441f078f2e27dfb2d084096d5422c329e212ecdd03ca2a46a23b7e149",
+  "consumer-unexamined-goods-return-nigeria": "0x6f0e484c26e6800bb3b6cccfea66154665a8d83459a825a580090d0bb8603d7a",
+  "consumer-used-goods-disclosure-nigeria": "0xf03c5c29c23260470ffbbe8422ffabe83bbbbacb4bb817ac7be81cf77f5c1607",
+  "ndpc-registration-nigeria": "0x03a92c403ee4eb53f0dd30e3991f02cbb6760e5f952b56014dabc8d65bea2bfb",
+  "nigeria-direct-marketing-objection": "0x582d757d365dc40e85441d0e1c08002b5268bf2f45ac45124dfa243f7babc313",
+  "nigeria-express-consent-formal-checks": "0x97e1cdb893205e9047124ecb63939ab2994b3a54caeeb00e054cf054817cc83d",
+  "nigeria-personal-data-breach-notification": "0xffc1ce982c244a8554f84a0e8d11f67f0e4599711cbf4dadb454b5bba71d1e18",
+  "nigeria-planned-processing-dpia": "0x9b19e2825e53b0b716b2e2f661519378637b85fd89951dd9f534e13b5136ab8d"
+}
