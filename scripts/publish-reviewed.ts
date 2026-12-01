@@ -11,6 +11,10 @@ const cmd = process.argv[2];
 if (cmd !== 'plan' && cmd !== 'run') throw new Error('usage: publish-reviewed.ts plan|run');
 const env = (k: string) => { const v = process.env[k]; if (!v) throw new Error('missing ' + k); return v; };
 const stop = (m: string): never => { console.error('STOPPED: ' + m); process.exit(1); };
+const BATCH = process.env.PUB_BATCH ?? 'ng-2026-11';
+if (!['ng-2026-11', 'ng-2026-12'].includes(BATCH)) throw new Error('unknown batch ' + BATCH);
+const NEW_CIRCUIT = new Set(BATCH === 'ng-2026-12' ? ['nigeria-personal-data-breach-notification', 'ndpc-registration-nigeria'] : []); // rebuilt logic
+const BUILD = 'build/reviewed-' + BATCH;
 const rpc = process.env.PUB_RPC ?? 'https://rpc.xlayer.tech';
 const rehearsal = process.env.PUB_MODE === 'rehearsal';
 const client = createPublicClient({ transport: http(rpc, { timeout: 60_000 }) });
@@ -28,11 +32,11 @@ const MAX_GAS_PRICE = 200_000_000n;                        // 0.2 gwei, 10x toda
 const PRICE_GAS = { site: 5_700_000n, rule: 12_000_000n }; // planning ceilings; the rehearsal reports what was really used
 
 // The exact documents agreed for publication. Any edit to a rule changes its hash and is refused here.
-const EXPECTED: Record<string, string> = JSON.parse(readFileSync('rules/reviewed/ng-2026-11/hashes.json', 'utf8'));
-const batch = JSON.parse(readFileSync('build/reviewed-ng-2026-11/batch.json', 'utf8'));
+const EXPECTED: Record<string, string> = JSON.parse(readFileSync(`rules/reviewed/${BATCH}/hashes.json`, 'utf8'));
+const batch = JSON.parse(readFileSync(BUILD + '/batch.json', 'utf8'));
 if (batch.rules.length !== Object.keys(EXPECTED).length) stop('the built rules are not the agreed set');
 const rules = batch.rules.map((row: any) => {
-  const dir = 'build/reviewed-ng-2026-11/' + row.id;
+  const dir = BUILD + '/' + row.id;
   const m = JSON.parse(readFileSync(dir + '/compiled.json', 'utf8')), doc = JSON.parse(readFileSync(dir + '/certified-document.json', 'utf8'));
   if (EXPECTED[row.id]?.toLowerCase() !== m.ruleHash.toLowerCase()) stop(row.id + ' differs from the agreed text (rule hash)');
   if (doc.draft || doc.draftLabel || !String(doc.statusNote).startsWith('Reviewed by ')) stop(row.id + ' is not a final reviewed rule');
@@ -78,7 +82,7 @@ for (const r of rules) {
   const drafts = onchain.filter((x) => { if (!x.r.draft || !same(x.r.processor, PROC)) return false; try { return JSON.parse(readFileSync(`web/dist/docs/${x.r.ruleHash.toLowerCase()}.json`, 'utf8')).id === r.id; } catch { return false; } });
   if (drafts.length !== 1) stop(`${r.id}: found ${drafts.length} live drafts to replace, expected 1`);
   const draft = drafts[0]!;
-  if (!same(await read(PROC, procAbi, 'netlist', [draft.r.circuitId]), r.m.netlist)) stop(r.id + ': its circuit differs from the draft it replaces');
+  if (!NEW_CIRCUIT.has(r.id) && !same(await read(PROC, procAbi, 'netlist', [draft.r.circuitId]), r.m.netlist)) stop(r.id + ': its circuit differs from the draft it replaces');
   if (draft.r.supersededEffective > 0n && (!done || !same(draft.r.successor, done.rid))) stop(r.id + ': its draft was already replaced by something else');
   const i = done ? -1 : free.findIndex((c) => same(c.netlist, r.m.netlist));
   const circuit = done ? done.r.circuitId : i >= 0 ? free.splice(i, 1)[0]!.id : undefined;
@@ -98,22 +102,26 @@ if (!Number.isInteger(siteTxs) || siteTxs > 45) stop(`site upload needs ${siteTx
 let held: bigint = await read(BEM, erc, 'balanceOf', [DEP]); const bemStart = held; let allowanceNeeded = 0n, spare: bigint = await read(TR, trAbi, 'balanceOf', [DEP, 0n]);
 const owed0: bigint = await read(TR, trAbi, 'owed', [DEP]); held += owed0;
 let short = '';
+let fees = 0n;
 for (const j of toTape) {
-  const buy = j.gates > spare ? j.gates - spare : 0n; spare = spare + buy - j.gates; if (!buy) continue;
-  const cost = buy * mintPrice + protocolFee; if (cost > held && !short) short = `${j.id} needs ${Number(cost) / 1e8} BEM up front and the deployer would have ${Number(held) / 1e8}`;
-  allowanceNeeded += cost; held -= protocolFee;
+  let need = j.gates > spare ? j.gates - spare : 0n; spare = spare + need - j.gates;
+  while (need > 0n) { // minted in parts when the balance is short; each part's price comes back before the next
+    const can = held > protocolFee ? (held - protocolFee) / mintPrice : 0n, part = need < can ? need : can;
+    if (part === 0n) { short ||= j.id; break; }
+    allowanceNeeded += part * mintPrice + protocolFee; held -= protocolFee; fees += protocolFee; need -= part; j.parts = (j.parts ?? 0) + 1;
+  }
 }
 const okbDep = await client.getBalance({ address: DEP }), okbAdm = await client.getBalance({ address: ADMIN });
 const depMax = fee * BigInt(toTape.length) + PRICE_GAS.rule * BigInt(todo.length) * gasPrice, admMax = PRICE_GAS.site * BigInt(siteTxs) * gasPrice;
 console.log(`Gas price ${gasPrice} wei. Site upload: ${siteTxs} transactions. Rules: ${jobs.length - todo.length} finished, ${todo.length} to do.\n`);
 for (const j of jobs) {
-  const steps = [...(j.circuit === undefined ? ['mint ' + j.gates, 'tapeout', 'withdraw'] : []), ...(j.rid ? [] : ['sign', 'registerRule']), ...(j.priced ? [] : ['setPrice']), ...(j.replaced ? [] : ['supersede draft'])];
+  const steps = [...(j.circuit === undefined ? ['mint ' + j.gates + ((j.parts ?? 1) > 1 ? ` in ${j.parts} parts` : ''), 'tapeout', 'withdraw'] : []), ...(j.rid ? [] : ['sign', 'registerRule']), ...(j.priced ? [] : ['setPrice']), ...(j.replaced ? [] : ['supersede draft'])];
   console.log(`  ${j.title}\n    ${j.m.ruleHash}\n    ${steps.length ? steps.join(', ') : 'already published'}${j.circuit !== undefined ? `  (circuit #${j.circuit})` : ''}`);
 }
 console.log(`\n  Signed note on these rules: "${[...new Set(rules.map((r: any) => r.doc.statusNote))].join('"\n                              "')}"`);
 console.log(`\nMost this can cost (planning ceiling):
   deployer  ${formatEther(depMax)} OKB  (${formatEther(fee * BigInt(toTape.length))} tape-out fees + gas)   has ${formatEther(okbDep)}
-            ${Number(protocolFee * BigInt(toTape.length)) / 1e8} BEM net                          has ${Number(bemStart) / 1e8}${owed0 ? ` + ${Number(owed0) / 1e8} owed to it` : ''}
+            ${Number(fees) / 1e8} BEM net                          has ${Number(bemStart) / 1e8}${owed0 ? ` + ${Number(owed0) / 1e8} owed to it` : ''}
   admin     ${formatEther(admMax)} OKB  (site upload)   has ${formatEther(okbAdm)}
 Registered rules are permanent. The ${jobs.filter((j) => !j.replaced).length} drafts they replace stop being sold and cannot be restored.`);
 if (short) stop('not enough BEM: ' + short);
@@ -159,15 +167,19 @@ let k = 0;
 for (const j of todo) {
   console.log(`\n[${++k}/${todo.length}] ${j.title}`);
   if (j.circuit === undefined) {
-    const have: bigint = await read(TR, trAbi, 'balanceOf', [DEP, 0n]);
-    if (have < j.gates) {
-      await send(TR, 'mint(uint256,uint256)', ['0', String(j.gates - have)]);
-      await until('minted transistors', async () => await read(TR, trAbi, 'balanceOf', [DEP, 0n]) >= j.gates);
+    let have: bigint = await read(TR, trAbi, 'balanceOf', [DEP, 0n]);
+    while (have < j.gates) {
+      if (await read(TR, trAbi, 'owed', [DEP]) > 0n) { await send(TR, 'withdraw()', []); await until('withdrawal', async () => await read(TR, trAbi, 'owed', [DEP]) === 0n); }
+      const bal: bigint = await read(BEM, erc, 'balanceOf', [DEP]), can = bal > protocolFee ? (bal - protocolFee) / mintPrice : 0n;
+      const part = j.gates - have < can ? j.gates - have : can; if (part === 0n) stop('not enough BEM to mint more transistors');
+      await send(TR, 'mint(uint256,uint256)', ['0', String(part)]);
+      const want = have + part; await until('minted transistors', async () => await read(TR, trAbi, 'balanceOf', [DEP, 0n]) >= want && await read(BEM, erc, 'balanceOf', [DEP]) < bal);
+      have = want;
     }
     const rc = await send(PROC, 'tapeout(bytes,uint32,uint32)', [j.m.netlist, String(j.m.nIn), String(j.m.nOut)], fee);
     const ev = rc.logs.find((l: any) => same(l.address, PROC) && l.topics[0] === topic); if (!ev) stop('no circuit number in the receipt');
     j.circuit = BigInt(ev.topics[1]);
-    await until('the new circuit', async () => await read(PROC, procAbi, 'nextId') >= j.circuit && await read(TR, trAbi, 'balanceOf', [DEP, 0n]) === (have > j.gates ? have - j.gates : 0n));
+    await until('the new circuit', async () => await read(PROC, procAbi, 'nextId') >= j.circuit && await read(TR, trAbi, 'balanceOf', [DEP, 0n]) === have - j.gates);
     if (await read(TR, trAbi, 'owed', [DEP]) > 0n) {
       await send(TR, 'withdraw()', []);
       await until('withdrawal', async () => await read(TR, trAbi, 'owed', [DEP]) === 0n);

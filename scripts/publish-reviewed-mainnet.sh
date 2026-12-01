@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # Publish the lawyer-reviewed rules on X Layer MAINNET and upload the site. Run it yourself, in your own terminal.
+#   ./scripts/publish-reviewed-mainnet.sh ng-2026-12 [--plan]   the second batch; without a batch name, the first (ng-2026-11)
 #   ./scripts/publish-reviewed-mainnet.sh --plan     shows the calls and cost; asks for no password, sends nothing
 #   ./scripts/publish-reviewed-mainnet.sh            the same, then asks for both keystore passwords and the word SIGN
 # If it stops for any reason, run it again: it reads the chain and continues without paying twice.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
-unset PUB_RPC PUB_MODE STOP_AFTER
+unset PUB_RPC PUB_MODE STOP_AFTER PUB_BATCH
+PUB_BATCH=ng-2026-11
+case "${1:-}" in ng-2026-11|ng-2026-12) PUB_BATCH=$1; shift;; --plan|'') ;; *) echo "unknown option: $1" >&2; exit 2;; esac
+case "${1:-}" in --plan|'') ;; *) echo "unknown option: $1" >&2; exit 2;; esac
+export PUB_BATCH
 die() { echo "STOPPED: $*" >&2; exit 1; }
 command -v cast >/dev/null || die "cast (Foundry) is not installed"
 LOCK=build/publish-reviewed.lock; mkdir -p build
@@ -15,7 +20,7 @@ cleanup() { rm -f ${DEP_PW_FILE:+"$DEP_PW_FILE"} ${ADMIN_PW_FILE:+"$ADMIN_PW_FIL
 trap cleanup EXIT; trap 'exit 130' INT TERM
 
 echo "== Building the rules and the site"
-node scripts/build-reviewed-batch.ts >/dev/null
+node scripts/build-reviewed-batch.ts rules/reviewed/$PUB_BATCH build/reviewed-$PUB_BATCH >/dev/null
 node web/build.mjs >/dev/null
 echo "== Checking the chain (read-only; takes a minute)"
 PLAN=$(node scripts/publish-reviewed.ts plan) || { echo "$PLAN"; exit 1; }
