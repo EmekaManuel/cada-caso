@@ -123,18 +123,25 @@ outcomes:
   - id: register_uhl
     label: REGISTER-UHL
     summary: "On the facts you gave, your organisation must register at the Ultra-High Level. Registration fee:
-      ₦250,000. It registers once and files a Compliance Audit Return every year; the filing fee is separate.
-      Registration is due within six months of becoming of major importance (s44(1))."
+      ₦250,000. It registers once and files a Compliance Audit Return every year, by the date the GAID sets
+      (see Arts 7 and 10); the filing fee is separate. Registration is due within six months of becoming of
+      major importance (s44(1))."
   - id: register_ehl
     label: REGISTER-EHL
     summary: "On the facts you gave, your organisation must register at the Extra-High Level. Registration fee:
-      ₦100,000. It registers once and files a Compliance Audit Return every year; the filing fee is separate.
-      Registration is due within six months of becoming of major importance (s44(1))."
+      ₦100,000. It registers once and files a Compliance Audit Return every year, by the date the GAID sets
+      (see Arts 7 and 10); the filing fee is separate. Registration is due within six months of becoming of
+      major importance (s44(1))."
   - id: register_ohl
     label: REGISTER-OHL
     summary: "On the facts you gave, your organisation must register at the Ordinary-High Level. Registration fee:
-      ₦10,000, renewed every year. It files no annual Compliance Audit Return when it renews. Registration is
-      due within six months of becoming of major importance (s44(1))."
+      ₦10,000, renewed every year. It is not required to file an annual Compliance Audit Return when it renews
+      its registration annually (GAID Art 9(3)). Registration is due within six months of becoming of major
+      importance (s44(1))."
+  - id: level_review
+    label: REGISTER-LEVEL-UNCLEAR
+    summary: On the facts you gave, your organisation must register, but its level is not settled. Check the level
+      with a lawyer. Registration is due within six months of becoming of major importance (s44(1)).
   - id: review
     label: REVIEW
     summary: The Notice does not settle this case, or a fact is uncertain. Check with a lawyer before deciding not
@@ -242,12 +249,12 @@ rows:
     basis: Guidance Notice para 3(1)(a)
   - id: type-unsure
     when: type = unsure
-    outcome: review
+    outcome: level_review
     reason: r13
     basis: Guidance Notice para 3(1); fintech and multinational are not defined
   - id: exactly-5000
     when: data_subjects = exactly_5000
-    outcome: review
+    outcome: level_review
     reason: r14
     basis: "Guidance Notice para 3(1)(b) and (d): no band covers exactly 5,000"
   - id: extra
@@ -257,7 +264,7 @@ rows:
     basis: Guidance Notice para 3(1)(c)
   - id: exactly-1000
     when: data_subjects = exactly_1000
-    outcome: review
+    outcome: level_review
     reason: r16
     basis: "Guidance Notice para 3(1)(d) and (f): no band covers exactly 1,000"
   - id: volume-extra
@@ -267,7 +274,7 @@ rows:
     basis: Guidance Notice para 3(1)(d)
   - id: large-hotel
     when: type = large_hotel and data_subjects = up_to_200
-    outcome: review
+    outcome: level_review
     reason: r18
     basis: "Guidance Notice paras 1(1)(c) and 3(1)(e)(v): designated, but the listed type covers fewer than 50
       suites"

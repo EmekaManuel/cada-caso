@@ -28,14 +28,15 @@ final(rep(load(SRC + 'nigeria-planned-processing-dpia.rule.yaml'), [
     ['This draft cannot', 'This check cannot'], ['outside this draft.', 'outside this check.'],
     ['It does not decide affected-person notice, report adequacy', 'It states when affected people must be told. It does not decide report adequacy'],
     ['immediate containment information and the controller’s 72-hour NDPC notice trigger', 'immediate containment information, the controller’s 72-hour NDPC notice and notice to affected people'],
+    ['NDPA 2023 s40(2),(7); unknown risk', 'NDPA 2023 s40(2)-(3),(7); unknown risk'],
     ['at least72hours', 'at least 72 hours'], ['Exact72 boundary is reached, not categorically labelled overdue.', 'Notice made at exactly 72 hours is in time.'],
     ['Exactly 72 hours means deadline reached; later means passed.', 'Notice at exactly 72 hours is in time; later is out of time. Notify sooner where possible.'],
     ['Affected-person high-risk notice needs separate assessment.', 'High risk means a person may become a victim of fraud, identity theft or exposure of sensitive data (GAID Art 33(2)).'],
     ['Exactly 72 hours is the deadline point; later is beyond it.', 'Notice at exactly 72 hours is in time; later is out of time.'],
   ]);
-  const duty = ' If this organisation is a controller for the data, it must also tell affected people immediately: under NDPA s40(3) and GAID Art 33(3) where the risk is high, and under GAID Art 33(3) otherwise.';
+  const duty = ' If a breach is confirmed and people are affected, a controller must also tell them immediately: under NDPA s40(3) and GAID Art 33(3) where the risk is high, and under GAID Art 33(3) otherwise.';
   const o = (id: string) => r.outcomes.find((x: any) => x.id === id);
-  o('urgent_review').summary += ' Do not wait for the review to meet the 72-hour NDPC duty.' + duty;
+  o('urgent_review').summary += ' If a breach is confirmed and a controller finds risk is likely, do not wait for this review to meet the 72-hour NDPC duty.' + duty;
   o('immediate_authorities').summary = 'Provide the GAID containment information immediately to relevant authorities including NDPC. This runs alongside the 72-hour NDPC duty and does not replace it. A processor must also notify its engager. Keep records.' + duty;
   o('no_commission_trigger').summary = 'On the assessed not-likely-risk fact, no section 40(2) NDPC trigger is identified. The reason shown states whether affected people must still be told. Keep breach records; dual-role operators must also notify their engager on awareness.';
   o('reported_unvalidated').summary = 'A report is recorded, but its timing, content and follow-up are unvalidated. The reason shown states the duty to affected people. Keep records and preserve dual-role engager duties.';
@@ -47,6 +48,7 @@ final(rep(load(SRC + 'nigeria-planned-processing-dpia.rule.yaml'), [
   q('rights_risk').answers = Object.fromEntries(risk.values.map((v: any) => [v.id, v.label]));
   r.facts.push({ id: 'affected', label: 'People affected by the breach', kind: 'choice', values: [{ id: 'present', label: 'Confirmed yes' }, { id: 'absent', label: 'Confirmed no' }, { id: 'unknown', label: 'Unknown / needs review' }] });
   r.wordings[0].questions.push({ fact: 'affected', text: 'Are there people affected by the breach?', help: 'Choose unknown if there is real doubt whether someone counts as affected or whether their data was actually exposed.', answers: { present: 'Confirmed yes', absent: 'Confirmed no', unknown: 'Unknown / needs review' } });
+  r.reasons.push({ id: 'affected_conflict', label: 'Risk is likely but nobody is said to be affected', explanation: 'These answers contradict each other. A breach likely to put individuals at risk normally affects someone. The 72-hour NDPC duty still runs.' });
   const K = { high: ['Tell affected people now: high risk', 'NDPA s40(3) and GAID Art 33(3) require affected people to be told immediately.', 'NDPA s40(3) and GAID 2025 Art33(3)'],
     other: ['Tell affected people now: GAID duty', 'GAID Art 33(3) requires affected people to be told immediately. In this case the duty comes from the GAID alone.', 'GAID 2025 Art33(3)'],
     none: ['No affected people on these answers', 'It was confirmed that nobody is affected, so no affected-person notice is identified.', 'no affected person on the stated facts'] } as const;
@@ -55,11 +57,11 @@ final(rep(load(SRC + 'nigeria-planned-processing-dpia.rule.yaml'), [
   r.reasons = r.reasons.filter((x: any) => !used.has(x.id));
   r.reasons.push({ id: 'affected_unknown', label: 'Whether anyone is affected is unknown', explanation: 'A real doubt about who is affected, or whether data was exposed, needs urgent advice. The 72-hour NDPC duty still runs.' });
   for (const row of r.rows) {
-    if (!old[row.id]) { out.push(row); if (row.id === 'RISK_UNKNOWN') out.push({ id: 'AFFECTED_UNKNOWN', when: 'affected = unknown', outcome: 'urgent_review', reason: 'affected_unknown', basis: 'NDPA 2023 s40(3); GAID 2025 Art33(3); real doubt about affected people or exposure is referred to a lawyer.' }); continue; }
-    for (const k of row.id === 'NO_RISK_TRIGGER' ? ['other', 'none'] as const : ['high', 'other', 'none'] as const) {
+    if (!old[row.id]) { out.push(row); if (row.id === 'RISK_UNKNOWN') out.push({ id: 'AFFECTED_UNKNOWN', when: 'affected = unknown', outcome: 'urgent_review', reason: 'affected_unknown', basis: 'NDPA 2023 s40(3); GAID 2025 Art33(3); real doubt about affected people or exposure is referred to a lawyer.' }, { id: 'AFFECTED_CONFLICT', when: 'affected = absent and rights_risk in [likely, high]', outcome: 'urgent_review', reason: 'affected_conflict', basis: 'NDPA 2023 s40(2)-(3); GAID 2025 Art33(3); contradictory answers are referred to a lawyer.' }); continue; }
+    for (const k of row.id === 'NO_RISK_TRIGGER' ? ['other', 'none'] as const : ['high', 'other'] as const) {
       const c = k === 'high' ? 'rights_risk = high and affected = present' : k === 'other' ? (row.id === 'NO_RISK_TRIGGER' ? 'affected = present' : 'rights_risk != high and affected = present') : 'affected = absent';
       const base = row.when === 'always' ? '' : row.when + ' and ', reason = `${row.reason}_${k}`;
-      const last = row.id === 'DEADLINE' && k === 'none';
+      const last = row.id === 'DEADLINE' && k === 'other';
       out.push({ id: `${row.id}_${k.toUpperCase()}`, when: last ? 'always' : base + c, outcome: row.outcome, reason, basis: `${row.basis.replace(/\.$/, '')}; affected people: ${K[k][2]}.` });
       r.reasons.push({ id: reason, label: `${old[row.id]![0]}. ${K[k][0]}`, explanation: K[k][1] });
     } }
@@ -94,9 +96,10 @@ final(rep(load(SRC + 'nigeria-planned-processing-dpia.rule.yaml'), [
     { id: 'not_major', label: 'NOT-MAJOR', summary: 'On the facts you gave, your organisation is in a class the Notice says is not of major importance (para 4), so it does not reach registration. The Act’s other duties still apply.' },
     { id: 'exempt', label: 'EXEMPT', summary: 'On the facts you gave, your organisation is in a class the Commission exempts from registration (s44(6); para 6). The Act’s other duties still apply.' },
     { id: 'not_required', label: 'NOT-REQUIRED', summary: 'On the facts you gave, your organisation is not designated as of major importance and is not required to register. The Act’s other duties still apply.' },
-    { id: 'register_uhl', label: 'REGISTER-UHL', summary: 'On the facts you gave, your organisation must register at the Ultra-High Level. Registration fee: ₦250,000. It registers once and files a Compliance Audit Return every year; the filing fee is separate.' + due },
-    { id: 'register_ehl', label: 'REGISTER-EHL', summary: 'On the facts you gave, your organisation must register at the Extra-High Level. Registration fee: ₦100,000. It registers once and files a Compliance Audit Return every year; the filing fee is separate.' + due },
-    { id: 'register_ohl', label: 'REGISTER-OHL', summary: 'On the facts you gave, your organisation must register at the Ordinary-High Level. Registration fee: ₦10,000, renewed every year. It files no annual Compliance Audit Return when it renews.' + due },
+    { id: 'register_uhl', label: 'REGISTER-UHL', summary: 'On the facts you gave, your organisation must register at the Ultra-High Level. Registration fee: ₦250,000. It registers once and files a Compliance Audit Return every year, by the date the GAID sets (see Arts 7 and 10); the filing fee is separate.' + due },
+    { id: 'register_ehl', label: 'REGISTER-EHL', summary: 'On the facts you gave, your organisation must register at the Extra-High Level. Registration fee: ₦100,000. It registers once and files a Compliance Audit Return every year, by the date the GAID sets (see Arts 7 and 10); the filing fee is separate.' + due },
+    { id: 'register_ohl', label: 'REGISTER-OHL', summary: 'On the facts you gave, your organisation must register at the Ordinary-High Level. Registration fee: ₦10,000, renewed every year. It is not required to file an annual Compliance Audit Return when it renews its registration annually (GAID Art 9(3)).' + due },
+    { id: 'level_review', label: 'REGISTER-LEVEL-UNCLEAR', summary: 'On the facts you gave, your organisation must register, but its level is not settled. Check the level with a lawyer.' + due },
     { id: 'review', label: 'REVIEW', summary: 'The Notice does not settle this case, or a fact is uncertain. Check with a lawyer before deciding not to register.' } ];
   const rows: [string, string, string, string, string][] = [
     ['outside', 'status = outside', 'outside', 'No Nigerian connection', 'NDPA s2'],
@@ -111,12 +114,12 @@ final(rep(load(SRC + 'nigeria-planned-processing-dpia.rule.yaml'), [
     ['small-none', 'data_subjects = up_to_200 and ict_services = no and listed_sector = no and type = none', 'not_required', '200 or fewer people and no designating trigger', 'Guidance Notice para 1(1); NDPA s65'],
     ['small-listed', 'data_subjects = up_to_200 and ict_services = no and listed_sector = no', 'review', 'Listed type outside every listed sector, 200 or fewer people', 'Guidance Notice paras 1(1) and 3(1); the text does not settle this'],
     ['ultra', 'type = ultra', 'register_uhl', 'Listed Ultra-High type', 'Guidance Notice para 3(1)(a)'],
-    ['type-unsure', 'type = unsure', 'review', 'Type of organisation is uncertain', 'Guidance Notice para 3(1); fintech and multinational are not defined'],
-    ['exactly-5000', 'data_subjects = exactly_5000', 'review', 'Exactly 5,000 people', 'Guidance Notice para 3(1)(b) and (d): no band covers exactly 5,000'],
+    ['type-unsure', 'type = unsure', 'level_review', 'Type of organisation is uncertain', 'Guidance Notice para 3(1); fintech and multinational are not defined'],
+    ['exactly-5000', 'data_subjects = exactly_5000', 'level_review', 'Exactly 5,000 people', 'Guidance Notice para 3(1)(b) and (d): no band covers exactly 5,000'],
     ['extra', 'type = extra', 'register_ehl', 'Listed Extra-High type', 'Guidance Notice para 3(1)(c)'],
-    ['exactly-1000', 'data_subjects = exactly_1000', 'review', 'Exactly 1,000 people', 'Guidance Notice para 3(1)(d) and (f): no band covers exactly 1,000'],
+    ['exactly-1000', 'data_subjects = exactly_1000', 'level_review', 'Exactly 1,000 people', 'Guidance Notice para 3(1)(d) and (f): no band covers exactly 1,000'],
     ['volume-extra', 'data_subjects = from_1001_to_4999', 'register_ehl', 'More than 1,000 but fewer than 5,000 people', 'Guidance Notice para 3(1)(d)'],
-    ['large-hotel', 'type = large_hotel and data_subjects = up_to_200', 'review', 'Hotel with 50 or more suites and 200 or fewer people', 'Guidance Notice paras 1(1)(c) and 3(1)(e)(v): designated, but the listed type covers fewer than 50 suites'],
+    ['large-hotel', 'type = large_hotel and data_subjects = up_to_200', 'level_review', 'Hotel with 50 or more suites and 200 or fewer people', 'Guidance Notice paras 1(1)(c) and 3(1)(e)(v): designated, but the listed type covers fewer than 50 suites'],
     ['ordinary', 'always', 'register_ohl', 'Designated at the Ordinary-High Level', 'Guidance Notice paras 1(1) and 3(1)(e)–(f); for a listed sector or ICT service with 200 or fewer people, the level is the publisher’s reading'] ];
   r.reasons = rows.map(([id, , , label], i) => ({ id: 'r' + (i + 1), label }));
   r.rows = rows.map(([id, when, outcome, , basis], i) => ({ id, when, outcome, reason: 'r' + (i + 1), basis }));

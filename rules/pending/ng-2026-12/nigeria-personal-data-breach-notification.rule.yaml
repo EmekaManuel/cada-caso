@@ -120,15 +120,15 @@ outcomes:
   - id: urgent_review
     label: Urgent incident, scope or notification review
     summary: "Investigate and obtain prompt lawyer/DPO advice. This check cannot dismiss notification or
-      imminent-breach containment duties on uncertain or out-of-scope facts. Do not wait for the review to
-      meet the 72-hour NDPC duty. If this organisation is a controller for the data, it must also tell
-      affected people immediately: under NDPA s40(3) and GAID Art 33(3) where the risk is high, and under GAID
-      Art 33(3) otherwise."
+      imminent-breach containment duties on uncertain or out-of-scope facts. If a breach is confirmed and a
+      controller finds risk is likely, do not wait for this review to meet the 72-hour NDPC duty. If a breach
+      is confirmed and people are affected, a controller must also tell them immediately: under NDPA s40(3)
+      and GAID Art 33(3) where the risk is high, and under GAID Art 33(3) otherwise."
   - id: immediate_authorities
     label: Provide immediate containment information to relevant authorities
     summary: "Provide the GAID containment information immediately to relevant authorities including NDPC. This
       runs alongside the 72-hour NDPC duty and does not replace it. A processor must also notify its engager.
-      Keep records. If this organisation is a controller for the data, it must also tell affected people
+      Keep records. If a breach is confirmed and people are affected, a controller must also tell them
       immediately: under NDPA s40(3) and GAID Art 33(3) where the risk is high, and under GAID Art 33(3)
       otherwise."
   - id: notify_engager
@@ -177,6 +177,10 @@ reasons:
   - id: clock_unknown
     label: Reporting status or awareness clock is unknown
     explanation: Resolve the report and clock urgently; do not use uncertainty to defer an actual duty.
+  - id: affected_conflict
+    label: Risk is likely but nobody is said to be affected
+    explanation: These answers contradict each other. A breach likely to put individuals at risk normally affects
+      someone. The 72-hour NDPC duty still runs.
   - id: affected_unknown
     label: Whether anyone is affected is unknown
     explanation: A real doubt about who is affected, or whether data was exposed, needs urgent advice. The 72-hour
@@ -195,9 +199,6 @@ reasons:
     label: "NDPC report recorded. Tell affected people now: GAID duty"
     explanation: GAID Art 33(3) requires affected people to be told immediately. In this case the duty comes from
       the GAID alone.
-  - id: already_reported_none
-    label: NDPC report recorded. No affected people on these answers
-    explanation: It was confirmed that nobody is affected, so no affected-person notice is identified.
   - id: within_clock_high
     label: "Below 72 hours. Tell affected people now: high risk"
     explanation: NDPA s40(3) and GAID Art 33(3) require affected people to be told immediately.
@@ -205,9 +206,6 @@ reasons:
     label: "Below 72 hours. Tell affected people now: GAID duty"
     explanation: GAID Art 33(3) requires affected people to be told immediately. In this case the duty comes from
       the GAID alone.
-  - id: within_clock_none
-    label: Below 72 hours. No affected people on these answers
-    explanation: It was confirmed that nobody is affected, so no affected-person notice is identified.
   - id: deadline_high
     label: "72 hours reached or passed. Tell affected people now: high risk"
     explanation: NDPA s40(3) and GAID Art 33(3) require affected people to be told immediately.
@@ -215,9 +213,6 @@ reasons:
     label: "72 hours reached or passed. Tell affected people now: GAID duty"
     explanation: GAID Art 33(3) requires affected people to be told immediately. In this case the duty comes from
       the GAID alone.
-  - id: deadline_none
-    label: 72 hours reached or passed. No affected people on these answers
-    explanation: It was confirmed that nobody is affected, so no affected-person notice is identified.
 rows:
   - id: SCOPE
     when: scope != in_scope
@@ -253,13 +248,18 @@ rows:
     when: rights_risk = unknown
     outcome: urgent_review
     reason: risk_unknown
-    basis: NDPA 2023 s40(2),(7); unknown risk cannot establish absence of the likely-risk trigger.
+    basis: NDPA 2023 s40(2)-(3),(7); unknown risk cannot establish absence of the likely-risk trigger.
   - id: AFFECTED_UNKNOWN
     when: affected = unknown
     outcome: urgent_review
     reason: affected_unknown
     basis: NDPA 2023 s40(3); GAID 2025 Art33(3); real doubt about affected people or exposure is referred to a
       lawyer.
+  - id: AFFECTED_CONFLICT
+    when: affected = absent and rights_risk in [likely, high]
+    outcome: urgent_review
+    reason: affected_conflict
+    basis: NDPA 2023 s40(2)-(3); GAID 2025 Art33(3); contradictory answers are referred to a lawyer.
   - id: NO_RISK_TRIGGER_OTHER
     when: rights_risk = not_likely and affected = present
     outcome: no_commission_trigger
@@ -284,12 +284,6 @@ rows:
     reason: already_reported_other
     basis: "NDPA 2023 s40(2),(4),(8)-(9): reporting status alone does not prove timing/content/completeness;
       affected people: GAID 2025 Art33(3)."
-  - id: REPORTED_NONE
-    when: commission_notified = present and affected = absent
-    outcome: reported_unvalidated
-    reason: already_reported_none
-    basis: "NDPA 2023 s40(2),(4),(8)-(9): reporting status alone does not prove timing/content/completeness;
-      affected people: no affected person on the stated facts."
   - id: CLOCK_UNKNOWN
     when: commission_notified = unknown or elapsed_awareness = unknown
     outcome: urgent_review
@@ -308,12 +302,6 @@ rows:
     reason: within_clock_other
     basis: "NDPA 2023 s40(2); likely-risk unreported controller/dual-role case after scope/containment checks,
       with s40(1) dual-role duties preserved; affected people: GAID 2025 Art33(3)."
-  - id: UNDER72_NONE
-    when: elapsed_awareness = under72 and affected = absent
-    outcome: notify_by72
-    reason: within_clock_none
-    basis: "NDPA 2023 s40(2); likely-risk unreported controller/dual-role case after scope/containment checks,
-      with s40(1) dual-role duties preserved; affected people: no affected person on the stated facts."
   - id: DEADLINE_HIGH
     when: rights_risk = high and affected = present
     outcome: notify_now
@@ -322,18 +310,11 @@ rows:
       awareness. Notice made at exactly 72 hours is in time; affected people: NDPA s40(3) and GAID 2025
       Art33(3)."
   - id: DEADLINE_OTHER
-    when: rights_risk != high and affected = present
+    when: always
     outcome: notify_now
     reason: deadline_other
     basis: "NDPA 2023 s40(2): remaining likely-risk unreported controller/dual-role case at least 72 hours from
       awareness. Notice made at exactly 72 hours is in time; affected people: GAID 2025 Art33(3)."
-  - id: DEADLINE_NONE
-    when: always
-    outcome: notify_now
-    reason: deadline_none
-    basis: "NDPA 2023 s40(2): remaining likely-risk unreported controller/dual-role case at least 72 hours from
-      awareness. Notice made at exactly 72 hours is in time; affected people: no affected person on the stated
-      facts."
 wordings:
   - id: plain
     title: "Nigeria: what personal-data breach notification step is identified?"
