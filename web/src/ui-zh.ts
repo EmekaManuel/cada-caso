@@ -151,6 +151,8 @@ type Translator = (source: string) => string;
 type Template = [RegExp, (match: RegExpMatchArray, t: Translator) => string];
 const noun = (s: string) => /^record/i.test(s) ? '记录' : '证书';
 export const templates: Template[] = [
+  // The publisher's signed review line: names, dates and English legal terms of art stay verbatim.
+  [/^Published by (.+)\. Reviewed by (.+), called to the Nigerian Bar \(Supreme Court enrolment pending\), ([^,]+)\.$/s, (m) => `由 ${m[1]} 发布。由 ${m[2]} 审阅，其已获尼日利亚律师资格认许（called to the Nigerian Bar；最高法院律师名册登记待完成），审阅日期：${m[3]}。`],
   [/^Published by (.+)\. Not certified by a lawyer\.$/s, (m) => `由 ${m[1]} 发布。未经律师认证。`],
   [/^Certified by (.+)\.$/s, (m) => `由 ${m[1]} 认证。`],
   [/^(record|certificate) ([\d.]+) OKB$/, (m) => `${noun(m[1])} ${m[2]} OKB`],

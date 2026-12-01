@@ -1,7 +1,9 @@
 import commonRulesZh from '../../rules/drafts/ng-common-2026/translations.json' with { type: 'json' };
+import reviewedRulesZh from '../../rules/reviewed/translations.json' with { type: 'json' };
 /** Auxiliary translations of the current example rules. English signed documents remain authoritative. */
 export const rulesZh: Record<string, string> = {
   ...commonRulesZh,
+  ...reviewedRulesZh,
   'Yes': '是', 'No': '否', 'None': '无',
   'OUT': '不在适用范围（OUT）', 'OUTSIDE': '不在适用范围（OUTSIDE）',
   'NOT-REQUIRED': '无需（NOT-REQUIRED）',

@@ -39,4 +39,17 @@ for (const file of readdirSync(folder).filter((f) => f.endsWith('.rule.yaml'))) 
     ...rule.wordings.flatMap((w) => [w.title, w.audience, w.intro, ...w.questions.flatMap((q) => [q.text, q.help, ...q.answers.map((a) => a.text)])])];
   for (const source of copy.filter(Boolean)) assert.notEqual(translate(source!, 'zh-CN'), source, `${rule.id} missing display translation: ${source}`);
 }
+// Every displayed line of the published, lawyer-reviewed rules.
+for (const batch of ['ng-2026-11', 'ng-2026-12']) {
+  const dir = new URL(`../rules/reviewed/${batch}/`, import.meta.url);
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.rule.yaml'))) {
+    const rule = parseRule(readFileSync(new URL(file, dir), 'utf8')).rule;
+    const copy = [rule.title, rule.description, ...rule.facts.flatMap((f) => [f.label, ...f.values.map((v) => v.label)]),
+      ...rule.outcomes.flatMap((o) => [o.label, o.summary]), ...rule.reasons.map((r) => r.label),
+      ...rule.wordings.flatMap((w) => [w.title, w.audience, w.intro, ...Object.values(w.outcomeText ?? {}), ...w.questions.flatMap((q) => [q.text, q.help, ...q.answers.map((a) => a.text)])])];
+    for (const source of copy.filter(Boolean)) assert.notEqual(translate(source!, 'zh-CN'), source, `${rule.id} missing display translation: ${source}`);
+    assert.notEqual(translate(`Published by Cada Caso. ${rule.statusNote}`, 'zh-CN'), `Published by Cada Caso. ${rule.statusNote}`, `${rule.id} review line`);
+  }
+}
+assert.equal(translate('Published by Cada Caso. Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 29 November – 1 December 2026.', 'zh-CN'), '由 Cada Caso 发布。由 Orafu Benedict 审阅，其已获尼日利亚律师资格认许（called to the Nigerian Bar；最高法院律师名册登记待完成），审阅日期：29 November – 1 December 2026。');
 console.log('PASS Chinese catalog coverage, verbatim fallback, identity/amount boundaries and generated condition semantics');
