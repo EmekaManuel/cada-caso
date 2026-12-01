@@ -102,20 +102,21 @@ if (!Number.isInteger(siteTxs) || siteTxs > 45) stop(`site upload needs ${siteTx
 let held: bigint = await read(BEM, erc, 'balanceOf', [DEP]); const bemStart = held; let allowanceNeeded = 0n, spare: bigint = await read(TR, trAbi, 'balanceOf', [DEP, 0n]);
 const owed0: bigint = await read(TR, trAbi, 'owed', [DEP]); held += owed0;
 let short = '';
-let fees = 0n;
-for (const j of toTape) {
-  let need = j.gates > spare ? j.gates - spare : 0n; spare = spare + need - j.gates;
-  while (need > 0n) { // minted in parts when the balance is short; each part's price comes back before the next
-    const can = held > protocolFee ? (held - protocolFee) / mintPrice : 0n, part = need < can ? need : can;
+let fees = 0n, mints = 0, left = toTape.reduce((a, j) => a + j.gates, 0n);
+for (const j of toTape) { // each mint buys as much of the remaining need as the balance allows; its price comes back before the next
+  while (spare < j.gates) {
+    const can = held > protocolFee ? (held - protocolFee) / mintPrice : 0n, part = left - spare < can ? left - spare : can;
     if (part === 0n) { short ||= j.id; break; }
-    allowanceNeeded += part * mintPrice + protocolFee; held -= protocolFee; fees += protocolFee; need -= part; j.parts = (j.parts ?? 0) + 1;
+    allowanceNeeded += part * mintPrice + protocolFee; held -= protocolFee; fees += protocolFee; spare += part; mints++;
   }
+  if (short) break;
+  spare -= j.gates; left -= j.gates;
 }
 const okbDep = await client.getBalance({ address: DEP }), okbAdm = await client.getBalance({ address: ADMIN });
 const depMax = fee * BigInt(toTape.length) + PRICE_GAS.rule * BigInt(todo.length) * gasPrice, admMax = PRICE_GAS.site * BigInt(siteTxs) * gasPrice;
-console.log(`Gas price ${gasPrice} wei. Site upload: ${siteTxs} transactions. Rules: ${jobs.length - todo.length} finished, ${todo.length} to do.\n`);
+console.log(`Gas price ${gasPrice} wei. Site upload: ${siteTxs} transactions. Bulk mints: ${mints}. Rules: ${jobs.length - todo.length} finished, ${todo.length} to do.\n`);
 for (const j of jobs) {
-  const steps = [...(j.circuit === undefined ? ['mint ' + j.gates + ((j.parts ?? 1) > 1 ? ` in ${j.parts} parts` : ''), 'tapeout', 'withdraw'] : []), ...(j.rid ? [] : ['sign', 'registerRule']), ...(j.priced ? [] : ['setPrice']), ...(j.replaced ? [] : ['supersede draft'])];
+  const steps = [...(j.circuit === undefined ? [j.gates + ' gates', 'tapeout'] : []), ...(j.rid ? [] : ['sign', 'registerRule']), ...(j.priced ? [] : ['setPrice']), ...(j.replaced ? [] : ['supersede draft'])];
   console.log(`  ${j.title}\n    ${j.m.ruleHash}\n    ${steps.length ? steps.join(', ') : 'already published'}${j.circuit !== undefined ? `  (circuit #${j.circuit})` : ''}`);
 }
 console.log(`\n  Signed note on these rules: "${[...new Set(rules.map((r: any) => r.doc.statusNote))].join('"\n                              "')}"`);
@@ -171,7 +172,7 @@ for (const j of todo) {
     while (have < j.gates) {
       if (await read(TR, trAbi, 'owed', [DEP]) > 0n) { await send(TR, 'withdraw()', []); await until('withdrawal', async () => await read(TR, trAbi, 'owed', [DEP]) === 0n); }
       const bal: bigint = await read(BEM, erc, 'balanceOf', [DEP]), can = bal > protocolFee ? (bal - protocolFee) / mintPrice : 0n;
-      const part = j.gates - have < can ? j.gates - have : can; if (part === 0n) stop('not enough BEM to mint more transistors');
+      const rest = todo.slice(k - 1).reduce((a: bigint, x: any) => a + (x.circuit === undefined ? x.gates : 0n), 0n), part = rest - have < can ? rest - have : can; if (part === 0n) stop('not enough BEM to mint more transistors');
       await send(TR, 'mint(uint256,uint256)', ['0', String(part)]);
       const want = have + part; await until('minted transistors', async () => await read(TR, trAbi, 'balanceOf', [DEP, 0n]) >= want && await read(BEM, erc, 'balanceOf', [DEP]) < bal);
       have = want;

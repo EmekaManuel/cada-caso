@@ -15,7 +15,7 @@ KEY=$(cast keccak 'cada-caso local preview publisher'); S=$(cast wallet address 
 cast send $REG 'approveSigner(address,uint8,string,string,string)' $S 1 'Cada Caso' '' '' --unlocked --from $ADMIN --rpc-url $PUB_RPC >/dev/null
 echo '##### first batch, full run'; PUB_BATCH=ng-2026-11 node scripts/publish-reviewed.ts run
 export PUB_BATCH=ng-2026-12
-for stop in mint:1 tapeout:1 withdraw:1 registerRule:1 setPrice:1 supersede:1 mint:6; do
+for stop in mint:1 tapeout:1 withdraw:1 registerRule:1 setPrice:1 supersede:1 mint:2; do
   echo "##### crash after $stop"
   if STOP_AFTER=$stop node scripts/publish-reviewed.ts run >build/rehearsal-$stop.log 2>&1; then echo "expected a crash"; exit 1; fi
   tail -1 build/rehearsal-$stop.log; grep -q 'simulated crash' build/rehearsal-$stop.log || { tail -20 build/rehearsal-$stop.log; exit 1; }
