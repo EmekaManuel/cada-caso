@@ -1,0 +1,149 @@
+# NOT APPROVED. Awaiting the lawyer’s confirmation; must not be published.
+format: rule/1
+id: nigeria-direct-marketing-objection
+status: draft
+status_note: Edited from a lawyer’s notes of 1 December 2026; not yet confirmed by that lawyer. Do not rely on it.
+title: "Nigeria: must direct-marketing use stop after an objection?"
+area: Privacy and data protection
+jurisdiction: Nigeria — federal law; narrow scope stated below
+jurisdiction_code: NG
+description: Checks the effect of a received direct-marketing objection in ordinary commercial
+  Nigeria-connected personal-data processing. It does not authorise marketing without consent or order
+  deletion of data retained for other lawful purposes.
+sources:
+  - https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf — NDPA 2023
+    ss36(3)-(4),2-3; official PDF pp7–8,23–24 inspected 16 November 2026.
+  - https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf — GAID 2025 Art18(1)(a);
+    official PDF p24 inspected 16 November 2026.
+facts:
+  - id: scope
+    label: Ordinary NDPA/GAID commercial scope
+    kind: choice
+    values:
+      - id: in_scope
+        label: Confirmed within this narrow scope
+      - id: outside
+        label: Outside this scope or special circumstances
+      - id: unknown
+        label: Unknown / needs review
+    note: Nigeria connection, personal-data status, applicable exemptions and current-law scope must be confirmed;
+      special public/security or disputed contexts need review.
+  - id: direct_marketing
+    label: Direct-marketing purpose
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+  - id: objection
+    label: Received objection from this data subject
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: Use unknown for disputed receipt, uncertain authority or an unclear objection. A separate retention
+      purpose is not automatically erased.
+outcomes:
+  - id: review
+    label: Scope or objection review needed
+    summary: Confirm scope, marketing classification and the objection before relying on this check.
+  - id: other_purpose
+    label: This direct-marketing screen does not decide the other purpose
+    summary: Other objections, lawful-basis, retention and erasure rights remain unassessed.
+  - id: stop_marketing
+    label: Stop this direct-marketing processing
+    summary: Do not continue using this person’s data for the objected-to direct marketing or related profiling.
+      The minimum details needed to honour the objection may be kept for that purpose only. Other lawful
+      purposes need separate assessment.
+  - id: no_objection_trigger
+    label: No received-objection trigger identified
+    summary: "This result does not permit marketing: GAID separately requires direct-marketing consent, and other
+      requirements still apply."
+reasons:
+  - id: scope
+    label: Ordinary scope is not confirmed
+    explanation: Special, exempt or uncertain situations require human analysis.
+  - id: not_marketing
+    label: The checked purpose is not direct marketing
+    explanation: NDPA section 36(4) is a purpose-specific stop; other rights are not determined here.
+  - id: unknown
+    label: Marketing or objection facts are unknown
+    explanation: An uncertain objection or uncertain purpose cannot be treated as permission.
+  - id: objection_received
+    label: An effective direct-marketing objection was received
+    explanation: Section 36(4) stops processing for that purpose, including marketing-related profiling under
+      section 36(3).
+  - id: no_received_objection
+    label: No effective objection is established
+    explanation: Absence of this trigger does not establish consent or complete lawfulness.
+rows:
+  - id: SCOPE
+    when: scope != in_scope
+    outcome: review
+    reason: scope
+    basis: NDPA 2023 ss2-3,36; ordinary commercial scope deliberately limited; exemptions require separate review.
+  - id: OTHER_PURPOSE
+    when: direct_marketing = absent
+    outcome: other_purpose
+    reason: not_marketing
+    basis: "NDPA 2023 s36(3)-(4): purpose-specific direct-marketing objection rule, not universal erasure."
+  - id: UNKNOWN
+    when: direct_marketing = unknown or objection = unknown
+    outcome: review
+    reason: unknown
+    basis: NDPA 2023 s36(3)-(4); uncertainty routed to review rather than permission.
+  - id: STOP
+    when: objection = present
+    outcome: stop_marketing
+    reason: objection_received
+    basis: NDPA 2023 s36(3)-(4). General s36(2) overriding grounds do not create a direct-marketing exception here.
+  - id: NO_TRIGGER
+    when: always
+    outcome: no_objection_trigger
+    reason: no_received_objection
+    basis: NDPA 2023 s36(3)-(4) objection trigger not established; GAID 2025 Art18(1)(a) independently requires
+      direct-marketing consent.
+wordings:
+  - id: plain
+    title: "Nigeria: must direct-marketing use stop after an objection?"
+    audience: A data subject, marketing operator and Nigerian lawyer
+    intro: Checks the effect of a received direct-marketing objection in ordinary commercial Nigeria-connected
+      personal-data processing. It does not authorise marketing without consent or order deletion of data
+      retained for other lawful purposes.
+    questions:
+      - fact: scope
+        text: Is this ordinary commercial personal-data processing covered by NDPA and current GAID, without a claimed
+          statutory exemption?
+        help: Nigeria connection, personal-data status, applicable exemptions and current-law scope must be confirmed;
+          special public/security or disputed contexts need review.
+        answers:
+          in_scope: Confirmed within this narrow scope
+          outside: Outside this scope or special circumstances
+          unknown: Unknown / needs review
+      - fact: direct_marketing
+        text: Is this use direct marketing, including profiling related to that marketing?
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: objection
+        text: Has an effective objection by this person to this direct-marketing use been received?
+        help: Use unknown for disputed receipt, uncertain authority or an unclear objection. A separate retention
+          purpose is not automatically erased. The organisation may keep the minimum details needed to honour
+          the objection, and only for that purpose.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+open_points:
+  - id: CONFIRM
+    text: The reviewing lawyer must confirm the answers as their own review and approve this final text before it
+      can be published.
+    affects: []

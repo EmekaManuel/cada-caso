@@ -1,0 +1,192 @@
+# NOT APPROVED. Awaiting the lawyer’s confirmation; must not be published.
+format: rule/1
+id: consumer-sales-record-nigeria
+status: draft
+status_note: Edited from a lawyer’s notes of 1 December 2026; not yet confirmed by that lawyer. Do not rely on
+  it. The FCCPC 2026 Consumer Protection Regulations are exposure drafts and are not relied on.
+title: Does the sale record contain the required details?
+area: Consumer protection
+jurisdiction: Nigeria (federal; narrow FCCPA consumer check)
+jurisdiction_code: NG
+description: Checks the written transaction record and minimum details in s.118, while referring any claimed
+  impracticability exception for review. It asks whether information is present and collects no actual names,
+  addresses or transaction amounts.
+sources:
+  - "Federal Competition and Consumer Protection Act 2018 (Act No. 1 of 2019), official gazette hosted by
+    FCCPC; inspected 16 November 2026: https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf;
+    operative provision: s.118, gazette pp.A62–A63."
+  - "FCCPC public consumer-rights guide (secondary explanatory summary, not substituted for gazette text);
+    inspected 16 November 2026:
+    https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/"
+  - "FCCPC regulations library, which listed the 2026 Consumer Protection Regulations as exposure drafts when
+    inspected 16 November 2026: https://fccpc.gov.ng/resources-library/regulations/"
+  - "FCCPC April 2026 exposure notice, not treated as enacted law; inspected 16 November 2026:
+    https://fccpc.gov.ng/wp-content/uploads/2026/04/FCCPC-Consumer-Protection-Exposure-Notice.pdf"
+facts:
+  - id: consumer_transaction
+    label: Nigerian consumer transaction scope
+    kind: choice
+    values:
+      - id: covered
+        label: Within the stated consumer scope
+      - id: outside
+        label: Outside the stated consumer scope
+      - id: uncertain
+        label: Scope is uncertain
+  - id: impracticability_claim
+    label: Claimed impracticability of a written record
+    kind: choice
+    values:
+      - id: absent
+        label: No impracticability claim
+      - id: claimed
+        label: Impracticability is claimed
+      - id: uncertain
+        label: Impracticability position is uncertain
+  - id: written_record
+    label: Written transaction record
+    kind: choice
+    values:
+      - id: provided
+        label: Written record provided
+      - id: missing
+        label: No written record provided
+      - id: uncertain
+        label: Written record provision is uncertain
+  - id: minimum_details
+    label: Statutory minimum record details
+    kind: choice
+    values:
+      - id: complete
+        label: All minimum details present
+      - id: incomplete
+        label: At least one minimum detail missing
+      - id: uncertain
+        label: Completeness of details is uncertain
+outcomes:
+  - id: outside
+    label: Outside this narrow check
+    summary: The stated facts do not establish application of this check. Other laws or rights may need review.
+  - id: review
+    label: Needs review
+    summary: A material fact or legal classification is uncertain. A qualified Nigerian lawyer should review it
+      before reliance.
+  - id: record_gap
+    label: Written-record gap identified
+    summary: Without an established impracticability issue, the stated absence of a written record identifies a
+      s.118 record gap.
+  - id: details_gap
+    label: Record-details gap identified
+    summary: The stated written record is missing at least one minimum category required by s.118.
+  - id: details_present
+    label: Minimum record details stated as present
+    summary: The written record and all minimum information categories are stated as present. This check does not
+      authenticate the record or confirm that its contents are accurate.
+reasons:
+  - id: scope_outside
+    label: Transaction outside the stated scope
+  - id: scope_uncertain
+    label: Consumer scope is not established
+  - id: exception_claimed
+    label: Impracticability claim requires review
+  - id: record_missing
+    label: Written record not provided
+  - id: record_unknown
+    label: Written record is not established
+  - id: details_missing
+    label: Minimum record information is incomplete
+  - id: details_unknown
+    label: Minimum record information is not established
+  - id: record_complete
+    label: Written record and minimum categories stated
+rows:
+  - id: scope-outside
+    when: consumer_transaction = outside
+    outcome: outside
+    reason: scope_outside
+    basis: FCCPA 2018, s.2; narrow scope of this check; sector interaction under ss.104–106 not determined.
+  - id: scope-uncertain
+    when: consumer_transaction = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: FCCPA 2018, s.2; referred to a lawyer where scope, exemption or sector interaction is unresolved.
+  - id: exception-review
+    when: impracticability_claim in [claimed, uncertain]
+    outcome: review
+    reason: exception_claimed
+    basis: "FCCPA s.118: record required unless impracticable; this check does not determine the exception."
+  - id: record-gap
+    when: written_record = missing
+    outcome: record_gap
+    reason: record_missing
+    basis: "FCCPA s.118: written transaction record, with no consumer-request condition in inspected gazette."
+  - id: record-uncertain
+    when: written_record = uncertain
+    outcome: review
+    reason: record_unknown
+    basis: FCCPA s.118; referred to a lawyer for disputed written-record provision.
+  - id: details-gap
+    when: minimum_details = incomplete
+    outcome: details_gap
+    reason: details_missing
+    basis: "FCCPA s.118(a)–(i): nine minimum transaction-record categories."
+  - id: details-uncertain
+    when: minimum_details = uncertain
+    outcome: review
+    reason: details_unknown
+    basis: FCCPA s.118(a)–(i); referred to a lawyer for disputed information mapping.
+  - id: details-present
+    when: always
+    outcome: details_present
+    reason: record_complete
+    basis: FCCPA s.118, limited to provision and presence of minimum information categories.
+wordings:
+  - id: consumer
+    title: Does the sale record contain the required details?
+    audience: Consumer or supplier reviewing the stated transaction
+    intro: Answer about the stated facts, not planned future acts. Choose uncertain when evidence or a legal
+      classification is disputed. This check identifies only the narrow statutory issue described; it does not
+      determine an entire transaction’s legality or guarantee a remedy.
+    questions:
+      - fact: consumer_transaction
+        text: Is this an ordinary commercial supply to a consumer within or affecting Nigeria, with no known exemption
+          or conflicting sector rule?
+        help: This is a scope assumption, not a complete jurisdictional determination. For mixed business purchases,
+          foreign sellers, regulated sectors or disputed consumer status, choose uncertain. Do not enter
+          personal information.
+        answers:
+          covered: Within the stated consumer scope
+          outside: Outside the stated consumer scope
+          uncertain: Scope is uncertain
+      - fact: impracticability_claim
+        text: Is it claimed that providing a written transaction record was impracticable?
+        help: A claim is not proof that the statutory exception applies. Any claimed or uncertain impracticability is
+          referred for review; this check does not let a supplier self-certify an exception. Section 118
+          excepts cases where giving a record is impracticable.
+        answers:
+          absent: No impracticability claim
+          claimed: Impracticability is claimed
+          uncertain: Impracticability position is uncertain
+      - fact: written_record
+        text: Was a written record of the transaction provided?
+        help: A record is required whether or not the consumer asks for one. An electronic receipt shown in readable
+          form counts as written.
+        answers:
+          provided: Written record provided
+          missing: No written record provided
+          uncertain: Written record provision is uncertain
+      - fact: minimum_details
+        text: Does the record contain all nine statutory categories of information?
+        help: Check seller full or registered business name; premises address; date; goods or services description;
+          unit price; quantity; pre-tax total; applicable tax; and tax-inclusive total. Answer only about
+          presence. Do not enter the actual details. For disputed tax-free or service-field mapping, choose
+          uncertain. Tax may be shown as zero where that is accurate.
+        answers:
+          complete: All minimum details present
+          incomplete: At least one minimum detail missing
+          uncertain: Completeness of details is uncertain
+open_points:
+  - id: CONFIRM
+    text: The reviewing lawyer must confirm the answers as their own review and approve this final text before it
+      can be published.
+    affects: []

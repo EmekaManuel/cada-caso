@@ -1,0 +1,170 @@
+# NOT APPROVED. Awaiting the lawyer’s confirmation; must not be published.
+format: rule/1
+id: consumer-displayed-price-nigeria
+status: draft
+status_note: Edited from a lawyer’s notes of 1 December 2026; not yet confirmed by that lawyer. Do not rely on
+  it. The FCCPC 2026 Consumer Protection Regulations are exposure drafts and are not relied on.
+title: Does the checkout price exceed the displayed price?
+area: Consumer protection
+jurisdiction: Nigeria (federal; narrow FCCPA consumer check)
+jurisdiction_code: NG
+description: Checks adequate price display and whether the demanded charge exceeds the applicable displayed
+  price, using the lowest concurrently displayed price for the same item and quantity. It does not assess
+  excessive market prices or settle disputed labels, taxes or units.
+sources:
+  - "Federal Competition and Consumer Protection Act 2018 (Act No. 1 of 2019), official gazette hosted by
+    FCCPC; inspected 16 November 2026: https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf;
+    operative provision: s.115(1)–(3), gazette p.A61."
+  - "FCCPC public consumer-rights guide (secondary explanatory summary, not substituted for gazette text);
+    inspected 16 November 2026:
+    https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/"
+  - "FCCPC regulations library, which listed the 2026 Consumer Protection Regulations as exposure drafts when
+    inspected 16 November 2026: https://fccpc.gov.ng/resources-library/regulations/"
+  - "FCCPC April 2026 exposure notice, not treated as enacted law; inspected 16 November 2026:
+    https://fccpc.gov.ng/wp-content/uploads/2026/04/FCCPC-Consumer-Protection-Exposure-Notice.pdf"
+  - "FCCPC pricing-enforcement notice, 17 February 2024; inspected 16 November 2026:
+    https://fccpc.gov.ng/fccpc-acts-on-deceptive-pricing-at-fast-moving-consumer-goods-store/"
+facts:
+  - id: consumer_transaction
+    label: Nigerian consumer transaction scope
+    kind: choice
+    values:
+      - id: covered
+        label: Within the stated consumer scope
+      - id: outside
+        label: Outside the stated consumer scope
+      - id: uncertain
+        label: Scope is uncertain
+  - id: adequate_display
+    label: Adequacy of price display
+    kind: choice
+    values:
+      - id: confirmed
+        label: Adequately displayed
+      - id: absent
+        label: Missing or inadequate display
+      - id: uncertain
+        label: Display adequacy is uncertain
+  - id: charge_comparison
+    label: Charge against applicable displayed price
+    kind: choice
+    values:
+      - id: above
+        label: Above the applicable displayed price
+      - id: at_or_below
+        label: At or below the applicable displayed price
+      - id: uncertain
+        label: Price comparison is uncertain
+outcomes:
+  - id: outside
+    label: Outside this narrow check
+    summary: The stated facts do not establish application of this check. Other laws or rights may need review.
+  - id: review
+    label: Needs review
+    summary: A material fact or legal classification is uncertain. A qualified Nigerian lawyer should review it
+      before reliance.
+  - id: display_gap
+    label: Price-display gap identified
+    summary: The stated facts identify missing or inadequate price display under s.115(1)–(2). This does not
+      establish that the demanded amount is lawful.
+  - id: price_gap
+    label: Displayed-price gap identified
+    summary: The stated demanded charge exceeds the applicable displayed price under s.115(3), including the
+      lowest concurrent price where relevant.
+  - id: no_price_gap
+    label: No gap in this price comparison
+    summary: The stated display and charge comparison identify no gap under this narrow check. Other pricing
+      duties and disputed facts remain outside it.
+reasons:
+  - id: scope_outside
+    label: Transaction outside the stated scope
+  - id: scope_uncertain
+    label: Consumer scope is not established
+  - id: display_missing
+    label: Price display is missing or inadequate
+  - id: display_unknown
+    label: Adequate display is not established
+  - id: charge_above
+    label: Charge exceeds applicable displayed price
+  - id: comparison_unknown
+    label: Comparable displayed price is not established
+  - id: comparison_pass
+    label: Adequate display and no excess charge stated
+rows:
+  - id: scope-outside
+    when: consumer_transaction = outside
+    outcome: outside
+    reason: scope_outside
+    basis: FCCPA 2018, s.2; narrow scope of this check; sector interaction under ss.104–106 not determined.
+  - id: scope-uncertain
+    when: consumer_transaction = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: FCCPA 2018, s.2; referred to a lawyer where scope, exemption or sector interaction is unresolved.
+  - id: display-gap
+    when: adequate_display = absent
+    outcome: display_gap
+    reason: display_missing
+    basis: "FCCPA s.115(1)–(2): adequate displayed price information."
+  - id: display-uncertain
+    when: adequate_display = uncertain
+    outcome: review
+    reason: display_unknown
+    basis: FCCPA s.115(1)–(2); referred to a lawyer for disputed display.
+  - id: charge-above
+    when: charge_comparison = above
+    outcome: price_gap
+    reason: charge_above
+    basis: "FCCPA s.115(3): no charge above displayed price or lowest price concurrently displayed."
+  - id: comparison-uncertain
+    when: charge_comparison = uncertain
+    outcome: review
+    reason: comparison_unknown
+    basis: FCCPA s.115(3); referred to a lawyer where applicability or comparison is unresolved.
+  - id: comparison-clear
+    when: always
+    outcome: no_price_gap
+    reason: comparison_pass
+    basis: FCCPA s.115(1)–(3), limited to the stated display and charge comparison.
+wordings:
+  - id: consumer
+    title: Does the checkout price exceed the displayed price?
+    audience: Consumer or supplier reviewing the stated transaction
+    intro: Answer about the stated facts, not planned future acts. Choose uncertain when evidence or a legal
+      classification is disputed. This check identifies only the narrow statutory issue described; it does not
+      determine an entire transaction’s legality or guarantee a remedy.
+    questions:
+      - fact: consumer_transaction
+        text: Is this an ordinary commercial supply to a consumer within or affecting Nigeria, with no known exemption
+          or conflicting sector rule?
+        help: This is a scope assumption, not a complete jurisdictional determination. For mixed business purchases,
+          foreign sellers, regulated sectors or disputed consumer status, choose uncertain. Do not enter
+          personal information.
+        answers:
+          covered: Within the stated consumer scope
+          outside: Outside the stated consumer scope
+          uncertain: Scope is uncertain
+      - fact: adequate_display
+        text: Was the applicable price adequately displayed for these goods or services?
+        help: Assess the actual displayed information, not just whether a seller could quote a price. Unclear or
+          disputed applicability belongs under uncertain.
+        answers:
+          confirmed: Adequately displayed
+          absent: Missing or inadequate display
+          uncertain: Display adequacy is uncertain
+      - fact: charge_comparison
+        text: Is the demanded charge above the displayed price, or the lowest price displayed concurrently for the
+          same item and quantity?
+        help: Compare like items, quantities, currency and tax treatment. A stale label, different package, unclear
+          discount or disputed correction should be classified as uncertain, not treated as an invented
+          exception. Section 115 has no exception for a genuine pricing mistake. It does not expressly say
+          that a displayed price must include tax; if the difference is only tax, choose uncertain.
+        answers:
+          above: Above the applicable displayed price
+          at_or_below: At or below the applicable displayed price
+          uncertain: Price comparison is uncertain
+open_points:
+  - id: CONFIRM
+    text: The reviewing lawyer must confirm the answers as their own review and approve this final text before it
+      can be published.
+    affects: []

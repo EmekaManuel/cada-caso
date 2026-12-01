@@ -1,0 +1,232 @@
+# NOT APPROVED. Awaiting the lawyer’s confirmation; must not be published.
+format: rule/1
+id: consumer-unexamined-goods-return-nigeria
+status: draft
+status_note: Edited from a lawyer’s notes of 1 December 2026; not yet confirmed by that lawyer. Do not rely on
+  it. The FCCPC 2026 Consumer Protection Regulations are exposure drafts and are not relied on.
+title: Can goods delivered without an examination opportunity be returned for mismatch?
+area: Consumer protection
+jurisdiction: Nigeria (federal; narrow FCCPA consumer check)
+jurisdiction_code: NG
+description: Checks the s.122(b) return/full-refund route for delivered goods the consumer had no opportunity
+  to examine before delivery and rejected within a legally reasonable time because of mismatch. It creates no
+  general change-of-mind right and sets no invented fixed-day deadline.
+sources:
+  - "Federal Competition and Consumer Protection Act 2018 (Act No. 1 of 2019), official gazette hosted by
+    FCCPC; inspected 16 November 2026: https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf;
+    operative provision: s.122(b), gazette p.A64."
+  - "FCCPC public consumer-rights guide (secondary explanatory summary, not substituted for gazette text);
+    inspected 16 November 2026:
+    https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/"
+  - "FCCPC regulations library, which listed the 2026 Consumer Protection Regulations as exposure drafts when
+    inspected 16 November 2026: https://fccpc.gov.ng/resources-library/regulations/"
+  - "FCCPC April 2026 exposure notice, not treated as enacted law; inspected 16 November 2026:
+    https://fccpc.gov.ng/wp-content/uploads/2026/04/FCCPC-Consumer-Protection-Exposure-Notice.pdf"
+facts:
+  - id: consumer_transaction
+    label: Nigerian consumer transaction scope
+    kind: choice
+    values:
+      - id: covered
+        label: Within the stated consumer scope
+      - id: outside
+        label: Outside the stated consumer scope
+      - id: uncertain
+        label: Scope is uncertain
+  - id: delivered_goods
+    label: Delivery of goods
+    kind: choice
+    values:
+      - id: confirmed
+        label: Goods delivered
+      - id: absent
+        label: Goods not delivered
+      - id: uncertain
+        label: Goods delivery is uncertain
+  - id: opportunity_before_delivery
+    label: Opportunity to examine before delivery
+    kind: choice
+    values:
+      - id: none
+        label: No pre-delivery examination opportunity
+      - id: had_opportunity
+        label: Pre-delivery examination opportunity existed
+      - id: uncertain
+        label: Examination opportunity is uncertain
+  - id: mismatch
+    label: Description, sample, type or quality mismatch
+    kind: choice
+    values:
+      - id: confirmed
+        label: Relevant mismatch established
+      - id: absent
+        label: No relevant mismatch
+      - id: uncertain
+        label: Mismatch is uncertain
+  - id: rejection_time
+    label: Legal classification of rejection time
+    kind: choice
+    values:
+      - id: reasonable
+        label: Rejection accepted as within a reasonable time
+      - id: not_reasonable
+        label: Rejection accepted as outside a reasonable time
+      - id: uncertain
+        label: Reasonableness of rejection time is uncertain
+outcomes:
+  - id: outside
+    label: Outside this narrow check
+    summary: The stated facts do not establish application of this check. Other laws or rights may need review.
+  - id: review
+    label: Needs review
+    summary: A material fact or legal classification is uncertain. A qualified Nigerian lawyer should review it
+      before reliance.
+  - id: other_return_rights
+    label: Other return rights need review
+    summary: The stated facts do not establish this specific s.122(b) route. Other statutory, contractual or
+      warranty rights may still apply.
+  - id: return_refund_route
+    label: Return/full-refund route identified
+    summary: The stated lack of pre-delivery examination opportunity, mismatch and reasonable-time rejection
+      identify the s.122(b) return/full-refund route, subject to evidence.
+reasons:
+  - id: scope_outside
+    label: Transaction outside the stated scope
+  - id: scope_uncertain
+    label: Consumer scope is not established
+  - id: no_delivery
+    label: No delivered goods stated
+  - id: delivery_unknown
+    label: Goods delivery is not established
+  - id: prior_examination
+    label: Pre-delivery examination opportunity stated
+  - id: examination_unknown
+    label: Pre-delivery examination position is not established
+  - id: no_mismatch
+    label: No relevant mismatch stated
+  - id: mismatch_unknown
+    label: Relevant mismatch is not established
+  - id: time_unknown
+    label: Reasonable-time classification is not established
+  - id: late_rejection
+    label: Rejection classified outside a reasonable time
+  - id: return_conditions
+    label: No examination opportunity, mismatch and timely rejection stated
+rows:
+  - id: scope-outside
+    when: consumer_transaction = outside
+    outcome: outside
+    reason: scope_outside
+    basis: FCCPA 2018, s.2; narrow scope of this check; sector interaction under ss.104–106 not determined.
+  - id: scope-uncertain
+    when: consumer_transaction = uncertain
+    outcome: review
+    reason: scope_uncertain
+    basis: FCCPA 2018, s.2; referred to a lawyer where scope, exemption or sector interaction is unresolved.
+  - id: not-delivered
+    when: delivered_goods = absent
+    outcome: outside
+    reason: no_delivery
+    basis: "FCCPA s.122(b): this check is for delivered goods."
+  - id: delivery-uncertain
+    when: delivered_goods = uncertain
+    outcome: review
+    reason: delivery_unknown
+    basis: FCCPA s.122(b); referred to a lawyer for uncertain delivery.
+  - id: prior-opportunity
+    when: opportunity_before_delivery = had_opportunity
+    outcome: other_return_rights
+    reason: prior_examination
+    basis: "FCCPA s.122(b): no opportunity to examine before delivery is required for this route; no conclusion
+      about other return rights."
+  - id: examination-uncertain
+    when: opportunity_before_delivery = uncertain
+    outcome: review
+    reason: examination_unknown
+    basis: FCCPA s.122(b); disputed pre-delivery examination requires review.
+  - id: no-mismatch
+    when: mismatch = absent
+    outcome: other_return_rights
+    reason: no_mismatch
+    basis: "FCCPA s.122(b): description/sample/type/quality mismatch condition not established; pure change of
+      mind not enough here."
+  - id: mismatch-uncertain
+    when: mismatch = uncertain
+    outcome: review
+    reason: mismatch_unknown
+    basis: FCCPA s.122(b); disputed mismatch requires review.
+  - id: time-uncertain
+    when: rejection_time = uncertain
+    outcome: review
+    reason: time_unknown
+    basis: "FCCPA s.122(b): reasonable time; this check supplies no fixed-day deadline."
+  - id: late-rejection
+    when: rejection_time = not_reasonable
+    outcome: other_return_rights
+    reason: late_rejection
+    basis: FCCPA s.122(b) reasonable-time condition not established; other rights remain for review.
+  - id: return-route
+    when: always
+    outcome: return_refund_route
+    reason: return_conditions
+    basis: "FCCPA s.122(b): goods without pre-delivery examination opportunity rejected within reasonable time
+      because of relevant mismatch; return and full refund route."
+wordings:
+  - id: consumer
+    title: Can goods delivered without an examination opportunity be returned for mismatch?
+    audience: Consumer or supplier reviewing the stated transaction
+    intro: Answer about the stated facts, not planned future acts. Choose uncertain when evidence or a legal
+      classification is disputed. This check identifies only the narrow statutory issue described; it does not
+      determine an entire transaction’s legality or guarantee a remedy.
+    questions:
+      - fact: consumer_transaction
+        text: Is this an ordinary commercial supply to a consumer within or affecting Nigeria, with no known exemption
+          or conflicting sector rule?
+        help: This is a scope assumption, not a complete jurisdictional determination. For mixed business purchases,
+          foreign sellers, regulated sectors or disputed consumer status, choose uncertain. Do not enter
+          personal information.
+        answers:
+          covered: Within the stated consumer scope
+          outside: Outside the stated consumer scope
+          uncertain: Scope is uncertain
+      - fact: delivered_goods
+        text: Were goods delivered under the transaction?
+        help: This check concerns goods, not a service-only complaint or an unfulfilled order. A disputed delivery
+          should be classified as uncertain.
+        answers:
+          confirmed: Goods delivered
+          absent: Goods not delivered
+          uncertain: Goods delivery is uncertain
+      - fact: opportunity_before_delivery
+        text: Did the consumer have an opportunity to examine the goods before delivery?
+        help: Online photos are a description of the goods, not an opportunity to examine them. The statutory
+          condition is no opportunity before delivery, not merely choosing not to examine. If inspection
+          access is disputed, choose uncertain.
+        answers:
+          none: No pre-delivery examination opportunity
+          had_opportunity: Pre-delivery examination opportunity existed
+          uncertain: Examination opportunity is uncertain
+      - fact: mismatch
+        text: Were the goods rejected because they did not match the description, sample, or reasonably contemplated
+          type or quality?
+        help: A pure change of mind is not a mismatch for this check. If the agreed description, sample, contemplated
+          quality or reason for rejection is disputed, choose uncertain. Handling needed to examine the goods
+          does not remove this right. If the goods were actually used, or damaged by the consumer, choose
+          uncertain.
+        answers:
+          confirmed: Relevant mismatch established
+          absent: No relevant mismatch
+          uncertain: Mismatch is uncertain
+      - fact: rejection_time
+        text: Has rejection been classified as occurring within a reasonable time after delivery?
+        help: Reasonable time is a legal classification, not an automatic 14-day or 30-day rule. Use a reviewed or
+          undisputed classification; if timing, discovery or reasonableness is contested, choose uncertain.
+        answers:
+          reasonable: Rejection accepted as within a reasonable time
+          not_reasonable: Rejection accepted as outside a reasonable time
+          uncertain: Reasonableness of rejection time is uncertain
+open_points:
+  - id: CONFIRM
+    text: The reviewing lawyer must confirm the answers as their own review and approve this final text before it
+      can be published.
+    affects: []
