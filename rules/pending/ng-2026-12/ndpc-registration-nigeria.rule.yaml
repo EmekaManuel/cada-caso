@@ -1,0 +1,358 @@
+# NOT APPROVED. Awaiting the lawyer’s approval; must not be published.
+format: rule/1
+id: ndpc-registration-nigeria
+status: draft
+status_note: Rebuilt from a lawyer’s notes of 1 December 2026; the rebuilt logic is not yet approved by that
+  lawyer. Do not rely on it.
+title: Must this organisation register with the Nigeria Data Protection Commission, and at which level?
+area: Data protection, registration of data controllers and processors of major importance
+jurisdiction: Nigeria (federal; Nigeria Data Protection Act 2023 and the Commission's Guidance Notice)
+jurisdiction_code: NG
+description: On the facts given, is the organisation a data controller or processor "of major importance" that
+  must register with the Commission, and at which level? It does not decide whether any particular processing
+  is lawful or what else the organisation must do.
+sources:
+  - "NDPC Guidance Notice NDPC/HQ/GN/VOL.03/B/24, 19 December 2024 (GAID 2025 Schedule 7), read 1 December
+    2026: https://ndpc.gov.ng/wp-content/uploads/2025/07/Updated-Guidance-Notice-on-Registtration-2024.pdf"
+  - "GAID 2025 Arts 9 and 10 and Schedule 7, read 1 December 2026:
+    https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf"
+  - "Nigeria Data Protection Act 2023 ss2, 3, 44 and 65:
+    https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf"
+facts:
+  - id: status
+    label: Position under the Act and the Notice
+    kind: choice
+    values:
+      - id: covered
+        label: "None of the others: ordinary coverage"
+      - id: outside
+        label: No Nigerian connection (s2)
+      - id: excluded
+        label: Only processing excluded by s3, such as purely personal or household use
+      - id: not_major
+        label: Listed in paragraph 4 of the Notice
+      - id: exempt
+        label: Listed in paragraph 6 of the Notice
+      - id: unsure
+        label: Not sure
+  - id: filing_system
+    label: Keeps or has access to a filing system
+    kind: choice
+    values:
+      - id: yes
+        label: Yes
+      - id: no
+        label: No
+      - id: unsure
+        label: Not sure
+  - id: data_subjects
+    label: People whose data is processed in six months
+    kind: choice
+    values:
+      - id: up_to_200
+        label: 200 or fewer
+      - id: from_201_to_999
+        label: More than 200 but fewer than 1,000
+      - id: exactly_1000
+        label: Exactly 1,000
+      - id: from_1001_to_4999
+        label: More than 1,000 but fewer than 5,000
+      - id: exactly_5000
+        label: Exactly 5,000
+      - id: over_5000
+        label: More than 5,000
+      - id: unsure
+        label: Not sure
+  - id: ict_services
+    label: Commercial ICT services on other people’s devices
+    kind: choice
+    values:
+      - id: yes
+        label: Yes
+      - id: no
+        label: No
+      - id: unsure
+        label: Not sure
+  - id: listed_sector
+    label: Processes personal data in a listed sector
+    kind: choice
+    values:
+      - id: yes
+        label: Yes
+      - id: no
+        label: No
+      - id: unsure
+        label: Not sure
+  - id: type
+    label: Listed type of organisation
+    kind: choice
+    values:
+      - id: none
+        label: None of these types
+      - id: ultra
+        label: Ultra-High type
+      - id: extra
+        label: Extra-High type
+      - id: ordinary
+        label: Ordinary-High type
+      - id: large_hotel
+        label: Hotel or guest house with 50 or more suites
+      - id: unsure
+        label: Not sure
+outcomes:
+  - id: outside
+    label: OUTSIDE
+    summary: On the facts you gave, this processing has no Nigerian connection under s2, so no registration arises
+      under the Act.
+  - id: excluded
+    label: EXCLUDED
+    summary: On the facts you gave, the only processing is excluded by s3 of the Act, so it falls outside the
+      Notice (para 1(2)).
+  - id: not_major
+    label: NOT-MAJOR
+    summary: On the facts you gave, your organisation is in a class the Notice says is not of major importance
+      (para 4), so it does not reach registration. The Act’s other duties still apply.
+  - id: exempt
+    label: EXEMPT
+    summary: On the facts you gave, your organisation is in a class the Commission exempts from registration
+      (s44(6); para 6). The Act’s other duties still apply.
+  - id: not_required
+    label: NOT-REQUIRED
+    summary: On the facts you gave, your organisation is not designated as of major importance and is not required
+      to register. The Act’s other duties still apply.
+  - id: register_uhl
+    label: REGISTER-UHL
+    summary: "On the facts you gave, your organisation must register at the Ultra-High Level. Registration fee:
+      ₦250,000. It registers once and files a Compliance Audit Return every year; the filing fee is separate.
+      Registration is due within six months of becoming of major importance (s44(1))."
+  - id: register_ehl
+    label: REGISTER-EHL
+    summary: "On the facts you gave, your organisation must register at the Extra-High Level. Registration fee:
+      ₦100,000. It registers once and files a Compliance Audit Return every year; the filing fee is separate.
+      Registration is due within six months of becoming of major importance (s44(1))."
+  - id: register_ohl
+    label: REGISTER-OHL
+    summary: "On the facts you gave, your organisation must register at the Ordinary-High Level. Registration fee:
+      ₦10,000, renewed every year. It files no annual Compliance Audit Return when it renews. Registration is
+      due within six months of becoming of major importance (s44(1))."
+  - id: review
+    label: REVIEW
+    summary: The Notice does not settle this case, or a fact is uncertain. Check with a lawyer before deciding not
+      to register.
+reasons:
+  - id: r1
+    label: No Nigerian connection
+  - id: r2
+    label: Processing excluded by s3
+  - id: r3
+    label: Class not of major importance
+  - id: r4
+    label: Class exempt from registration
+  - id: r5
+    label: Position under the Act or Notice is uncertain
+  - id: r6
+    label: No filing system
+  - id: r7
+    label: Filing system or number of people is uncertain
+  - id: r8
+    label: More than 5,000 people
+  - id: r9
+    label: ICT services or sector is uncertain
+  - id: r10
+    label: 200 or fewer people and no designating trigger
+  - id: r11
+    label: Listed type outside every listed sector, 200 or fewer people
+  - id: r12
+    label: Listed Ultra-High type
+  - id: r13
+    label: Type of organisation is uncertain
+  - id: r14
+    label: Exactly 5,000 people
+  - id: r15
+    label: Listed Extra-High type
+  - id: r16
+    label: Exactly 1,000 people
+  - id: r17
+    label: More than 1,000 but fewer than 5,000 people
+  - id: r18
+    label: Hotel with 50 or more suites and 200 or fewer people
+  - id: r19
+    label: Designated at the Ordinary-High Level
+rows:
+  - id: outside
+    when: status = outside
+    outcome: outside
+    reason: r1
+    basis: NDPA s2
+  - id: excluded
+    when: status = excluded
+    outcome: excluded
+    reason: r2
+    basis: NDPA s3; Guidance Notice para 1(2)
+  - id: not-major
+    when: status = not_major
+    outcome: not_major
+    reason: r3
+    basis: Guidance Notice para 4
+  - id: exempt
+    when: status = exempt
+    outcome: exempt
+    reason: r4
+    basis: NDPA s44(6); Guidance Notice para 6
+  - id: status-unsure
+    when: status = unsure
+    outcome: review
+    reason: r5
+    basis: NDPA ss2, 3 and 44(6); Guidance Notice paras 1(2), 4 and 6
+  - id: no-filing
+    when: filing_system = no
+    outcome: not_required
+    reason: r6
+    basis: Guidance Notice para 1(1)
+  - id: fact-unsure
+    when: filing_system = unsure or data_subjects = unsure
+    outcome: review
+    reason: r7
+    basis: Guidance Notice para 1(1)
+  - id: over-5000
+    when: data_subjects = over_5000
+    outcome: register_uhl
+    reason: r8
+    basis: Guidance Notice para 3(1)(b); the higher level prevailing is the publisher’s reading
+  - id: small-unsure
+    when: data_subjects = up_to_200 and ict_services != yes and listed_sector != yes and (ict_services = unsure or
+      listed_sector = unsure)
+    outcome: review
+    reason: r9
+    basis: Guidance Notice para 1(1)(b)–(c)
+  - id: small-none
+    when: data_subjects = up_to_200 and ict_services = no and listed_sector = no and type = none
+    outcome: not_required
+    reason: r10
+    basis: Guidance Notice para 1(1); NDPA s65
+  - id: small-listed
+    when: data_subjects = up_to_200 and ict_services = no and listed_sector = no
+    outcome: review
+    reason: r11
+    basis: Guidance Notice paras 1(1) and 3(1); the text does not settle this
+  - id: ultra
+    when: type = ultra
+    outcome: register_uhl
+    reason: r12
+    basis: Guidance Notice para 3(1)(a)
+  - id: type-unsure
+    when: type = unsure
+    outcome: review
+    reason: r13
+    basis: Guidance Notice para 3(1); fintech and multinational are not defined
+  - id: exactly-5000
+    when: data_subjects = exactly_5000
+    outcome: review
+    reason: r14
+    basis: "Guidance Notice para 3(1)(b) and (d): no band covers exactly 5,000"
+  - id: extra
+    when: type = extra
+    outcome: register_ehl
+    reason: r15
+    basis: Guidance Notice para 3(1)(c)
+  - id: exactly-1000
+    when: data_subjects = exactly_1000
+    outcome: review
+    reason: r16
+    basis: "Guidance Notice para 3(1)(d) and (f): no band covers exactly 1,000"
+  - id: volume-extra
+    when: data_subjects = from_1001_to_4999
+    outcome: register_ehl
+    reason: r17
+    basis: Guidance Notice para 3(1)(d)
+  - id: large-hotel
+    when: type = large_hotel and data_subjects = up_to_200
+    outcome: review
+    reason: r18
+    basis: "Guidance Notice paras 1(1)(c) and 3(1)(e)(v): designated, but the listed type covers fewer than 50
+      suites"
+  - id: ordinary
+    when: always
+    outcome: register_ohl
+    reason: r19
+    basis: Guidance Notice paras 1(1) and 3(1)(e)–(f); for a listed sector or ICT service with 200 or fewer
+      people, the level is the publisher’s reading
+wordings:
+  - id: organisation
+    title: For the organisation
+    audience: The organisation ("your organisation")
+    questions:
+      - fact: status
+        text: Which of these describes your organisation and its processing?
+        help: "The Act covers organisations domiciled in, resident in or operating in Nigeria, or processing the data
+          of people in Nigeria. Paragraph 4: traders or artisans who do not transmit personal data as a trade
+          or business object to others who may process it for their business goals; traders with fewer than 15
+          employees, or artisans, who keep no specific filing system beyond routine phone contacts, receipts,
+          contact addresses and email addresses; communities of friends, professionals or people of common
+          interest on social media. Paragraph 6: community-based associations; faith-based organisations;
+          foreign embassies and high commissions; judicial establishments or bodies carrying out adjudicatory
+          functions; multigovernmental organisations."
+        answers:
+          covered: "None of the others: ordinary coverage"
+          outside: No Nigerian connection (s2)
+          excluded: Only processing excluded by s3, such as purely personal or household use
+          not_major: Listed in paragraph 4 of the Notice
+          exempt: Listed in paragraph 6 of the Notice
+          unsure: Not sure
+      - fact: filing_system
+        text: Does your organisation keep, or have access to, a filing system (analogue or digital) for processing
+          personal data?
+        answers:
+          yes: Yes
+          no: No
+          unsure: Not sure
+      - fact: data_subjects
+        text: In any six-month period, how many people’s personal data does your organisation process?
+        help: Employees count. A wallet address counts if it can be linked to a person. The Notice does not say how
+          the six months run; this check assumes any rolling six-month period.
+        answers:
+          up_to_200: 200 or fewer
+          from_201_to_999: More than 200 but fewer than 1,000
+          exactly_1000: Exactly 1,000
+          from_1001_to_4999: More than 1,000 but fewer than 5,000
+          exactly_5000: Exactly 5,000
+          over_5000: More than 5,000
+          unsure: Not sure
+      - fact: ict_services
+        text: Does your organisation carry out commercial ICT services on a digital device that can store personal
+          data and belongs to another individual?
+        answers:
+          yes: Yes
+          no: No
+          unsure: Not sure
+      - fact: listed_sector
+        text: Does your organisation process personal data as an organisation or service provider in any of these
+          sectors?
+        help: Aviation; Communication; Education; Electric Power; Export and Import; Financial; Health; Hospitality;
+          Insurance; Oil and Gas; Tourism; E-Commerce; Public Service.
+        answers:
+          yes: Yes
+          no: No
+          unsure: Not sure
+      - fact: type
+        text: Which listed type is your organisation? If more than one applies, choose the highest.
+        help: 'Ultra-High: commercial banks operating at national or regional level; telecommunication, insurance,
+          multinational, electricity distribution and oil and gas companies; public social media or e-mail app
+          developers and proprietors; communication device manufacturers; payment gateway service providers;
+          fintechs. Extra-High: ministries, departments and agencies of government; micro finance banks;
+          higher institutions; hospitals providing tertiary or secondary services; mortgage banks.
+          Ordinary-High: primary and secondary schools; corporate training service providers; primary health
+          centres; independent medical laboratories; hotels and guest houses with fewer than 50 suites;
+          processors of sensitive personal data of more than 200 people for commercial purposes. "Fintech" and
+          "multinational" are not defined; crypto businesses should choose Not sure.'
+        answers:
+          none: None of these types
+          ultra: Ultra-High type
+          extra: Extra-High type
+          ordinary: Ordinary-High type
+          large_hotel: Hotel or guest house with 50 or more suites
+          unsure: Not sure
+open_points:
+  - id: CONFIRM
+    text: The reviewing lawyer must approve the rebuilt logic and final text before it can be published.
+    affects: []

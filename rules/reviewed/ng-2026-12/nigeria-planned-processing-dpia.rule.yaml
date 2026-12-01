@@ -1,0 +1,217 @@
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
+format: rule/1
+id: nigeria-planned-processing-dpia
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
+title: "Nigeria: does planned processing trigger a DPIA?"
+area: Privacy and data protection
+jurisdiction: Nigeria — federal law; narrow scope stated below
+jurisdiction_code: NG
+description: Screens ordinary Nigeria-connected personal-data processing not yet commenced against NDPA high
+  risk and GAID mandatory DPIA categories. A no-trigger result is not clearance to process; completed DPIA
+  adequacy, residual-high-risk consultation and legacy deadlines require separate review.
+sources:
+  - https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf — NDPA 2023
+    s28(1)-(4); official PDF p19 inspected 16 November 2026.
+  - https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf — GAID 2025
+    Art28(1)-(4),(8)-(10); official PDF pp31–34 inspected 16 November 2026.
+facts:
+  - id: scope
+    label: Planned ordinary-processing scope
+    kind: choice
+    values:
+      - id: in_scope
+        label: Confirmed within this narrow scope
+      - id: outside
+        label: Outside this scope or special circumstances
+      - id: unknown
+        label: Unknown / needs review
+    note: Existing/legacy processing, historic transition periods and uncertain statutory exemptions are outside
+      this planned-only screen.
+  - id: people_monitoring
+    label: Profiling, monitoring, sensitive or public-policy category
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: "Answer yes if ANY apply: evaluation/scoring/profiling; legally or similarly significant automated
+      decisions; systematic monitoring; sensitive/highly personal data; vulnerable subjects; publicly
+      accessible surveillance cameras; a legal instrument/policy requiring general-public personal data. No
+      means all are confidently absent."
+  - id: listed_services
+    label: Mandatory listed-services category
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: "Answer yes if ANY apply: communication-software development; financial services processing personal
+      data through digital devices; healthcare; ecommerce; educational services processing student/pupil
+      records; hospitality. The inspected GAID list does not add a general large-scale threshold to these
+      categories."
+  - id: technology_transfer
+    label: Technology, innovation or cross-border category
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: Answer yes for new technologies or new processing techniques; a directive mandating large-scale
+      personal-data processing; innovative technological/organisational solutions posing significant privacy
+      risk; or cross-border data transfer. A self-assessed low risk or a screening decision does not remove a
+      listed trigger.
+  - id: high_risk
+    label: Otherwise likely high risk
+    kind: choice
+    values:
+      - id: present
+        label: Confirmed yes
+      - id: absent
+        label: Confirmed no
+      - id: unknown
+        label: Unknown / needs review
+    note: Assess nature, scope, context and purpose; unknown requires review. This question does not replace a
+      professional risk assessment.
+outcomes:
+  - id: review
+    label: Scope or DPIA-trigger review needed
+    summary: Resolve the scope or unknown trigger with a Nigerian lawyer/DPO before processing.
+  - id: dpia_before_processing
+    label: DPIA required before processing on this screen
+    summary: Carry out the DPIA and file it with the Commission before processing; GAID Art 28(3) and (9) require
+      both, and GAID requires accredited certified-DPO vetting. If high risk remains after the planned
+      measures, the controller must also consult the Commission before processing (NDPA s28(2)). This result
+      does not validate a completed assessment.
+  - id: no_trigger_identified
+    label: No listed DPIA trigger identified on these answers
+    summary: No trigger in this limited screen is established. This is not processing clearance, a complete risk
+      assessment or a finding that privacy obligations do not apply.
+reasons:
+  - id: scope
+    label: Processing is legacy, special or uncertain
+    explanation: This rule checks ordinary planned processing only; legacy transitions and exemptions need
+      separate analysis.
+  - id: monitoring_list
+    label: A people/monitoring/public-policy category applies
+    explanation: GAID Article 28(3)(a)-(e),(k)-(l) supplies these mandatory categories.
+  - id: services_list
+    label: A listed service category applies
+    explanation: GAID Article 28(3)(g)-(j),(m)-(n) supplies these mandatory service categories.
+  - id: technology_list
+    label: A technology/innovation/transfer trigger applies
+    explanation: GAID Article 28(2),(3)(f),(o) addresses these triggers.
+  - id: likely_high_risk
+    label: Otherwise likely high risk is established
+    explanation: NDPA section 28(1) requires assessment before likely-high-risk processing.
+  - id: unknown
+    label: A DPIA category or risk fact is unknown
+    explanation: Uncertain facts cannot be used to conclude no assessment is needed.
+  - id: limited_absence
+    label: All screened trigger facts are established absent
+    explanation: Only the specifically listed triggers and high-risk assertion are screened.
+rows:
+  - id: SCOPE
+    when: scope != in_scope
+    outcome: review
+    reason: scope
+    basis: NDPA 2023 s28; GAID 2025 Art28(8),(10) legacy/transitional provisions deliberately excluded.
+  - id: PEOPLE
+    when: people_monitoring = present
+    outcome: dpia_before_processing
+    reason: monitoring_list
+    basis: GAID 2025 Art28(3)(a)-(e),(k)-(l),Art28(4),(9).
+  - id: SERVICES
+    when: listed_services = present
+    outcome: dpia_before_processing
+    reason: services_list
+    basis: GAID 2025 Art28(3)(g)-(j),(m)-(n),Art28(4),(9).
+  - id: TECHNOLOGY
+    when: technology_transfer = present
+    outcome: dpia_before_processing
+    reason: technology_list
+    basis: GAID 2025 Art28(2),(3)(f),(o),Art28(4),(9); a screening decision does not displace a listed category.
+  - id: HIGH_RISK
+    when: high_risk = present
+    outcome: dpia_before_processing
+    reason: likely_high_risk
+    basis: NDPA 2023 s28(1); GAID 2025 Art28(1),(4),(9). Where high risk remains, NDPA s28(2) also requires prior
+      consultation.
+  - id: UNKNOWN
+    when: people_monitoring = unknown or listed_services = unknown or technology_transfer = unknown or high_risk =
+      unknown
+    outcome: review
+    reason: unknown
+    basis: NDPA 2023 s28 and GAID 2025 Art28; unknown trigger facts routed to review by this check.
+  - id: NO_TRIGGER
+    when: always
+    outcome: no_trigger_identified
+    reason: limited_absence
+    basis: No positive/unknown screened trigger remains after NDPA 2023 s28(1)/GAID 2025 Art28(2)-(3) categories;
+      limited finding, not processing clearance.
+wordings:
+  - id: plain
+    title: "Nigeria: does planned processing trigger a DPIA?"
+    audience: A project operator and Nigerian lawyer/DPO
+    intro: Screens ordinary Nigeria-connected personal-data processing not yet commenced against NDPA high risk
+      and GAID mandatory DPIA categories. A no-trigger result is not clearance to process; completed DPIA
+      adequacy, residual-high-risk consultation and legacy deadlines require separate review.
+    questions:
+      - fact: scope
+        text: Is this ordinary NDPA/GAID-covered processing that has not yet commenced, without a claimed exemption?
+        help: Existing/legacy processing, historic transition periods and uncertain statutory exemptions are outside
+          this planned-only screen.
+        answers:
+          in_scope: Confirmed within this narrow scope
+          outside: Outside this scope or special circumstances
+          unknown: Unknown / needs review
+      - fact: people_monitoring
+        text: Does any profiling/monitoring/sensitive/vulnerable/public-policy category in the help apply?
+        help: "Answer yes if ANY apply: evaluation/scoring/profiling; legally or similarly significant automated
+          decisions; systematic monitoring; sensitive/highly personal data; vulnerable subjects; publicly
+          accessible surveillance cameras; a legal instrument/policy requiring general-public personal data.
+          No means all are confidently absent."
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: listed_services
+        text: Does any listed communication, financial, health, ecommerce, education or hospitality service category
+          apply?
+        help: "Answer yes if ANY apply: communication-software development; financial services processing personal
+          data through digital devices; healthcare; ecommerce; educational services processing student/pupil
+          records; hospitality. The inspected GAID list does not add a general large-scale threshold to these
+          categories."
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: technology_transfer
+        text: Does a new-technology/new-technique, listed innovation, large-scale directive or cross-border-transfer
+          trigger apply?
+        help: Answer yes for new technologies or new processing techniques; a directive mandating large-scale
+          personal-data processing; innovative technological/organisational solutions posing significant
+          privacy risk; or cross-border data transfer. A self-assessed low risk or a screening decision does
+          not remove a listed trigger.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review
+      - fact: high_risk
+        text: Apart from the listed categories, is the proposed processing likely to result in high risk to
+          individuals’ rights and freedoms?
+        help: Assess nature, scope, context and purpose; unknown requires review. This question does not replace a
+          professional risk assessment.
+        answers:
+          present: Confirmed yes
+          absent: Confirmed no
+          unknown: Unknown / needs review

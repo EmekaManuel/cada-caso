@@ -1,8 +1,8 @@
-# NOT APPROVED. Awaiting the lawyer’s confirmation; must not be published.
+# Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
 format: rule/1
 id: nigeria-express-consent-formal-checks
-status: draft
-status_note: Edited from a lawyer’s notes of 1 December 2026; not yet confirmed by that lawyer. Do not rely on it.
+status: final
+status_note: Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending), 1 December 2026.
 title: "Nigeria: are the checked express-consent requirements met?"
 area: Privacy and data protection
 jurisdiction: Nigeria — federal law; narrow scope stated below
@@ -280,8 +280,3 @@ wordings:
           present: Confirmed yes
           absent: Confirmed no
           unknown: Unknown / needs review
-open_points:
-  - id: CONFIRM
-    text: The reviewing lawyer must confirm the answers as their own review and approve this final text before it
-      can be published.
-    affects: []
