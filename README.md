@@ -8,20 +8,20 @@
 
 [![Network](<https://img.shields.io/badge/Network-X_Layer_Mainnet_(196)-black?logo=ethereum>)](https://www.oklink.com/xlayer)
 [![TapeOut](<https://img.shields.io/badge/TapeOut-Processor_%23426_(CASO)-blue>)](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)
-[![Mainnet Circuits](https://img.shields.io/badge/Mainnet_Circuits-23_Live-success)](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)
+[![Mainnet Circuits](https://img.shields.io/badge/Reviewed_Rules-21_Live-success)](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)
 [![Hosting](<https://img.shields.io/badge/Hosting-100%25_On--Chain_(DeWEB)-purple>)](https://1-2-426.tapekit.org/)
 [![Code License](https://img.shields.io/badge/Code_License-MIT-yellow.svg)](LICENSE)
 [![Rules License](https://img.shields.io/badge/Rules_License-CC_BY_4.0-lightgrey.svg)](LICENSE-CC-BY-4.0.txt)
 
 <br/>
 
-**[Live On-Chain App (DeWEB)](https://1-2-426.tapekit.org/)** · **[GitHub Repository](https://github.com/EmekaManuel/rule-certificates)** · **[Demo Video (2m 54s)](artifacts/cada-caso-hackathon.mp4)** · **[Processor #426 Contract](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)**
+**[Live On-Chain App (DeWEB)](https://1-2-426.tapekit.org/)** · **[GitHub Repository](https://github.com/EmekaManuel/cada-caso)** · **[Demo Video (2m 54s, recorded before the legal review)](artifacts/cada-caso-hackathon.mp4)** · **[Processor #426 Contract](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)**
 
 ---
 
 </div>
 
-> **Status, honestly stated.** All 22 rules live on mainnet are **publisher-signed drafts**. The registry stores their label inside the signed document: _"Draft rule, not reviewed by a lawyer. Do not rely on it."_ Anyone can check this with `checkInfo()` on the Signoff Registry. A purchase from a draft rule is a **record**, not a certificate. A Nigerian lawyer is now reviewing the catalogue and has returned notes on 9 of the 20 common rules. Corrected versions will be published as **new circuits** once the lawyer signs them, and each draft will be marked as replaced. Exhaustive verification proves a circuit matches its signed table. It does not prove the table is correct law; that is what the lawyer's sign-off is for.
+> **Status, honestly stated.** 21 reviewed rules are live and on sale on mainnet (circuits `#24` to `#44`). Each reads: _"Published by Cada Caso. Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending)"_, followed by the review date. They are signed by a **publisher**, so a purchase gives a **record**, not a lawyer's certificate. No record has been sold yet. The earlier drafts they replace can no longer be bought; one older draft (Lagos notice to quit, circuit `#3`) is still listed but off sale. Exhaustive verification proves a circuit matches its signed table. It does not prove the table is correct law; that is what legal review is for.
 
 ## Executive Pitch
 
@@ -41,8 +41,8 @@ We discard probabilistic guesswork and treat statutory law as what it fundamenta
 Using **TapeOut on X Layer**, Cada Caso synthesizes statutory provisions into finite Boolean truth tables and compiles them with TapeSynth into immutable, combinational NAND circuits.
 
 - **100% Deterministic:** Given an input state $X$, the output $Y$ (outcome and specific reason code) is always the same. The circuit cannot hallucinate, diverge or drift. Determinism is not legal correctness: whether the rule states the law correctly is the signer's responsibility.
-- **Client-Side Exhaustive Verification:** Users do not need to take our word for it. In under two seconds, the browser downloads the raw on-chain netlist and checks all $2^N$ input combinations (e.g. all 65,536 cases of the Lagos tenancy draft) against the signed rule document.
-- **Named, Accountable Sign-Off:** Every rule is bound by an EIP-712 signature to a named signer in the on-chain registry. A **legal practitioner** certifies a rule. A **publisher** publishes it with the line "Not certified by a lawyer." Every rule live today is publisher-signed.
+- **Client-Side Exhaustive Verification:** Users do not need to take our word for it. In under two seconds, the browser downloads the raw on-chain netlist and checks all $2^N$ input combinations (the largest rules have 65,536 cases) against the signed rule document.
+- **Named, Accountable Sign-Off:** Every rule is bound by an EIP-712 signature to a named signer in the on-chain registry. A **legal practitioner** certifies a rule. A **publisher** publishes it under its own name, with a signed note of any legal review; without that note the page says "Not certified by a lawyer." Every rule live today is publisher-signed.
 - **100% On-Chain Infrastructure (DeWEB):** Zero AWS, zero Vercel, zero central servers. The dApp, styling, circuits and signed documents live inside a DeWEB container on X Layer (`1.2.426.tape`).
 - **Zero-Barrier Friction:** Querying rules and verifying circuit logic is free via chain reads (`eth_call`). Users pay only for an on-chain record of their answers and result: a certificate when the rule is practitioner-certified, a record otherwise.
 
@@ -62,9 +62,10 @@ Cada Caso is not a concept or testnet prototype. It is **live in production on X
 | **DeWEB Domain**           | `1.2.426.tape`                                                                                                                   | Bound on TapeOut `DomainBinding` (`0x68809fd2fb343aa57d0aeb7f33defe477c9666f9`) |
 | **Live Web Gateway**       | [https://1-2-426.tapekit.org/](https://1-2-426.tapekit.org/)                                                                     | On-chain gateway verifying chunk SHA-256 integrity on load                      |
 | **Host Circuit**           | Circuit `#1` (6 gates)                                                                                                           | Governs container ownership, file uploads, and operator delegations             |
-| **Data Privacy Rule**      | Circuit `#2` (47 gates)                                                                                                          | Draft: NDPC registration under the Nigeria Data Protection Act 2023              |
-| **Tenancy Law Rule**       | Circuit `#3` (84 gates)                                                                                                          | Draft: notice-to-quit length under the Tenancy Law of Lagos State 2011           |
-| **Common Rules Catalogue** | Circuits `#4` to `#23` (20 circuits)                                                                                             | Drafts: consumer protection, Labour Act and CAMA 2020; 9 under lawyer review     |
+| **Employment Rules**       | Circuits `#24` to `#30`                                                                                                          | Reviewed: seven Labour Act questions                                            |
+| **Company and Consumer Rules** | Circuits `#31` to `#39`                                                                                                      | Reviewed: two CAMA 2020 and seven consumer protection questions                  |
+| **Data Protection Rules**  | Circuits `#40` to `#44`                                                                                                          | Reviewed: five Nigeria Data Protection Act and GAID questions                    |
+| **Superseded and Held Drafts** | Circuits `#2` to `#23`                                                                                                       | 21 replaced and not for sale; `#3` (Lagos tenancy) held, off sale                |
 
 The TapeOut factory is an upgradeable (UUPS) proxy. Our circuits and transistors are frozen once taped out, so a published **rule** cannot change, but the platform around it can.
 
@@ -117,7 +118,7 @@ flowchart TD
 1. **Infinite Free Reads via `eth_call`:**  
    Unlike executing complex Solidity contract functions that require paying gas or submitting state transactions, querying a TapeOut circuit requires only an `eth_call` read. This completely eliminates the economic barrier for public legal access.
 1. **Circuits as Monetizable Intellectual Property:**  
-   Every legal circuit is an on-chain asset (ERC-721/1155). The lawyer or institution that designs and verifies a circuit owns that NFT, controls its certificate pricing, and receives 90% of all ongoing certificate revenue automatically.
+   Every legal circuit is an on-chain asset (ERC-721/1155). The lawyer or institution that designs and verifies a circuit owns that NFT, controls its certificate pricing, and is credited with 90% of the revenue from that rule. Today Cada Caso owns the published circuits.
 1. **Censorship-Resistant DeWEB Infrastructure:**  
    By packaging the application into a TapeOut container (`0x2f1A...447a`), the interface is served from X Layer rather than a cloud host, and every file can be checked against its on-chain hash. A DNS takedown or a lapsed hosting subscription cannot remove it.
 
@@ -130,7 +131,7 @@ flowchart TD
 The client-side engine computes truth table boundaries in real time. The moment a user answers enough factual questions to make a legal conclusion mathematically inevitable, the questionnaire dynamically halts.
 
 - Users answer only what is legally decisive.
-- The issued certificate records both what was asked and what was intentionally skipped.
+- The issued record or certificate keeps both what was asked and what was intentionally skipped.
 
 ### 2. Client-Side Exhaustive Mathematical Proof
 
@@ -141,7 +142,7 @@ In the browser, Cada Caso loads the circuit netlist and evaluates all input comb
 Under `SignoffRegistry.sol`:
 
 - **`LegalPractitioner` (`kind = 0`):** A lawyer approved with their name, jurisdiction and enrolment number. Each sign-off is made by the lawyer or, on the lawyer's written instruction for that specific rule, by the platform operator. Their rules produce **Certificates**.
-- **`Publisher` (`kind = 1`):** A named non-lawyer author. Their rules carry "Not certified by a lawyer" and produce **Records**. Every rule live today is publisher-signed.
+- **`Publisher` (`kind = 1`):** A named non-lawyer author. Their rules produce **Records**. A rule shows the signed review note where it has one, and "Not certified by a lawyer" where it does not. Every rule live today is publisher-signed.
 
 ---
 
@@ -168,7 +169,7 @@ Under `SignoffRegistry.sol`:
 ## The Team
 
 - **Emeka Manuel:** Lead Systems & Smart Contract Engineer. Specializes in deterministic hardware circuits, zero-knowledge logic, and decentralized web infrastructure.
-- **Orafu Benedict, Esq.:** Legal Engineering & Jurisprudence. Law graduate (LL.B, BL) called to the Nigerian Bar. Specializes in statutory interpretation, consumer protection, and formalizing statutory legislation into Boolean logic truth tables.
+- **Orafu Benedict:** Legal Engineering & Jurisprudence. Law graduate (LL.B, BL) called to the Nigerian Bar (Supreme Court enrolment pending). Specializes in statutory interpretation, consumer protection, and formalizing statutory legislation into Boolean logic truth tables.
 
 ---
 
@@ -176,13 +177,16 @@ Under `SignoffRegistry.sol`:
 
 ### Independent Mainnet Verification
 
-To independently verify that on-chain Circuit #2 on X Layer matches its signed rule document without using any web interface:
+To check that mainnet circuit #35 (checkout price against displayed price) computes its signed rule document, without the web interface. It needs Node 24, Foundry and the TapeSynth setup:
 
 ```bash
+npm ci --ignore-scripts
+npm run setup:synth
+node scripts/build-reviewed-batch.ts rules/reviewed/ng-2026-12 build/reviewed-ng-2026-12
 node engine/signoff-cli.ts verify \
-  --doc web/dist/docs/0xb4e69c2203caa41ffb1a0b8a2ef0405697a7b88b8c846484bfca241585634740.json \
+  --doc build/reviewed-ng-2026-12/consumer-displayed-price-nigeria/certified-document.json \
   --processor 0x804f00c9fdecbf32c38a73d6b304617d292dce0f \
-  --circuit 2 \
+  --circuit 35 \
   --registry 0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a \
   --rpc https://rpc.xlayer.tech
 ```
