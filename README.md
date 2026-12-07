@@ -1,224 +1,295 @@
 ![Cada Caso](brand/readme-header.png)
 
-<div align="center">
-
 # Cada Caso
 
-### Deterministic Legal Rule Circuits & Verifiable Records on X Layer
+**Free answers to narrow Nigerian legal questions, computed by logic circuits on X Layer, with every possible case checkable by anyone.**
 
-[![Network](<https://img.shields.io/badge/Network-X_Layer_Mainnet_(196)-black?logo=ethereum>)](https://www.oklink.com/xlayer)
-[![TapeOut](<https://img.shields.io/badge/TapeOut-Processor_%23426_(CASO)-blue>)](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)
-[![Mainnet Circuits](https://img.shields.io/badge/Reviewed_Rules-21_Live-success)](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)
-[![Hosting](<https://img.shields.io/badge/Hosting-100%25_On--Chain_(DeWEB)-purple>)](https://1-2-426.tapekit.org/)
-[![Code License](https://img.shields.io/badge/Code_License-MIT-yellow.svg)](LICENSE)
-[![Rules License](https://img.shields.io/badge/Rules_License-CC_BY_4.0-lightgrey.svg)](LICENSE-CC-BY-4.0.txt)
+Cada Caso ("every case") turns a narrow legal rule into a truth table, compiles the table into a NAND circuit with TapeSynth and tapes it out on a TapeOut processor on X Layer. Anyone can ask the circuit a question for free with a read call. Anyone can re-run every input of the circuit against the signed rule document, in the browser or from the command line. The web app itself is stored on chain (TapeOut DeWEB).
 
-<br/>
+**Status:** 21 rules reviewed by a Nigerian lawyer are live on **X Layer mainnet** (chain 196), with real OKB. Records cost 0.001 OKB each. **None has been sold yet** (`certCount() = 0`, read 7 Dec 2026). The rules are signed by Cada Caso as a **publisher**, so a purchase gives a record, not a lawyer's certificate.
 
-**[Live On-Chain App (DeWEB)](https://1-2-426.tapekit.org/)** · **[GitHub Repository](https://github.com/EmekaManuel/cada-caso)** · **[Demo Video (2m 54s, recorded before the legal review)](artifacts/cada-caso-hackathon.mp4)** · **[Processor #426 Contract](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f)**
+| | |
+|---|---|
+| Live app (served from chain) | <https://1-2-426.tapekit.org/> |
+| Demo video | [`artifacts/cada-caso-hackathon.mp4`](artifacts/cada-caso-hackathon.mp4) (2 min 55 s, recorded 16 Nov, **before** the legal review) |
+| Processor and circuits | [Processor #426 `CASO`, `0x804f…ce0f`](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f), circuits **#24 to #44** |
+| Announcement | [X post](https://x.com/CadaCasoxLayer/status/2122851374757032130) |
+| Docs | [`docs/CONTRACTS.md`](docs/CONTRACTS.md), [`docs/RULE-FORMAT.md`](docs/RULE-FORMAT.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
----
+Built for **X Layer TapeOut Accelerate** (Build X hackathon series). There are no separate tracks; we map each entry requirement to evidence [below](#hackathon-requirements).
 
-</div>
+**Contents:** [Problem](#the-problem) · [Headline result](#the-headline-result) · [What it does](#what-it-does) · [Check it yourself](#check-it-yourself) · [How it works](#how-it-works) · [Hackathon requirements](#hackathon-requirements) · [Proof](#proof) · [Run it](#run-it) · [Status](#status-what-is-real-and-what-is-not-yet) · [Limitations](#limitations) · [Business](#costs-business-model-traction-next) · [Layout](#layout) · [Disclosure](#disclosure)
 
-> **Status, honestly stated.** 21 reviewed rules are live and on sale on mainnet (circuits `#24` to `#44`). Each reads: _"Published by Cada Caso. Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending)"_, followed by the review date. They are signed by a **publisher**, so a purchase gives a **record**, not a lawyer's certificate. No record has been sold yet. The earlier drafts they replace can no longer be bought; one older draft (Lagos notice to quit, circuit `#3`) is still listed but off sale. Exhaustive verification proves a circuit matches its signed table. It does not prove the table is correct law; that is what legal review is for.
+Judging? Start at [Check it yourself](#check-it-yourself).
 
-## Executive Pitch
+## The problem
 
-### The Problem: AI Hallucinates. The Law Cannot.
+A shop owner in Lagos charges more at checkout than the price on the shelf. Is that lawful under the Federal Competition and Consumer Protection Act, s115? Today the customer has two options. A lawyer gives a reliable answer, but it costs too much for a one-off consumer question. A chatbot answers for free, but the answer can't be checked: ask twice and the answer can change, and it may cite a section that does not exist. Neither gives the customer a record that a third party can check later.
 
-Generative AI is attempting to automate legal advice, but probabilistic Large Language Models (LLMs) are fundamentally flawed for statutory law. An LLM asked the same legal question twice can produce contradictory answers, invent legal citations, and bears zero legal liability. For law firms, fintech compliance officers, and consumers, this stochastic uncertainty creates catastrophic financial and regulatory exposure.
+## The headline result
 
-Furthermore, statutory law remains locked in dense, expensive legalese that ordinary individuals and businesses cannot evaluate without paying substantial legal retainer fees.
+**21 reviewed Nigerian rules are live as circuits #24 to #44 on X Layer mainnet**: seven Labour Act questions, two CAMA 2020 questions, seven consumer protection questions and five data protection questions. Their sizes range from 6 to 16 yes/no inputs and from 28 to 190 NAND gates. The largest, circuits #42 and #43, cover 65,536 cases each. Each rule's signed document carries the note *"Reviewed by Orafu Benedict, called to the Nigerian Bar (Supreme Court enrolment pending)"* and the review date.
 
+On 7 Dec 2026 we ran our verifier against circuit #35 (*Does the checkout price exceed the displayed price?*). It fetched the netlist from chain, ran all 64 inputs and printed `VERIFIED: this circuit, on this chain, computes exactly the signed rule document.` The whole run, rebuild included, took 9.7 s. Pointed at the wrong circuit (#36), the same command printed `NOT VERIFIED.` and exited 1. Commands are in [Check it yourself](#check-it-yourself), step 4.
 
-### The Solution: Deterministic Statutory Hardware on X Layer
+## What it does
 
-**Cada Caso ("Every Case") is the anti-hallucination legal engine.**
+| Who | What they can do |
+|---|---|
+| Someone with a legal question | Answer yes/no questions; the questionnaire stops as soon as the answer is settled. Get the result free from the chain. Re-run every case of the rule in the browser. |
+| The same person, optionally | Pay 0.001 OKB for an on-chain **record** of their answers and the result. The record stores only a salted hash of their own reference. |
+| A lawyer | Sign a rule with an EIP-712 signature (a standard for typed signatures). Rules signed this way produce **certificates**. No rule is lawyer-signed yet. |
+| A publisher (Cada Caso today) | Publish a rule under its own name, with a signed review note. These rules produce **records**, never certificates. |
+| A circuit owner | Set the price, receive 90% of each sale, withdraw. |
+| Another contract | Check a certificate through [`ICertificateDesk`](contracts/src/ICertificateDesk.sol) before acting on it. |
 
-We discard probabilistic guesswork and treat statutory law as what it fundamentally is: **formal Boolean logic**.
+The live contracts and circuits:
 
-Using **TapeOut on X Layer**, Cada Caso synthesizes statutory provisions into finite Boolean truth tables and compiles them with TapeSynth into immutable, combinational NAND circuits.
+| Name | Role | Address / link |
+|---|---|---|
+| Processor #426 `CASO` | TapeOut processor (ERC-721 circuits) holding the rule circuits | [`0x804f00c9fdecbf32c38a73d6b304617d292dce0f`](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f) |
+| `SignoffRegistry` | Who signed which circuit, for which rule hash; sale status | [`0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a`](https://www.oklink.com/xlayer/address/0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a) |
+| `CertificateDesk` | Sells records and certificates; 90/10 split | [`0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3`](https://www.oklink.com/xlayer/address/0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3) |
+| DeWEB container | Holds the web app files | [`0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a`](https://www.oklink.com/xlayer/address/0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a) |
+| Name `1.2.426.tape` | Points the gateway at the container | <https://1-2-426.tapekit.org/> |
+| Circuit #1 | Host circuit: controls the site container | processor #426 |
+| Circuits #24–#44 | The 21 reviewed rules, on sale | processor #426 |
+| Circuits #2–#23 | Earlier drafts: 21 superseded, #3 listed with price 0 (off sale) | processor #426 |
 
-- **100% Deterministic:** Given an input state $X$, the output $Y$ (outcome and specific reason code) is always the same. The circuit cannot hallucinate, diverge or drift. Determinism is not legal correctness: whether the rule states the law correctly is the signer's responsibility.
-- **Client-Side Exhaustive Verification:** Users do not need to take our word for it. The browser downloads the raw on-chain netlist and checks all $2^N$ input combinations (the largest rules have 65,536 cases) against the signed rule document.
-- **Named, Accountable Sign-Off:** Every rule is bound by an EIP-712 signature to a named signer in the on-chain registry. A **legal practitioner** certifies a rule. A **publisher** publishes it under its own name, with a signed note of any legal review; without that note the page says "Not certified by a lawyer." Every rule live today is publisher-signed.
-- **100% On-Chain Infrastructure (DeWEB):** Zero AWS, zero Vercel, zero central servers. The dApp, styling, circuits and signed documents live inside a DeWEB container on X Layer (`1.2.426.tape`).
-- **Zero-Barrier Friction:** Querying rules and verifying circuit logic is free via chain reads (`eth_call`). Users pay only for an on-chain record of their answers and result: a certificate when the rule is practitioner-certified, a record otherwise.
+## Check it yourself
 
----
+Five minutes, no keys, no funds. Steps 2 to 4 need [Foundry](https://getfoundry.sh) (`cast`); step 4 also needs Node 24.
 
-## Live Traction: Deployed on X Layer Mainnet Today
+**1. See a finished result.** Open <https://1-2-426.tapekit.org/>, pick *Does the checkout price exceed the displayed price?* and answer the questions. The result comes from a free `eth_call` to circuit #35. Press *Check this rule yourself*: the page downloads the netlist from chain and runs every input against the signed document.
 
-Cada Caso is not a concept or testnet prototype. It is **live in production on X Layer Mainnet (Chain ID 196)**:
-
-| Layer                      | Contract / Identifier                                                                                                            | Role & Production Status                                                        |
-| :---                       | :---                                                                                                                             | :---                                                                            |
-| **Processor Asset**        | [`0x804f00c9fdecbf32c38a73d6b304617d292dce0f`](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f) | TapeOut Processor #426 (`CASO`, 2,000,000 transistor cap)                       |
-| **Transistor Pool**        | [`0x9c85969c44076e1b7932d3bed2af142fa2ccfc72`](https://www.oklink.com/xlayer/address/0x9c85969c44076e1b7932d3bed2af142fa2ccfc72) | ERC-1155 transistors minted and locked for circuit execution                    |
-| **Signoff Registry**       | [`0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a`](https://www.oklink.com/xlayer/address/0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a) | EIP-712 registry of signer identities (practitioner or publisher) & document digests |
-| **Certificate Desk**       | [`0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3`](https://www.oklink.com/xlayer/address/0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3) | Issues certificates (records for publisher-signed rules); automated 90/10 fee split |
-| **DeWEB Container**        | [`0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a`](https://www.oklink.com/xlayer/address/0x2f1AEB1D974C2B5e43c95ab1aC7f2c268613447a) | Stores the entire static web app, assets, and JSON docs on-chain                |
-| **DeWEB Domain**           | `1.2.426.tape`                                                                                                                   | Bound on TapeOut `DomainBinding` (`0x68809fd2fb343aa57d0aeb7f33defe477c9666f9`) |
-| **Live Web Gateway**       | [https://1-2-426.tapekit.org/](https://1-2-426.tapekit.org/)                                                                     | On-chain gateway verifying chunk SHA-256 integrity on load                      |
-| **Host Circuit**           | Circuit `#1` (6 gates)                                                                                                           | Governs container ownership, file uploads, and operator delegations             |
-| **Employment Rules**       | Circuits `#24` to `#30`                                                                                                          | Reviewed: seven Labour Act questions                                            |
-| **Company and Consumer Rules** | Circuits `#31` to `#39`                                                                                                      | Reviewed: two CAMA 2020 and seven consumer protection questions                  |
-| **Data Protection Rules**  | Circuits `#40` to `#44`                                                                                                          | Reviewed: five Nigeria Data Protection Act and GAID questions                    |
-| **Superseded and Held Drafts** | Circuits `#2` to `#23`                                                                                                       | 21 replaced and not for sale; `#3` (Lagos tenancy) held, off sale                |
-
-The TapeOut factory is an upgradeable (UUPS) proxy. Our circuits and transistors are frozen once taped out, so a published **rule** cannot change, but the platform around it can.
-
----
-
-
-## Architecture: From Statute to Silicon
-
-```mermaid
-flowchart TD
-    subgraph S1["1. Statutory Analysis"]
-        A["Statutory Source Text"] --> B["Rule Definition YAML"]
-        B --> C["Truth Table of Every Case"]
-    end
-
-    subgraph S2["2. Hardware Synthesis"]
-        C --> D["TapeSynth Yosys and ABC"]
-        D --> E["Combinational NAND Netlist"]
-        E --> F["TapeOut Processor 426 on X Layer"]
-    end
-
-    subgraph S3["3. Cryptographic Verification"]
-        F --> G["SignoffRegistry EIP-712"]
-        H["Named Signer: Practitioner or Publisher"] -->|EIP-712 Signature| G
-        G --> I["CertificateDesk"]
-    end
-
-    subgraph S4["4. User Flow"]
-        J["On-Chain DeWEB App"] --> K["Dynamic Questionnaire"]
-        K -->|Zero Cost eth_call| F
-        K -->|Client-Side Verification| L["Exhaustive Permutation Check"]
-        K -->|Optional Issuance| M["Certificate or Record"]
-        M -->|90 Percent Share| N["Circuit Owner"]
-        M -->|10 Percent Share| O["Platform Treasury"]
-    end
-```
-
----
-
-
-
-## Why TapeOut on X Layer? (The Unfair Advantage)
-
-   Hackathon projects often ask: _"Why build on an esoteric primitive when an ordinary smart contract or database works?"_
-
-   Cada Caso represents the purest demonstration of TapeOut’s foundational thesis:
-
-1. **Law is Combinational Logic:**  
-   Statutory rules are decision trees of conditions, exceptions, and outcomes. By compiling them directly into NAND logic, we transform legal prose into verifiable digital circuits.
-1. **Infinite Free Reads via `eth_call`:**  
-   Unlike executing complex Solidity contract functions that require paying gas or submitting state transactions, querying a TapeOut circuit requires only an `eth_call` read. This completely eliminates the economic barrier for public legal access.
-1. **Circuits as Monetizable Intellectual Property:**  
-   Every legal circuit is an on-chain asset (ERC-721/1155). The lawyer or institution that designs and verifies a circuit owns that NFT, controls its certificate pricing, and is credited with 90% of the revenue from that rule. Today Cada Caso owns the published circuits.
-1. **Censorship-Resistant DeWEB Infrastructure:**  
-   By packaging the application into a TapeOut container (`0x2f1A...447a`), the interface is served from X Layer rather than a cloud host, and every file can be checked against its on-chain hash. A DNS takedown or a lapsed hosting subscription cannot remove it.
-
----
-
-## Product Innovations
-
-### 1. Dynamic Skip-Logic Questionnaire
-
-The client-side engine computes truth table boundaries in real time. The moment a user answers enough factual questions to make a legal conclusion mathematically inevitable, the questionnaire dynamically halts.
-
-- Users answer only what is legally decisive.
-- The issued record or certificate keeps both what was asked and what was intentionally skipped.
-
-### 2. Client-Side Exhaustive Mathematical Proof
-
-In the browser, Cada Caso loads the circuit netlist and evaluates all input combinations against the signed rule document. If a single input diverges, the verification fails. You no longer have to trust that the circuit matches the signed rule. Whether the rule matches the law rests with its named signer.
-
-### 3. Dual-Tier Sign-Off Architecture
-
-Under `SignoffRegistry.sol`:
-
-- **`LegalPractitioner` (`kind = 0`):** A lawyer approved with their name, jurisdiction and enrolment number. Each sign-off is made by the lawyer or, on the lawyer's written instruction for that specific rule, by the platform operator. Their rules produce **Certificates**.
-- **`Publisher` (`kind = 1`):** A named non-lawyer author. Their rules produce **Records**. A rule shows the signed review note where it has one, and "Not certified by a lawyer" where it does not. Every rule live today is publisher-signed.
-
----
-
-
-
-## Business Model & Commercial Potential
-
-
-| Tier                       | Cost            | Revenue Allocation                                       | Value Delivered                                                           |
-| :------------------------- | :-------------- | :------------------------------------------------------- | :------------------------------------------------------------------------ |
-| **Statutory Exploration**  | Free (0 OKB)    | N/A                                                      | Frictionless public legal literacy and transparent rule lookup            |
-| **Dynamic Evaluation**     | Free (0 OKB)    | N/A                                                      | Immediate statutory determination with zero gas fees                      |
-| **Formal Circuit Audit**   | Free (0 OKB)    | N/A                                                      | Client-side exhaustive verification of all input permutations             |
-| **Certificate / Record**   | 0.001 OKB floor | **90%** to Circuit Owner<br>**10%** to Platform Treasury | Permanent on-chain record of the answers given and the result the signed rule produced |
-
-### Target Markets & Growth Trajectory
-
-1. **PropTech & HR Platforms:** High-volume automated issuance of statutory notice certificates (e.g. Lagos tenancy notice-to-quit compliance, statutory maternity leave eligibility).
-2. **Fintech Compliance:** Automated KYC/KYB statutory threshold checks (e.g. CAMA 2020 single-founder corporate minimums, NDPC data controller registration thresholds).
-3. **Legal Practitioner Marketplace:** Boutique firms and independent lawyers publish and monetize specialized regulatory circuits across African and Commonwealth jurisdictions.
-
----
-
-## The Team
-
-- **Emeka Manuel:** Lead Systems & Smart Contract Engineer. Specializes in deterministic hardware circuits, zero-knowledge logic, and decentralized web infrastructure.
-- **Orafu Benedict:** Legal Engineering & Jurisprudence. Law graduate (LL.B, BL) called to the Nigerian Bar (Supreme Court enrolment pending). Specializes in statutory interpretation, consumer protection, and formalizing statutory legislation into Boolean logic truth tables.
-
----
-
-## Local Verification & Development
-
-### Independent Mainnet Verification
-
-To check that mainnet circuit #35 (checkout price against displayed price) computes its signed rule document, without the web interface. It needs Node 24, Foundry and the TapeSynth setup:
+**2. Don't trust our site.** Ask the chain directly:
 
 ```bash
-npm ci --ignore-scripts
-npm run setup:synth
+export RPC=https://rpc.xlayer.tech
+export REG=0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a DESK=0x17D81E1c6c6024FdbB16e362D6fbc3592a59FCA3 CPU=0x804f00c9fdecbf32c38a73d6b304617d292dce0f
+
+cast call $REG 'ruleCount()(uint256)' -r $RPC                     # 43 (21 live, 22 older drafts)
+ID=$(cast call $REG 'ruleIdOf(address,uint256)(bytes32)' $CPU 35 -r $RPC)
+cast call $DESK 'quote(bytes32)(uint256,uint256,uint256,uint8)' $ID -r $RPC
+#   1000000000000000 / 100000000000000 / 900000000000000 / 0
+#   price 0.001 OKB, platform 10%, circuit owner 90%, status 0 = Sellable
+cast call $CPU 'eval(uint256,bytes)(bytes)' 35 0x00 -r $RPC        # 0x23: the circuit's answer for input 0, free
+cast call $DESK 'certCount()(uint256)' -r $RPC                    # 0: no record sold yet
+```
+
+**3. Watch it refuse.** These calls simulate a purchase without sending anything:
+
+```bash
+cast call $DESK 'issue(bytes32,uint32,uint32,uint8,bytes32,uint256)' $ID 0 1 0 \
+  0x0000000000000000000000000000000000000000000000000000000000000000 1000000000000000 -r $RPC
+# reverts with data 0x0dd32d1c...  =  WrongPayment(1000000000000000, 0): paid 0, price is 0.001 OKB
+```
+
+Replace `35` with `3` when computing `ID` and the same call reverts with `0x1d99ddbf` = `NotForSale()` (Lagos draft, price 0). Use `2` and it reverts with `0xbf8af3e0…03` = `NotSellable(3)` (3 = `Superseded`). Decode any of them with `cast decode-error <data> --sig 'WrongPayment(uint256,uint256)'`.
+
+**4. Verify a circuit end to end, then run the tests offline.**
+
+```bash
+git clone https://github.com/EmekaManuel/cada-caso && cd cada-caso
+npm ci --ignore-scripts                 # 3 runtime deps: viem, yaml, @noble/hashes
+npm run setup:synth                     # clones and builds TapeSynth (pinned commit) into tools/
 node scripts/build-reviewed-batch.ts rules/reviewed/ng-2026-12 build/reviewed-ng-2026-12
 node engine/signoff-cli.ts verify \
   --doc build/reviewed-ng-2026-12/consumer-displayed-price-nigeria/certified-document.json \
-  --processor 0x804f00c9fdecbf32c38a73d6b304617d292dce0f \
-  --circuit 35 \
-  --registry 0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a \
-  --rpc https://rpc.xlayer.tech
+  --processor 0x804f00c9fdecbf32c38a73d6b304617d292dce0f --circuit 35 \
+  --registry 0xd71cA1837e7323aa6FD9E01dC95Ff53e5AfAf49a --rpc https://rpc.xlayer.tech
 ```
 
-### Full Test Suite
+You should see 10 `PASS` lines, ending with `PASS  the on-chain circuit, run on every input, reproduces the certified table`, then `VERIFIED: this circuit, on this chain, computes exactly the signed rule document.` Change `--circuit 35` to `--circuit 36` and you get three `FAIL` lines and `NOT VERIFIED.`
+
+Then, offline:
 
 ```bash
-# Install dependencies
-npm ci --ignore-scripts
-git submodule update --init
-
-# Run logic compiler and exhaustive 24-bit input coverage tests
-npm test
-
-# Run smart contract test suite on local fork (includes fee-split fuzzing)
-npm run test:contracts
-
-# Build web distribution and audit licenses
-npm run web:build
+npm test        # you should see "ℹ pass 231" and "ℹ fail 0" (about 20 s)
 ```
 
----
+## How it works
 
-## Licensing
+```
+ rule YAML ──► truth table ──► TapeSynth ──► NAND netlist ──► tape-out on
+ (rules/)      (every case)    (synthesis)                    processor #426
+                                                                   │
+ lawyer or publisher ── EIP-712 signature ──► SignoffRegistry ◄────┘
+                                                   │
+ DeWEB app ── eth_call (free) ──► circuit ─► answer│
+     │                                             ▼
+     └── optional 0.001 OKB ──────────────► CertificateDesk ──► record
+                                            (90% owner / 10% treasury)
+```
 
-- **Software Code:** [MIT License](LICENSE)
-- **Rule Definitions & Case Tables:** [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0.txt)
-- Complete dependency inventory and license notices are detailed in [docs/CREDITS-AND-LICENSES.md](docs/CREDITS-AND-LICENSES.md).
+1. **A rule is a YAML file** ([`rules/reviewed/`](rules/reviewed/), format in [`docs/RULE-FORMAT.md`](docs/RULE-FORMAT.md)). It lists yes/no facts, outcomes with reason codes, the statute sections relied on and the question wording. [`engine/src/rule.ts`](engine/src/rule.ts) checks that every combination of facts has exactly one outcome.
+2. **The engine builds the full truth table and a canonical "certified document"**, then hashes it ([`engine/src/doc.ts`](engine/src/doc.ts), [`engine/src/hash.ts`](engine/src/hash.ts)). [TapeSynth](https://github.com/Cheeeeez/tapesynth) turns the table into a NAND-only netlist ([`engine/src/synth.ts`](engine/src/synth.ts), [`engine/src/compile.ts`](engine/src/compile.ts)).
+3. **The netlist is taped out as a TapeOut circuit** on our processor #426 ([`scripts/publish-reviewed.ts`](scripts/publish-reviewed.ts)). Once taped out, a circuit's gates cannot be changed.
+4. **The signer signs the rule hash with EIP-712, and [`SignoffRegistry`](contracts/src/SignoffRegistry.sol) records it.** Before recording, the registry runs the circuit on sample inputs to check its gas cost. A signer is either a *practitioner* (name, jurisdiction, enrolment number), whose rules give certificates, or a *publisher*, whose rules give records.
+5. **The app ([`web/src/main.ts`](web/src/main.ts)) asks only the questions that can still change the answer** ([`engine/src/questionnaire.ts`](engine/src/questionnaire.ts)) and reads the answer from the circuit with a free `eth_call`. [`engine/src/verify.ts`](engine/src/verify.ts) is the one check shared by the browser and [`engine/signoff-cli.ts`](engine/signoff-cli.ts): document hash equals signed hash, and the on-chain circuit reproduces the table on every input.
+6. **[`CertificateDesk`](contracts/src/CertificateDesk.sol) sells a record.** It re-evaluates the circuit, refuses answers that leave a deciding question unanswered, refuses the INVALID-INPUT outcome and splits the fee 90/10. The fee is credited for later withdrawal, never pushed.
 
----
+**TapeOut terms:** a *processor* is an ERC-721 contract whose tokens are circuits. A *circuit* is a NAND netlist evaluated on chain by `eval(id, inputs)`. *DeWEB* stores a site's files in a container contract and serves them from a `.tape` name through a gateway that checks each file's hash.
 
-<div align="center">
-<b>Cada Caso: Every Case. Your Answer.</b><br>
-Built for the OKX X Layer TapeOut Accelerate Hackathon.
-</div>
+## Hackathon requirements
+
+The requirements, in the organiser's own words, from the X Layer TapeOut Accelerate page:
+
+| Requirement (organiser's words) | Evidence | Code |
+|---|---|---|
+| "use TapeOut circuits, contracts, or onchain data on X Layer, or run on X Layer DeWEB" | Our own processor #426 with 44 circuits, and the app served from DeWEB at `1.2.426.tape` | [`scripts/publish-reviewed.ts`](scripts/publish-reviewed.ts), [`scripts/deweb-mainnet.sh`](scripts/deweb-mainnet.sh) |
+| "Circuit projects must submit the processor contract address and circuit ID" | Processor `0x804f00c9fdecbf32c38a73d6b304617d292dce0f`, circuits #24 to #44 (#1 is the host circuit) | [Cast table](#what-it-does) |
+| "Websites, apps and tools must provide an access link and explain which TapeOut ecosystem projects or features they use" | <https://1-2-426.tapekit.org/>. Uses TapeOut processors and circuits, DeWEB, TapeKit (gateway and site spec), TapeSynth and TapeBounty | [Ecosystem use](#ecosystem-use) |
+| "explain the product or service, target users and how to reach them, the proposed revenue model, and why users would pay and keep using the product" | [What it does](#what-it-does), [Business](#costs-business-model-traction-next) | n/a |
+| "Existing projects … must include substantial new development completed during the event" | Not an existing project: first commit `9e1753a`, 16 Nov 2026 | [Disclosure](#disclosure) |
+| Demo video, "no more than three minutes" | 2 min 55 s; recorded before the legal review | [`artifacts/cada-caso-hackathon.mp4`](artifacts/cada-caso-hackathon.mp4) |
+
+### Ecosystem use
+
+| TapeOut feature | How we use it | Evidence |
+|---|---|---|
+| Processor and circuits | Every rule is a circuit on our processor #426; answers come from `eval` | `cast call $CPU 'eval(uint256,bytes)(bytes)' 35 0x00` |
+| DeWEB | The whole app, its styles and the signed rule documents are stored in a container | [`scripts/deweb-check.mjs`](scripts/deweb-check.mjs) found 59 files matching the chain, 7 Dec |
+| TapeKit | Our independent site checker is written from TapeKit's spec; we use the tapekit.org gateway | [`scripts/deweb-check.mjs`](scripts/deweb-check.mjs) |
+| TapeSynth | Compiles each truth table to NAND gates | [`engine/src/synth.ts`](engine/src/synth.ts) |
+| TapeBounty | Bounty #7, posted from our publisher wallet: 0.0035 OKB for a circuit of 47 gates or fewer for the displayed-price rule (ours has 48). No entries yet | `getBounty(7)` on [`0xF7Fb…465C`](https://www.oklink.com/xlayer/address/0xF7Fb86f9A35b4c8de9cC3E7dc7496B0f1cd6465C), [`scripts/bounty-cada-caso.sh`](scripts/bounty-cada-caso.sh) |
+
+What does not run in a circuit: the questionnaire logic, the browser verification and the payment flow run in the browser or in Solidity.
+
+## Proof
+
+Real mainnet transactions and reads. All gas prices were about 0.02 gwei.
+
+| What | Result | Check it |
+|---|---|---|
+| Deploy `SignoffRegistry` | 17 Nov, block 76,186,963, 3,645,843 gas | [tx](https://www.oklink.com/xlayer/tx/0x8e5a404fdfb57f161a6c0199219075a8b4790b42deeeac423cfeb04e58e95351) |
+| Deploy `CertificateDesk` | 17 Nov, block 76,186,964, 1,895,931 gas | [tx](https://www.oklink.com/xlayer/tx/0xe4094874985bdebcbdc3b82623cdd21b5f1667055974473f0e024cd939bfbe13) |
+| Register reviewed rule, circuit #24 | 1 Dec, block 77,369,966 | [tx](https://www.oklink.com/xlayer/tx/0x454a47decfd45b5fd3d5491773f404cffad3982276d2b42474efaece36378315) |
+| Register reviewed rule, circuit #35 | 1 Dec, block 77,376,184, 1,278,342 gas (about 0.000026 OKB) | [tx](https://www.oklink.com/xlayer/tx/0x004996c6f4b732c5736415001da495135b6e928609602fb49682eb29febe7c39) |
+| Live rules on sale | 21 of 43 registered (circuits #24–#44), 0.001 OKB each; read 7 Dec | `saleStatus`, `priceOf` |
+| Circuit #35 verified against its signed document | all 64 inputs match, 9.7 s including rebuild, 7 Dec | step 4 above |
+| On-chain site matches its hashes | 59 files pass, `OK: a compliant viewer would show this site`; 3 min 49 s over the public RPC, 7 Dec | `node scripts/deweb-check.mjs --processor-number 426 --token-id 1 --rpc https://rpc.xlayer.tech` |
+| Records sold | **0** | `certCount()` |
+
+Refusals: what the system rejects, and where it is shown.
+
+| # | Attempt | What it shows | Stopped by |
+|---|---|---|---|
+| 1 | Buy a record of circuit #35 without paying | Payment must equal the price exactly | `WrongPayment(1e15, 0)` (mainnet `eth_call`, step 3) |
+| 2 | Buy a record of the held Lagos draft (#3) | Price 0 means off sale | `NotForSale()` (mainnet) |
+| 3 | Buy a record of a superseded draft (#2) | Replaced rules can't be sold | `NotSellable(3)` (mainnet) |
+| 4 | Check a signed document against the wrong circuit (#36) | Hash, size and every-input checks all fail | `NOT VERIFIED.` (mainnet, step 4) |
+| 5 | Serve an edited rule document from the site | The page refuses it and offers nothing to buy | `web/test-ui.mjs --tamper` |
+| 6 | Remove the draft label from a hosted document | The signed label no longer matches, so verification fails | `web/test-ui.mjs --drop-draft-label` |
+| 7 | Buy a record for answers whose outcome is INVALID-INPUT | Never recorded | `test_issue_refusesInvalidInputOutcome_neverCertifiesIt` |
+| 8 | Owner raises the price while a buyer's transaction is in flight | Buyer's `maxPrice` caps what they pay | `test_issue_ownerRaisingThePriceCannotCatchAPayerMidFlight` |
+| 9 | Re-enter `withdraw` to drain earnings | `nonReentrant`, and the balance is zeroed before the transfer | `test_withdraw_reentrancyCannotDrain` |
+| 10 | Register a rule with a signature from the wrong key, or for other contents | Signature must match the signer and the rule | `test_register_rejectsASignatureFromTheWrongKeyOrForOtherContents` |
+| 11 | Replay a signature on another chain or contract | EIP-712 domain binds it | `test_register_signatureIsBoundToThisChainAndThisContract` |
+| 12 | Admin tries to change rules, fees or balances | Admin can only add or revoke signers, pause sales and hand over admin | `test_onlyAdminCanUseAdminPowers` |
+
+Tests 7 to 12 are in [`contracts/test/`](contracts/test/) and run on a fork of live X Layer.
+
+## Run it
+
+**Prerequisites:** Node 24 (tested on 24.12.0); [Foundry](https://getfoundry.sh) 1.x (tested on 1.10.0); Google Chrome at the default macOS path for the browser tests.
+
+**No keys needed:**
+
+```bash
+npm ci --ignore-scripts               # install dependencies
+git submodule update --init           # OpenZeppelin v5.4.0 and forge-std, for the contracts
+npm test                              # rule engine: 231 tests, offline, ~20 s
+npm run test:contracts                # 60 Foundry tests on a fork of live X Layer (needs network), ~40 s
+npm run test:web                      # local anvil fork + fixtures, then the app in headless Chrome (~10 min)
+npm run web:build                     # builds the static app into web/dist
+```
+
+Results on 7 Dec 2026: `ℹ pass 231`, `60 tests passed, 0 failed, 0 skipped`, and for the web suite 145 `PASS` lines plus `ℹ pass 2`, 0 failures, across 8 browser runs (English and Chinese, each normal, no wallet, tampered document, dropped label).
+
+If `npm run test:contracts` says `’test’ is not a Forge command`, another program called `forge` is earlier on your `PATH`; put `~/.foundry/bin` first.
+
+| Do this | See this |
+|---|---|
+| `npm run web:demo` | A full local demo on a fork, with labelled test fixtures and throwaway keys, to click through |
+| `node engine/cli.ts compile <rule.yaml>` | The truth table, gate count and every-case document for a rule |
+| `node scripts/deweb-check.mjs --processor-number 426 --token-id 1 --rpc https://rpc.xlayer.tech` | Every file of the live site checked against its on-chain hash |
+
+**Mainnet scripts (need keys).** Deploying, publishing rules, updating the site and posting the bounty need `.env` (copy [`.env.example`](.env.example): `RPC_URL`, `ADMIN`, `TREASURY`, `DEPLOYER`, `PUBLISHER_NAME`) and a Foundry keystore. No private key goes in `.env`. Every mainnet script prints the call and cost first, and sends only when the owner confirms and signs with their own keystore. The deploy script refuses Anvil/Hardhat default addresses and needs `CONFIRM=<code>`.
+
+## Status: what is real and what is not yet
+
+| Part | State |
+|---|---|
+| Processor #426, 21 reviewed rule circuits, registry, desk | **Live on mainnet**, real OKB |
+| Web app on DeWEB | **Live on mainnet** |
+| Free answers and in-browser verification | **Live**; works without a wallet |
+| Buying a record | **Live but never used**: 0 sold. The purchase flow is exercised only on a local fork, in `web/test-ui.mjs` |
+| Lawyer-certified rules (practitioner signer, certificates) | **Built and tested, not live**: no practitioner signer is approved yet |
+| TapeBounty bounty #7 | **Live**, no entries |
+| Chinese interface | **Live**; signed English text is always shown next to the translation. One result line is untranslated on the live site until the next republish (fixed in the repo, 7 Dec) |
+| Contract consumption of certificates (`ICertificateDesk`) | **Built and tested on a fork**; no outside contract uses it |
+| Screenshots in [`docs/screenshots/`](docs/screenshots/README.md) | Local fork with test signers, 16 Nov, **not mainnet** |
+
+## Limitations
+
+- **Verification proves the circuit matches the signed table, not that the table is correct law.** Legal correctness rests on the signer and the reviewer.
+- **The reviewer is not yet enrolled at the Supreme Court**, so the rules are publisher-signed and give records, not certificates. The review notes are not published in this repo. TODO(decide whether to publish the lawyer's review notes)
+- **The rules are narrow.** Each covers one question under one statute and leaves out stated exceptions, for example pregnancy loss in the maternity rule. Each rule document lists its scope and sources.
+- **One key controls the site.** Whoever holds host circuit #1 (our admin wallet) can rewrite every file of the app, including the payment screen. Visitors can detect a change with `deweb-check`, but nothing prevents it.
+- **Centralised roles.** The admin can approve and revoke signers and pause sales. Revoking a signer stops sales of all their rules. The admin cannot edit rules, records, prices, fees or balances (`test_onlyAdminCanUseAdminPowers`).
+- **The TapeOut factory is an upgradeable (UUPS) proxy.** Our taped-out circuits are frozen and our two contracts are not upgradeable, but the platform around them can change.
+- **No traction yet.** No outside user has bought a record. All mainnet transactions so far are our own.
+- **The demo video predates the legal review** and shows the earlier draft rules.
+- **Verification in the browser downloads the whole netlist**; the largest rules (65,536 cases) take longer on slow phones. We have not measured this.
+
+## Costs, business model, traction, next
+
+**Costs** (measured on mainnet, gas price about 0.02 gwei):
+
+| Action | Cost | Who pays |
+|---|---|---|
+| Ask a rule a question | 0 (`eth_call`) | nobody |
+| Verify a rule | 0 (reads only) | nobody |
+| Deploy registry and desk (17 Nov) | 5,541,774 gas, about 0.00011 OKB | us |
+| Register one reviewed rule (1 Dec) | 1,278,342 gas, about 0.000026 OKB | us |
+| Republish the site (29 Nov) | 0.00236 OKB ([`docs/DECISIONS.md`](docs/DECISIONS.md)) | us |
+| A record | 0.001 OKB plus gas | the buyer |
+
+**Who pays us:** the buyer of a record or certificate. The desk credits 90% of the price to the circuit's owner and 10% to the platform treasury. Both percentages are fixed at deployment (`platformBps() = 1000`). The circuit owner sets the price, with a minimum of 0.001 OKB. Today Cada Caso owns every circuit, so it earns both shares. The model is that lawyers will own their own circuits, sign them as practitioners and keep the 90%.
+
+**Why pay:** answers are free. People pay for a timestamped, tamper-evident record of what they answered and what the signed rule said. They can show it to a landlord, an employer or a regulator, and a contract can check it.
+
+**Target users:** HR and property platforms that need statutory checks at volume (leave, notice, termination), fintech compliance teams (CAMA company formation, NDPC registration thresholds), and Nigerian lawyers who want to publish and price their own rules. **How we reach them:** TODO(the channels and first partners you plan to approach)
+
+**Traction:** none yet. 0 records sold; every mainnet transaction so far is ours. TODO(any outside users or feedback from other teams)
+
+**Next:**
+1. Approve the reviewer as a practitioner signer once enrolled, so the same rules can give certificates.
+2. Invite other Nigerian lawyers to own and price their own rule circuits.
+3. Review and republish the Lagos notice-to-quit rule, held since November.
+4. Settle TapeBounty #7 and swap in a smaller circuit if someone beats 48 gates.
+
+## Layout
+
+| Folder | What it is |
+|---|---|
+| [`engine/`](engine/) | Rule format, truth tables, compiler, questionnaire, verifier, signing CLI (TypeScript, run by Node 24 directly) |
+| [`contracts/`](contracts/) | Foundry project: `SignoffRegistry`, `CertificateDesk`, fork tests, guarded deploy script |
+| [`web/`](web/) | The app (no framework), build script and browser tests |
+| [`rules/`](rules/) | `reviewed/` (live rules), `drafts/` (AI drafts, unreviewed), `fixtures/` (test rule) |
+| [`scripts/`](scripts/) | Fork rehearsals, mainnet publish scripts (plan first, then confirm), site checker |
+| [`docs/`](docs/) | Contracts, rule format, decisions log, confirmed TapeOut facts, licences |
+| [`spike/`](spike/) | Stage 2 chain spike, kept for the record |
+| [`artifacts/`](artifacts/) | Demo video, script, poster |
+
+## Disclosure
+
+- **Built during the event.** First commit `9e1753a` on 16 Nov 2026. No code in this repo predates it.
+- **Reused code:** OpenZeppelin Contracts v5.4.0 and forge-std (git submodules), TapeSynth (cloned at a pinned commit, not vendored), viem, yaml, @noble/hashes. Full list in [`docs/CREDITS-AND-LICENSES.md`](docs/CREDITS-AND-LICENSES.md).
+- **AI use.** The code was written with Claude (Anthropic) as a coding agent. 41 of the first 57 commits carry a `Co-Authored-By: Claude` line. The first rule drafts in `rules/drafts/` were AI-drafted, are labelled as such and are not on sale. The 21 live rules were rewritten after a Nigerian lawyer's review on 29 Nov and 1 Dec 2026.
+- **Team:** Emeka Manuel (engineering), Orafu Benedict (legal review; LL.B, BL, called to the Nigerian Bar, Supreme Court enrolment pending).
+
+## License
+
+Code: [MIT](LICENSE). Rule files and documentation: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). The Cada Caso name and brand files are not licensed for reuse; see [`LICENSING.md`](LICENSING.md).
