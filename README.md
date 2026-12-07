@@ -11,9 +11,8 @@ Cada Caso ("every case") turns a narrow legal rule into a truth table, compiles 
 | | |
 |---|---|
 | Live app (served from chain) | <https://1-2-426.tapekit.org/> |
-| Demo video | [`artifacts/cada-caso-hackathon.mp4`](artifacts/cada-caso-hackathon.mp4) (2 min 55 s, recorded 16 Nov, **before** the legal review) |
+| Demo video | [On X](https://x.com/CadaCasoxLayer/status/2122851374757032130) |
 | Processor and circuits | [Processor #426 `CASO`, `0x804f…ce0f`](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f), circuits **#24 to #44** |
-| Announcement | [X post](https://x.com/CadaCasoxLayer/status/2122851374757032130) |
 | Docs | [`docs/CONTRACTS.md`](docs/CONTRACTS.md), [`docs/RULE-FORMAT.md`](docs/RULE-FORMAT.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
 Built for **X Layer TapeOut Accelerate** (Build X hackathon series). There are no separate tracks; we map each entry requirement to evidence [below](#hackathon-requirements).
@@ -142,7 +141,7 @@ The requirements, in the organiser's own words, from the X Layer TapeOut Acceler
 | "Websites, apps and tools must provide an access link and explain which TapeOut ecosystem projects or features they use" | <https://1-2-426.tapekit.org/>. Uses TapeOut processors and circuits, DeWEB, TapeKit (gateway and site spec), TapeSynth and TapeBounty | [Ecosystem use](#ecosystem-use) |
 | "explain the product or service, target users and how to reach them, the proposed revenue model, and why users would pay and keep using the product" | [What it does](#what-it-does), [Business](#costs-business-model-traction-next) | n/a |
 | "Existing projects … must include substantial new development completed during the event" | Not an existing project: first commit `9e1753a`, 16 Nov 2026 | [Disclosure](#disclosure) |
-| Demo video, "no more than three minutes" | 2 min 55 s; recorded before the legal review | [`artifacts/cada-caso-hackathon.mp4`](artifacts/cada-caso-hackathon.mp4) |
+| Demo video, "no more than three minutes" | [Demo on X](https://x.com/CadaCasoxLayer/status/2122851374757032130) | n/a |
 
 ### Ecosystem use
 
@@ -240,7 +239,7 @@ If `npm run test:contracts` says `’test’ is not a Forge command`, another pr
 - **Centralised roles.** The admin can approve and revoke signers and pause sales. Revoking a signer stops sales of all their rules. The admin cannot edit rules, records, prices, fees or balances (`test_onlyAdminCanUseAdminPowers`).
 - **The TapeOut factory is an upgradeable (UUPS) proxy.** Our taped-out circuits are frozen and our two contracts are not upgradeable, but the platform around them can change.
 - **No traction yet.** No outside user has bought a record. All mainnet transactions so far are our own.
-- **The demo video predates the legal review** and shows the earlier draft rules.
+- **The older demo recording in the repo** ([`artifacts/cada-caso-hackathon.mp4`](artifacts/cada-caso-hackathon.mp4), 16 Nov) predates the legal review and shows the earlier draft rules.
 - **Verification in the browser downloads the whole netlist**; the largest rules (65,536 cases) take longer on slow phones. We have not measured this.
 
 ## Costs, business model, traction, next
