@@ -20,7 +20,7 @@
     "audit:licenses": "node scripts/license-audit.mjs",
     "web:fixture": "bash scripts/web-fixture.sh",
     "web:demo": "bash scripts/rule-demo.sh",
-    "test:web": "node web/test-model.ts && node web/test-i18n.ts && node --test web/test-server.test.mjs && node web/test-ui.mjs && node web/test-i18n-ui.mjs",
+    "test:web": "bash scripts/test-web-local.sh",
     "test:web:local": "bash scripts/test-web-local.sh",
     "web:deweb-fork": "bash scripts/deweb-fork.sh",
     "web:test-mirror": "node web/test-mirror.mjs",

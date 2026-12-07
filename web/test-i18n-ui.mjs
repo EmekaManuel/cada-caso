@@ -57,7 +57,8 @@ try {
   await page.goto(base); await wait('Must this organisation register');
   const originalHome = await text();
   await language('zh-CN'); await wait('法律问题，预先穷尽每一种情况。');
-  assert.ok((await text()).includes(LABEL));
+  // owner decision 2026-11-29: the draft label is off the index cards; the rule, result, payment, cases and record pages keep it
+  assert.ok(!(await text()).includes(LABEL));
   assert.ok((await text()).includes('未经律师认证')); await capture('home');
   await language('en'); assert.equal(await text(), originalHome, 'English round trip restores original copy');
   await language('zh-CN'); await page.reload(); await wait('法律问题，预先穷尽每一种情况。');

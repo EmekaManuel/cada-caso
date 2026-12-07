@@ -47,7 +47,8 @@ await page.goto(base); await waitText('May this library late fee be charged?');
   ok('a lawyer-certified rule says so, with the enrolment number', ht.includes('Certified by Test Lawyer (fork only), TEST-0001.'));
   ok('a publisher rule reads exactly "Published by <name>. Not certified by a lawyer."', ht.includes('Published by Test Publisher (fork only). Not certified by a lawyer.'));
   ok('no publisher rule is called certified anywhere on the list', !/Certified by Test Publisher/.test(ht));
-  ok('home preserves the exact draft label from the chain', ht.includes(DRAFT_LABEL));
+  // owner decision 2026-11-29: the draft label is off the index cards; the rule, result, payment, cases and record pages keep it
+  ok('home cards leave out the draft label (the rule page shows it)', !ht.includes(DRAFT_LABEL));
   ok('the app is called Cada Caso', (await page.title()) === 'Cada Caso' && (await page.$eval('.brand', (e) => e.innerText)) === 'Cada Caso'); }
 ok('brand mark is inline and favicon is local', await page.evaluate(() => !!document.querySelector('.brand svg') && document.querySelector('link[rel="icon"]').getAttribute('href') === 'favicon.svg'));
 ok('home uses the brand headline', (await text()).includes('Legal questions with every case worked out in advance.'));
@@ -109,7 +110,7 @@ ok('one large question and full-width answers', await page.evaluate(() => docume
 await capture('question');
 // answer the first listed answer until a result shows
 for (let i = 0; i < 20; i++) { const t = await text(); if (t.includes('Get a certificate')) break; await page.click('button.answer'); await new Promise((r) => setTimeout(r, 50)); }
-await waitText('Confirmed by the checker on X Layer');
+await waitText('Confirmed by on-chain circuit');
 ok('result confirmed by the chain with no wallet', true);
 await capture('result');
 await clickBtn('Get a certificate');
