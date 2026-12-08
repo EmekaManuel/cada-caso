@@ -1,8 +1,6 @@
-![Cada Caso](brand/readme-header.png)
-
 # Cada Caso
 
-**Free answers to narrow Nigerian legal questions, computed by logic circuits on X Layer, with every possible case checkable by anyone.**
+**Free answers to narrow Nigerian legal questions, computed by logic circuits on X Layer, with every possible case worked out in advance and checkable by anyone.**
 
 Cada Caso ("every case") turns a narrow legal rule into a truth table, compiles the table into a NAND circuit with TapeSynth and tapes it out on a TapeOut processor on X Layer. Anyone can ask the circuit a question for free with a read call. Anyone can re-run every input of the circuit against the signed rule document, in the browser or from the command line. The web app itself is stored on chain (TapeOut DeWEB).
 
