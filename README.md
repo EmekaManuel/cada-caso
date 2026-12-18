@@ -5,11 +5,12 @@
 Cada Caso ("every case") turns a narrow legal rule into a truth table, compiles the table into a NAND circuit with TapeSynth and tapes it out on a TapeOut processor on X Layer. Anyone can ask the circuit a question for free with a read call. Anyone can re-run every input of the circuit against the signed rule document, in the browser or from the command line. The web app itself is stored on chain (TapeOut DeWEB).
 
 > [!NOTE]
-> **Status:** 21 rules reviewed by a Nigerian lawyer are live on **X Layer mainnet** (chain 196), with real OKB. Records cost 0.001 OKB each. **One record has been sold to a buyer** (`certCount() = 1`, 18 Dec 2026, [tx](https://www.oklink.com/xlayer/tx/0x8244593d8d828237b7c671183c91bfc97ea8fa879b8ea004c4dda12657012a33)). The rules are signed by Cada Caso as a **publisher**, so a purchase gives a record, not a lawyer's certificate.
+> **Status:** 21 rules reviewed by a Nigerian lawyer are live on **X Layer mainnet** (chain 196), with real OKB. Records cost 0.001 OKB each. **One record has been sold to a buyer** (`certCount() = 1`, 18 Dec 2026, [view record #1](https://1-2-426.tapekit.org/#/cert/1), [tx](https://www.oklink.com/xlayer/tx/0x8244593d8d828237b7c671183c91bfc97ea8fa879b8ea004c4dda12657012a33)). The rules are signed by Cada Caso as a **publisher**, so a purchase gives a record, not a lawyer's certificate.
 
 | | |
 |---|---|
 | Live app (served from chain) | <https://1-2-426.tapekit.org/> |
+| Record #1 (first sale) | <https://1-2-426.tapekit.org/#/cert/1> |
 | Demo video | [On X](https://x.com/CadaCasoxLayer/status/2122851374757032130) |
 | Processor and circuits | [Processor #426 `CASO`, `0x804f…ce0f`](https://www.oklink.com/xlayer/address/0x804f00c9fdecbf32c38a73d6b304617d292dce0f), circuits **#24 to #44** |
 | Docs | [`docs/CONTRACTS.md`](docs/CONTRACTS.md), [`docs/RULE-FORMAT.md`](docs/RULE-FORMAT.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) |
@@ -168,7 +169,7 @@ Real mainnet transactions and reads. All gas prices were about 0.02 gwei.
 | Live rules on sale | 21 of 43 registered (circuits #24–#44), 0.001 OKB each; read 7 Dec | `saleStatus`, `priceOf` |
 | Circuit #35 verified against its signed document | all 64 inputs match, 9.7 s including rebuild, 7 Dec | step 4 above |
 | On-chain site matches its hashes | 59 files pass, `OK: a compliant viewer would show this site`; 3 min 49 s over the public RPC, 7 Dec | `node scripts/deweb-check.mjs --processor-number 426 --token-id 1 --rpc https://rpc.xlayer.tech` |
-| First record on mainnet | Record #1, circuit #34 (defective-goods return), purchased 18 Dec; 462,009 gas; outcome *Return-remedy route identified* | [tx](https://www.oklink.com/xlayer/tx/0x8244593d8d828237b7c671183c91bfc97ea8fa879b8ea004c4dda12657012a33), `certificate(1)` |
+| First record on mainnet | Record #1, circuit #34 (defective-goods return), purchased 18 Dec; 462,009 gas; outcome *Return-remedy route identified* | [record](https://1-2-426.tapekit.org/#/cert/1), [tx](https://www.oklink.com/xlayer/tx/0x8244593d8d828237b7c671183c91bfc97ea8fa879b8ea004c4dda12657012a33), `certificate(1)` |
 
 Refusals: what the system rejects, and where it is shown.
 
