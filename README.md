@@ -4,7 +4,7 @@
 
 Cada Caso ("every case") turns a narrow legal rule into a truth table, compiles the table into a NAND circuit with TapeSynth and tapes it out on a TapeOut processor on X Layer. Anyone can ask the circuit a question for free with a read call. Anyone can re-run every input of the circuit against the signed rule document, in the browser or from the command line. The web app itself is stored on chain (TapeOut DeWEB).
 
-**Status:** 21 rules reviewed by a Nigerian lawyer are live on **X Layer mainnet** (chain 196), with real OKB. Records cost 0.001 OKB each. **None has been sold yet** (`certCount() = 0`, read 7 Dec 2026). The rules are signed by Cada Caso as a **publisher**, so a purchase gives a record, not a lawyer's certificate.
+**Status:** 21 rules reviewed by a Nigerian lawyer are live on **X Layer mainnet** (chain 196), with real OKB. Records cost 0.001 OKB each. **One record has been issued, by our own test wallet** (`certCount() = 1`, 18 Dec 2026, [tx](https://www.oklink.com/xlayer/tx/0x8244593d8d828237b7c671183c91bfc97ea8fa879b8ea004c4dda12657012a33)); no outside user has bought one yet. The rules are signed by Cada Caso as a **publisher**, so a purchase gives a record, not a lawyer's certificate.
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ cast call $DESK 'quote(bytes32)(uint256,uint256,uint256,uint8)' $ID -r $RPC
 #   1000000000000000 / 100000000000000 / 900000000000000 / 0
 #   price 0.001 OKB, platform 10%, circuit owner 90%, status 0 = Sellable
 cast call $CPU 'eval(uint256,bytes)(bytes)' 35 0x00 -r $RPC        # 0x23: the circuit's answer for input 0, free
-cast call $DESK 'certCount()(uint256)' -r $RPC                    # 0: no record sold yet
+cast call $DESK 'certCount()(uint256)' -r $RPC                    # 1: record #1, issued by our own test wallet
 ```
 
 **3. Watch it refuse.** These calls simulate a purchase without sending anything:
@@ -166,7 +166,7 @@ Real mainnet transactions and reads. All gas prices were about 0.02 gwei.
 | Live rules on sale | 21 of 43 registered (circuits #24–#44), 0.001 OKB each; read 7 Dec | `saleStatus`, `priceOf` |
 | Circuit #35 verified against its signed document | all 64 inputs match, 9.7 s including rebuild, 7 Dec | step 4 above |
 | On-chain site matches its hashes | 59 files pass, `OK: a compliant viewer would show this site`; 3 min 49 s over the public RPC, 7 Dec | `node scripts/deweb-check.mjs --processor-number 426 --token-id 1 --rpc https://rpc.xlayer.tech` |
-| Records sold | **0** | `certCount()` |
+| First record on mainnet | Record #1, circuit #34 (defective-goods return), issued 18 Dec from our own test wallet `0x2fF5…96d2`; 462,009 gas; outcome *Return-remedy route identified*. **Not an outside sale** | [tx](https://www.oklink.com/xlayer/tx/0x8244593d8d828237b7c671183c91bfc97ea8fa879b8ea004c4dda12657012a33), `certificate(1)` |
 
 Refusals: what the system rejects, and where it is shown.
 
@@ -221,7 +221,7 @@ If `npm run test:contracts` says `’test’ is not a Forge command`, another pr
 | Processor #426, 21 reviewed rule circuits, registry, desk | **Live on mainnet**, real OKB |
 | Web app on DeWEB | **Live on mainnet** |
 | Free answers and in-browser verification | **Live**; works without a wallet |
-| Buying a record | **Live but never used**: 0 sold. The purchase flow is exercised only on a local fork, in `web/test-ui.mjs` |
+| Buying a record | **Live, tested once on mainnet by us**: record #1 (18 Dec) was issued from our own test wallet. No outside purchase yet |
 | Lawyer-certified rules (practitioner signer, certificates) | **Built and tested, not live**: no practitioner signer is approved yet |
 | TapeBounty bounty #7 | **Live**, no entries |
 | Chinese interface | **Live**; signed English text is always shown next to the translation. One result line is untranslated on the live site until the next republish (fixed in the repo, 7 Dec) |
@@ -236,7 +236,7 @@ If `npm run test:contracts` says `’test’ is not a Forge command`, another pr
 - **One key controls the site.** Whoever holds host circuit #1 (our admin wallet) can rewrite every file of the app, including the payment screen. Visitors can detect a change with `deweb-check`, but nothing prevents it.
 - **Centralised roles.** The admin can approve and revoke signers and pause sales. Revoking a signer stops sales of all their rules. The admin cannot edit rules, records, prices, fees or balances (`test_onlyAdminCanUseAdminPowers`).
 - **The TapeOut factory is an upgradeable (UUPS) proxy.** Our taped-out circuits are frozen and our two contracts are not upgradeable, but the platform around them can change.
-- **No traction yet.** No outside user has bought a record. All mainnet transactions so far are our own.
+- **No traction yet.** No outside user has bought a record. All mainnet transactions so far, including record #1, are our own.
 - **The older demo recording in the repo** ([`artifacts/cada-caso-hackathon.mp4`](artifacts/cada-caso-hackathon.mp4), 16 Nov) predates the legal review and shows the earlier draft rules.
 - **Verification in the browser downloads the whole netlist**; the largest rules (65,536 cases) take longer on slow phones. We have not measured this.
 
@@ -259,7 +259,7 @@ If `npm run test:contracts` says `’test’ is not a Forge command`, another pr
 
 **Target users:** HR and property platforms that need statutory checks at volume (leave, notice, termination), fintech compliance teams (CAMA company formation, NDPC registration thresholds), and Nigerian lawyers who want to publish and price their own rules. **How we reach them:** TODO(the channels and first partners you plan to approach)
 
-**Traction:** none yet. 0 records sold; every mainnet transaction so far is ours. TODO(any outside users or feedback from other teams)
+**Traction:** none yet. The only record (#1) was issued by our own test wallet; every mainnet transaction so far is ours. TODO(any outside users or feedback from other teams)
 
 **Next:**
 1. Approve the reviewer as a practitioner signer once enrolled, so the same rules can give certificates.
